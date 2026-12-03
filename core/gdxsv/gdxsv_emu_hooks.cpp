@@ -1,14 +1,21 @@
 #include "gdxsv_emu_hooks.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <locale>
 #include <nowide/cstdio.hpp>
+#include <nowide/cstdlib.hpp>
 #include <regex>
 #include <sstream>
 #include <thread>
+#if !defined(_WIN32) && !defined(__SWITCH__)
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include "cfg/cfg.h"
 #include "emulator.h"
@@ -37,6 +44,7 @@
 #include "imgui/imgui_internal.h"
 #include "json.hpp"
 #include "libs.h"
+#include "log/InMemoryListener.h"
 #include "network/ggpo.h"
 #include "nowide/fstream.hpp"
 #include "oslib/directory.h"
@@ -526,6 +534,15 @@ void gdxsv_emu_apply_base_settings() {
 	config::Settings::instance().save();
 }
 
+void gdxsv_emu_config_restrict(const std::string& path) {
+#if !defined(_WIN32) && !defined(__SWITCH__)
+	const int fd = open(path.c_str(), O_WRONLY | O_CREAT, 0600);
+	if (fd < 0) return;
+	fchmod(fd, 0600);
+	close(fd);
+#endif
+}
+
 void gdxsv_emu_settings_loaded() {
 	// Threaded rendering only: the frames render from snapshots on the render thread (docs/gdxsv/features.md).
 	// Overridden, so never saved: the config file keeps the user's value for an older version.
@@ -553,6 +570,35 @@ void gdxsv_gui_display_osd() {
 	gdxsv_multi_pov_viewer_draw();
 	gdxsv.DisplayOSD();
 	p2p_connection_toast();
+}
+
+std::string gdxsv_report_log() {
+	std::string text;
+	if (InMemoryListener* listener = InMemoryListener::getInstance()) {
+		for (const auto& line : listener->getLog()) text += line;
+	}
+
+	std::vector<std::string> homes;
+	for (const char* name : {"USERPROFILE", "HOME"}) {
+		const char* value = nowide::getenv(name);
+		if (value == nullptr) continue;
+		std::string home = value;
+		while (1 < home.size() && (home.back() == '/' || home.back() == '\\')) home.pop_back();
+		if (home.size() < 3) continue;
+		homes.push_back(home);
+		std::replace(home.begin(), home.end(), '\\', '/');
+		homes.push_back(home);
+		std::replace(home.begin(), home.end(), '/', '\\');
+		homes.push_back(home);
+	}
+	for (const auto& home : homes) {
+		for (size_t pos = text.find(home); pos != std::string::npos; pos = text.find(home, pos + 1)) {
+			const char next = pos + home.size() < text.size() ? text[pos + home.size()] : '\0';
+			if (std::isalnum((unsigned char)next) || next == '_' || next == '-' || next == '.') continue;
+			text.replace(pos, home.size(), "~");
+		}
+	}
+	return text;
 }
 
 void gdxsv_crash_append_log(FILE* f) {

@@ -14,6 +14,7 @@ static IniFile cfgdb;
 
 static void saveFile()
 {
+	gdxsv_emu_config_restrict(cfgPath);
 	hostfs::File* cfgfile = hostfs::storage().openFile(cfgPath.c_str(), "wt");
 	if (!cfgfile) {
 		WARN_LOG(COMMON, "Error: Unable to open file '%s' for saving", cfgPath.c_str());

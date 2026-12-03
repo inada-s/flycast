@@ -26,7 +26,6 @@
 #include "imgui/imgui_internal.h"
 #include "input/gamepad_device.h"
 #include "libs.h"
-#include "log/InMemoryListener.h"
 #include "network/ggpo.h"
 #include "network/net_platform.h"
 #include "oslib/http_client.h"
@@ -445,14 +444,7 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 			error_fast_return_ = true;
 			emu.start();
 		}
-		{
-			std::ostringstream ss;
-			const auto lines = InMemoryListener::getInstance()->getLog();
-			for (const auto& line : lines) {
-				ss << line;
-			}
-			report_.set_before_log(ss.str());
-		}
+		report_.set_before_log(gdxsv_report_log());
 	}
 
 	if (state_ == State::WaitGGPOSession) {
