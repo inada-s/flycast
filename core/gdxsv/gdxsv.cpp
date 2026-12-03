@@ -442,9 +442,9 @@ void Gdxsv::HookVBlank() {
 		rollback_net_.OnVBlank();
 	}
 	// With neither GGPO nor a replay, the SH4 runs on across frames (threaded rendering), so HookNextFrame only
-	// runs when something stops it. Stop it for a widescreen change: the patch then goes in between SH4 runs, as on
-	// every frame otherwise.
-	if (!ggpo::active() && netmode_ != NetMode::Replay && WidescreenPatchChanged()) {
+	// runs when something stops it. Stop it for a widescreen change or a battle settings pin: they then go in between
+	// SH4 runs, as on every frame otherwise.
+	if (!ggpo::active() && netmode_ != NetMode::Replay && (WidescreenPatchChanged() || battle_settings_.Pending(InGame()))) {
 		emu.getSh4Executor()->Stop();
 	}
 }

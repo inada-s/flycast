@@ -62,3 +62,8 @@ void GdxsvBattleSettings::Restore() {
 	if (clock_changed) emu.getSh4Executor()->ResetCache();
 	NOTICE_LOG(COMMON, "battle settings: restored");
 }
+
+bool GdxsvBattleSettings::Pending(bool in_battle) const {
+	if (in_battle != active_) return true;
+	return active_ && (config::DynarecEnabled != dynarec_ || config::Sh4Clock != 200 || config::DSPEnabled || config::SkipFrame != 0);
+}

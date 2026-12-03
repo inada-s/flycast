@@ -4,9 +4,10 @@
 
 class GdxsvBattleSettings {
    public:
-	// Call once per frame on the emulation thread, between SH4 runs.
+	// On the emulation thread, between SH4 runs.
 	void Update(bool in_battle);
 	void Reset();
+	bool Pending(bool in_battle) const;
 
    private:
 	bool Pin();
