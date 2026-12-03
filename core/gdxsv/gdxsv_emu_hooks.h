@@ -21,6 +21,9 @@ bool gdxsv_enabled();
 
 bool gdxsv_is_ingame();
 
+// An online battle from the lobby, not a local rollback test session.
+bool gdxsv_is_lobby_battle();
+
 bool gdxsv_is_online();
 
 bool gdxsv_is_savestate_allowed();

@@ -42,6 +42,7 @@ options and changed upstream files: `docs/gdxsv/`.
 | `juice_helper.c/.h` | STUN binding request and response (from libjuice) |
 | `gdxsv_backend_tcp.cpp/.h` | TCP backend: the lobby (LBS) connection |
 | `gdxsv_backend_udp.cpp/.h` | UDP backend: MCS over UDP |
+| `gdxsv_battle_settings.cpp/.h` | emulation settings pinned while an online battle runs |
 | `gdxsv_backend_rollback.cpp/.h` | rollback backend: GGPO session for a battle |
 | `gdxsv_ggpo.cpp/.h` | gdxsv GGPO session (up to 4 peers, relays) on top of `core/network/ggpo.cpp`; disconnect, network stats, random input |
 | `gdxsv_ggpo_hooks.cpp/.h` | called from `core/network/ggpo.cpp`: per-frame state hash log (`gdxsv:hashlog`), session state `gdxsv_ggpo_state`; `gdxsv_ggpo_upstream` gives `gdxsv_ggpo.cpp` the upstream session state |

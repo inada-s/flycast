@@ -77,6 +77,8 @@ bool gdxsv_emu_toggle_fullscreen() { return gdxsv_video_hidden_window(); }
 
 bool gdxsv_is_ingame() { return gdxsv.InGame(); }
 
+bool gdxsv_is_lobby_battle() { return gdxsv.InLobbyBattle(); }
+
 bool gdxsv_is_online() { return gdxsv.IsOnline(); }
 
 bool gdxsv_is_savestate_allowed() { return gdxsv.IsSaveStateAllowed(); }

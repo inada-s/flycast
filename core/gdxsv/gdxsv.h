@@ -10,6 +10,7 @@
 #include "gdxsv_backend_rollback.h"
 #include "gdxsv_backend_tcp.h"
 #include "gdxsv_backend_udp.h"
+#include "gdxsv_battle_settings.h"
 #include "gdxsv_key_display.h"
 #include "network/miniupnp.h"
 #include "types.h"
@@ -31,6 +32,7 @@ class Gdxsv {
 
 	bool Enabled() const;
 	bool InGame() const;
+	bool InLobbyBattle() const;
 	bool InBattlePlay() const;
 	bool IsOnline() const;
 	bool IsSaveStateAllowed() const;
@@ -139,6 +141,7 @@ class Gdxsv {
 	GdxsvBackendReplay replay_net_;
 	GdxsvBackendRollback rollback_net_;
 	GdxsvKeyDisplay key_display_;
+	GdxsvBattleSettings battle_settings_;
 };
 
 extern Gdxsv gdxsv;
