@@ -64,7 +64,10 @@ u32 GdxsvBackendTcp::OnSockWrite(u32 addr, u32 size) {
 }
 
 u32 GdxsvBackendTcp::OnSockPoll() {
-	if (tcp_client_.ReadableSize()) {
+	// Far above what the game leaves unread between polls. Past it the socket
+	// is not read until the game catches up, so the server sees a full window.
+	constexpr size_t kMaxStagedBytes = 1 << 20;
+	if (recv_buf_.size() < kMaxStagedBytes && tcp_client_.ReadableSize()) {
 		u8 buf[InetBufSize];
 		int n = tcp_client_.Recv(reinterpret_cast<char *>(buf), InetBufSize);
 		if (0 < n) {

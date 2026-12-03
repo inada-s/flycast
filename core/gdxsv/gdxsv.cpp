@@ -144,6 +144,7 @@ void Gdxsv::Reset(bool loading_state) {
 		{
 			std::lock_guard<std::mutex> lock(lobby_held_mutex_);
 			lobby_held_.clear();
+			lobby_held_bytes_ = 0;
 		}
 		lobby_patch_list_.Clear();
 	}
@@ -352,21 +353,34 @@ void Gdxsv::HoldLobbyMessage(const LbsMessage &lbs_msg) {
 		return;
 	}
 	std::lock_guard<std::mutex> lock(lobby_held_mutex_);
+	const auto drop = [this](std::deque<LbsMessage>::iterator it) {
+		lobby_held_bytes_ -= LbsMessage::HeaderSize + it->body.size();
+		lobby_held_.erase(it);
+	};
 	u32 key;
 	if (LatestOnlyKey(lbs_msg, key)) {
 		auto it = std::find_if(lobby_held_.begin(), lobby_held_.end(), [key](const LbsMessage &held) {
 			u32 held_key;
 			return LatestOnlyKey(held, held_key) && held_key == key;
 		});
-		if (it != lobby_held_.end()) lobby_held_.erase(it);
+		if (it != lobby_held_.end()) drop(it);
 	} else if (lbs_msg.command == LbsMessage::lbsChatMessage) {
 		// Older lines would scroll out of the chat log anyway.
 		constexpr int kHeldChatLines = 32;
 		const auto is_chat = [](const LbsMessage &held) { return held.command == LbsMessage::lbsChatMessage; };
 		if (kHeldChatLines <= std::count_if(lobby_held_.begin(), lobby_held_.end(), is_chat))
-			lobby_held_.erase(std::find_if(lobby_held_.begin(), lobby_held_.end(), is_chat));
+			drop(std::find_if(lobby_held_.begin(), lobby_held_.end(), is_chat));
 	}
 	lobby_held_.push_back(lbs_msg);
+	lobby_held_bytes_ += LbsMessage::HeaderSize + lbs_msg.body.size();
+}
+
+// Far above what a replay's length of lobby traffic holds. Past it the socket
+// is not read until the lobby resumes, so the server sees a full window.
+bool Gdxsv::LobbyHeldFull() {
+	constexpr size_t kMaxHeldBytes = 1 << 20;
+	std::lock_guard<std::mutex> lock(lobby_held_mutex_);
+	return kMaxHeldBytes <= lobby_held_bytes_;
 }
 
 bool Gdxsv::CanSuspendLobby() const {
@@ -388,6 +402,7 @@ void Gdxsv::ResumeLobby() {
 	{
 		std::lock_guard<std::mutex> lock(lobby_held_mutex_);
 		held.swap(lobby_held_);
+		lobby_held_bytes_ = 0;
 	}
 	NOTICE_LOG(COMMON, "lobby: resumed with %d held messages", (int)held.size());
 	lobby_suspended_ = false;
@@ -428,7 +443,7 @@ bool Gdxsv::HookFastForward() {
 }
 
 void Gdxsv::HookVBlank() {
-	if (netmode_ != NetMode::Lbs && lbs_net_.IsConnected()) {
+	if (netmode_ != NetMode::Lbs && lbs_net_.IsConnected() && !(lobby_suspended_ && LobbyHeldFull())) {
 		lbs_net_.OnSockPoll();
 	}
 	if (!ggpo::active()) {
@@ -484,7 +499,7 @@ void Gdxsv::HookMainUiLoop() {
 	}
 
 	if (gui_is_open() || gui_state == GuiState::VJoyEdit) {
-		if ((netmode_ == NetMode::Lbs || lobby_suspended_) && lbs_net_.IsConnected()) {
+		if ((netmode_ == NetMode::Lbs || lobby_suspended_) && lbs_net_.IsConnected() && !(lobby_suspended_ && LobbyHeldFull())) {
 			// Prevent disconnection from lobby server
 			lbs_net_.OnSockPoll();
 		}
