@@ -11,6 +11,7 @@
 #include "cfg/cfg.h"
 #include "cfg/option.h"
 #include "gdxsv.pb.h"
+#include "gdxsv_backend_replay.h"
 #include "gdxsv_multi_pov.h"
 #include "gdxsv_multi_pov_viewer.h"
 #include "log/LogManager.h"
@@ -49,7 +50,7 @@ static bool ReadLocalFile(const std::string& path, std::vector<uint8_t>& out) {
 	std::fseek(fp, 0, SEEK_END);
 	const long size = std::ftell(fp);
 	std::fseek(fp, 0, SEEK_SET);
-	if (size <= 0) {
+	if (size <= 0 || kGdxsvDownloadMaxSize < static_cast<size_t>(size)) {
 		std::fclose(fp);
 		WARN_LOG(COMMON, "multi-pov: empty replay %s", path.c_str());
 		return false;
@@ -69,7 +70,7 @@ static bool LoadReplaySource(const std::string& source, std::vector<uint8_t>& ou
 		http::init();
 		std::string content_type;
 		std::vector<u8> downloaded;
-		const int rc = http::get(source, downloaded, content_type);
+		const int rc = http::get(source, downloaded, content_type, &kGdxsvDownloadLimits);
 		if (rc != 200) {
 			WARN_LOG(COMMON, "multi-pov: replay download failed rc=%d %s", rc, source.c_str());
 			return false;

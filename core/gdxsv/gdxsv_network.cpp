@@ -52,7 +52,7 @@ std::future<std::pair<bool, std::string>> get_public_ip_address(bool ipv6) {
 		int rc = 0;
 		for (const auto &url : urls) {
 			if (gdxsv.NetworkTestsStopped()) break;
-			rc = http::get(url, myip, dummy);
+			rc = http::get(url, myip, dummy, &kGdxsvDownloadLimits);
 			if (!http::success(rc)) {
 				continue;
 			}

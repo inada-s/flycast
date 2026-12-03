@@ -1,4 +1,5 @@
 #include "gdxsv_custom_texture_update.h"
+#include "gdxsv_backend_replay.h"
 #include "gdxsv_config.h"
 #include "gdxsv_update.h"
 
@@ -81,7 +82,7 @@ void GdxsvCustomTexutreUpdate::FetchLatestVersionInfo() {
 			std::string content_type;
 			const auto t = std::chrono::steady_clock::now().time_since_epoch().count();
 			const std::string url = base_url() + latest.channel_file + "?t=" + std::to_string(t);
-			const int rc = http::get(url, dl, content_type);
+			const int rc = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 			if (rc != 200) {
 				ERROR_LOG(COMMON, "version check failure: %s", url.c_str());
 				continue;
@@ -134,7 +135,8 @@ bool GdxsvCustomTexutreUpdate::Download(const LatestVersionInfo& latest) {
 		download_buf_.reserve(size);
 
 		const std::string url = base_url() + path;
-		const int rc = http::get(url, download_buf_, content_type);
+		const http::Limits limits{size};
+		const int rc = http::get(url, download_buf_, content_type, &limits);
 
 		if (rc != 200) {
 			ERROR_LOG(COMMON, "download failure: %s", url.c_str());

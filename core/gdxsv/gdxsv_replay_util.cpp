@@ -559,7 +559,7 @@ bool download_replay_file(const std::string& url, const std::string& replay_dir,
 	std::vector<u8> data;
 	std::string content_type;
 	http::init();
-	const int rc = http::get(url, data, content_type);
+	const int rc = http::get(url, data, content_type, &kGdxsvDownloadLimits);
 	if (rc != 200) {
 		ERROR_LOG(COMMON, "replay download failure rc=%d url=%s", rc, url.c_str());
 		return false;
@@ -1034,7 +1034,7 @@ void fetch_replay_json() {
 		std::vector<u8> dl;
 		std::string content_type;
 		http::init();
-		fetch_replay_entry_http_status = http::get(url, dl, content_type);
+		fetch_replay_entry_http_status = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 		if (fetch_replay_entry_http_status != 200) {
 			ERROR_LOG(COMMON, "version check failure: %s", url.c_str());
 			return entries;
@@ -1103,7 +1103,7 @@ void fetch_live_json() {
 		http::init();
 		const std::string url = config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs") + "/status";
 
-		fetch_live_entry_http_status = http::get(url, dl, content_type);
+		fetch_live_entry_http_status = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 		if (fetch_live_entry_http_status != 200) {
 			ERROR_LOG(COMMON, "live status fetch failure %d: %s", fetch_live_entry_http_status, url.c_str());
 			return entries;
@@ -1168,7 +1168,7 @@ void fetch_user_json() {
 
 		url += "login_key=" + http::urlEncode(hashed_loginkey_s.str());
 
-		fetch_user_entry_http_status = http::get(url, dl, content_type);
+		fetch_user_entry_http_status = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 		if (fetch_user_entry_http_status != 200) {
 			ERROR_LOG(COMMON, "version check failure: %s", url.c_str());
 			return entries;
@@ -1868,7 +1868,7 @@ bool gdxsv_ensure_replay_savestate(int disk) {
 	std::string content_type;
 	const std::string url = disk == 1 ? "https://storage.googleapis.com/gdxsv/misc/gdx-disc1_99.state"
 									  : "https://storage.googleapis.com/gdxsv/misc/gdx-disc2_99.state";
-	int rc = http::get(url, downloaded, content_type);
+	int rc = http::get(url, downloaded, content_type, &kGdxsvDownloadLimits);
 	if (rc != 200) {
 		ERROR_LOG(COMMON, "replay savestate download failure rc=%d url=%s", rc, url.c_str());
 		return exists;
@@ -1907,7 +1907,7 @@ int gdxsv_live_viewer_count(const std::string& battle_code, bool force_refresh) 
 			const std::string url =
 				config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs") +
 				"/spectators?battle_code=" + http::urlEncode(battle_code);
-			if (http::get(url, dl, content_type) != 200) return last_known;
+			if (http::get(url, dl, content_type, &kGdxsvDownloadLimits) != 200) return last_known;
 			try {
 				nlohmann::json j = nlohmann::json::parse(dl);
 				return j.value("spectators", 0);
@@ -2095,7 +2095,7 @@ static void gdxsv_notify_replay_played(const std::string& replay_file) {
 			std::chrono::system_clock::now().time_since_epoch()).count();
 		std::string url = replay_api_url("/replay_played?battle_code=")
 			+ http::urlEncode(battle_code) + "&_t=" + std::to_string(ts);
-		http::get(url, dl, content_type);
+		http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 	}).detach();
 }
 

@@ -23,10 +23,10 @@
 namespace http
 {
 
-int get(const std::string& url, std::vector<u8>& content, std::string& contentType)
+int get(const std::string& url, std::vector<u8>& content, std::string& contentType, const Limits *limits) // gdxsv: limits
 {
 	Headers headers;
-	int code = get(url, content, nullptr, &headers);
+	int code = get(url, content, nullptr, &headers, limits); // gdxsv: limits
 	for (const auto& [ key, value ] : headers)
 	{
 		if (key == "content-type") {
@@ -81,7 +81,7 @@ static HINTERNET connect(const URL_COMPONENTS& comp) {
 	return InternetConnect(hInet, comp.lpszHostName, comp.nPort, NULL, NULL, INTERNET_SERVICE_HTTP, 0, 0);
 }
 
-int get(const std::string& url, std::vector<u8>& content, const Headers *reqHeaders, Headers *respHeaders)
+int get(const std::string& url, std::vector<u8>& content, const Headers *reqHeaders, Headers *respHeaders, const Limits *limits) // gdxsv: limits
 {
 	URL_COMPONENTS components;
 	if (!crackUrl(url, components))
@@ -106,6 +106,12 @@ int get(const std::string& url, std::vector<u8>& content, const Headers *reqHead
 		for (const auto& [ name, value ] : *reqHeaders)
 			headers += name + ": " + value + "\r\n";
 		HttpAddRequestHeaders(hreq, headers.c_str(), headers.length(), HTTP_ADDREQ_FLAG_ADD | HTTP_ADDREQ_FLAG_REPLACE);
+	}
+	// gdxsv: read timeout
+	if (limits != nullptr)
+	{
+		DWORD timeout = limits->readTimeoutSec * 1000;
+		InternetSetOption(hreq, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeout, sizeof(timeout));
 	}
 	if (!HttpSendRequest(hreq, nullptr, -1, nullptr, 0)) {
 		WARN_LOG(NETWORK, "HttpSendRequest Error %d", GetLastError());
@@ -167,6 +173,14 @@ int get(const std::string& url, std::vector<u8>& content, const Headers *reqHead
 			}
 			if (bytesRead == 0)
 				break;
+			// gdxsv: size limit
+			if (limits != nullptr && limits->maxSize != 0 && limits->maxSize - content.size() < bytesRead)
+			{
+				WARN_LOG(NETWORK, "http::get: content over %zu bytes", limits->maxSize);
+				content.clear();
+				rc = 500;
+				break;
+			}
 			content.insert(content.end(), buffer, buffer + bytesRead);
 		}
 	}
@@ -334,6 +348,25 @@ static size_t receiveData(void *buffer, size_t size, size_t nmemb, std::vector<u
 	return nmemb * size;
 }
 
+// gdxsv: size limit
+struct LimitedBuffer
+{
+	std::vector<u8> *buffer;
+	size_t maxSize;
+};
+
+static size_t receiveDataLimited(void *data, size_t size, size_t nmemb, LimitedBuffer *recv)
+{
+	const size_t n = size * nmemb;
+	if (recv->maxSize - recv->buffer->size() < n)
+	{
+		WARN_LOG(NETWORK, "http::get: content over %zu bytes", recv->maxSize);
+		return 0;
+	}
+	recv->buffer->insert(recv->buffer->end(), (u8 *)data, (u8 *)data + n);
+	return n;
+}
+
 static size_t receiveHeader(const char *buffer, size_t size, size_t nitems, Headers *headers)
 {
 	const char *sep = strchr(buffer, ':');
@@ -362,7 +395,7 @@ static CURL *makeCurlEasy(const std::string& url)
 	return curl;
 }
 
-int get(const std::string& url, std::vector<u8>& content, const Headers *reqHeaders, Headers *respHeaders)
+int get(const std::string& url, std::vector<u8>& content, const Headers *reqHeaders, Headers *respHeaders, const Limits *limits) // gdxsv: limits
 {
 	CURL *curl = makeCurlEasy(url);
 
@@ -376,6 +409,15 @@ int get(const std::string& url, std::vector<u8>& content, const Headers *reqHead
 	std::vector<u8> recvBuffer;
 	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, receiveData);
 	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &recvBuffer);
+	// gdxsv: size limit and read timeout
+	LimitedBuffer limited{ &recvBuffer, limits != nullptr && limits->maxSize != 0 ? limits->maxSize : SIZE_MAX };
+	if (limits != nullptr)
+	{
+		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, receiveDataLimited);
+		curl_easy_setopt(curl, CURLOPT_WRITEDATA, &limited);
+		curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
+		curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, (long)limits->readTimeoutSec);
+	}
 	if (respHeaders != nullptr) {
 		curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, receiveHeader);
 		curl_easy_setopt(curl, CURLOPT_HEADERDATA, respHeaders);

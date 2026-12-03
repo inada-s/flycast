@@ -10,6 +10,7 @@
 #include "gdxsv_spectator_downlink.h"
 #include "lbs_message.h"
 #include "mcs_message.h"
+#include "oslib/http_client.h"
 #include "types.h"
 
 // LBS's lobby port, shared by TCP lobby traffic and the spectator UDP
@@ -18,6 +19,13 @@
 // (see Gdxsv::HandleRPC), and only the host comes from config. A spectator
 // never runs that lobby-connect flow, so it has nothing to read it from.
 constexpr int kGdxsvLbsPort = 9876;
+
+// Largest replay file or server response read: the client download cap, several times a
+// full battle's replay.
+constexpr size_t kGdxsvDownloadMaxSize = 30 * 1024 * 1024;
+inline const http::Limits kGdxsvDownloadLimits{kGdxsvDownloadMaxSize};
+
+bool gdxsv_read_replay_file(const char* path, proto::BattleLogFile& out);
 
 // Mock network implementation to replay local battle log
 class GdxsvBackendReplay {
