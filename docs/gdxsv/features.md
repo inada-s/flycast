@@ -131,7 +131,7 @@ does not run extra emulated frames to catch up that sound playback.
 
 | Feature | How to turn on | Test | Control |
 |---|---|---|---|
-| Update check against the releases of `inada-s/flycast`, a popup offers the new version | on start (`gdxsv:UpdateCheckUrl`) | U1: a newer release on a local release API is offered with its download | – |
+| Update check against the releases of `inada-s/flycast`, a popup offers the new version; self-update only from this repository's release downloads, the zip checked against the release's `SHA256SUMS.txt`, zip entries and symlinks that leave the extract folder refused | on start (`gdxsv:UpdateCheckUrl`) | U1: a newer release on a local release API is offered with its download; U2: files on another host are not offered for download | – |
 | Release build from a `gdxsv-*` tag | push a tag | the workflow itself | none |
 | CI build (macOS, Linux, Windows MinGW) | every push and PR | the workflow itself | none |
 | Headless mode (no window, no graphics API) | `gdxsv:headless=yes` | E1; most rollback cases run headless | – |

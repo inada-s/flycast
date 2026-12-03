@@ -69,7 +69,8 @@ options and changed upstream files: `docs/gdxsv/`.
 | `gdxsv_font_provider.cpp/.h`, `gdxsv_font_glyphs.inc`, `Fonts/` | DC1/DC2 font glyph textures drawn from the embedded GDXGothic Medium (`FontRaster`): a style for text, another for the in-battle pilot names, another for the battle-message sheet's cells; any JIS X 0208 / Big5-HKSCS character by code point |
 | `gdxsv_font_raster_source.cpp` | `FontRaster`'s texture source: the glyph textures, and the battle-message sheet: its characters drawn at the game start over the sheet of a source below it (embedded textures, texture pack), else over the game's own, kept from VRAM |
 | `gdxsv_custom_texture_cells.cpp/.h`, `gdxsv_custom_texture_hooks.h` | DC1/DC2 textures made of 32x32 glyph cells (battle name sheet) drawn by `FontRaster` |
-| `gdxsv_update.cpp/.h`, `gdxsv_update_apple.mm` | client self-update |
+| `gdxsv_update.cpp/.h`, `gdxsv_update_apple.mm` | client self-update: downloads from this repository's releases, checked against the release's `SHA256SUMS.txt` |
+| `gdxsv_sha256.cpp/.h` | SHA-256 of a buffer |
 | `gdxsv_platform*.cpp/.h/.mm` | host services; macOS background-worker activation before application launch |
 | `gdxsv_https_latency*.cpp/.h/.mm` | HTTPS latency to each server region, per platform (`_win`, `_curl`, `_apple`) |
 | `gdxsv_prof.cpp/.h` | named timers for profiling |

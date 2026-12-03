@@ -22,6 +22,7 @@ class GdxsvUpdate {
 		std::string version;
 		std::string version_tag;
 		std::string download_url;
+		std::string sums_url;
 		size_t download_size = 0;
 	};
 
