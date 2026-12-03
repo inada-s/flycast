@@ -214,6 +214,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/network/ggpo.cpp` | `load_game_state` | unprotect each restored page once, not the whole memory |
 | `core/network/ggpo.cpp` | `load_game_state` | free_buffer keeps the skip counts of the frames after it |
 | `core/network/ggpo.cpp` | `load_game_state` | protect only what was unprotected, not the whole memory |
+| `core/network/ggpo.cpp` | `load_game_state` | a state that does not load (size mismatch, which called `die`, or a deserializer exception) sets `gdxsv_ggpo_state.loadFailed`; `nextFrame` ends the session with `GGPO error` |
 | `core/network/ggpo.cpp` | `save_game_state` | `GDXSV_PERF_TRACE("save_b", frame, 0);` |
 | `core/network/ggpo.cpp` | `save_game_state` | reuse a freed buffer; a fresh block page-faults on each first write |
 | `core/network/ggpo.cpp` | `save_game_state` | otherwise MemPages::save protects |
@@ -229,6 +230,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state` |
 | `core/network/ggpo.cpp` | `nextFrame` | gdxsv rollback battles add the input before the advance and its rollback. |
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state`, `gdxsv_ggpo_wait_prediction_barrier` |
+| `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state.loadFailed`: a failed state load is a GGPO error |
 | `core/network/ggpo.cpp` | `nextFrame` | gdxsv rollback battles added the input before the advance |
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state`, `gdxsv_enabled`, `gdxsv_net_report_on` |
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_sleep_us` |

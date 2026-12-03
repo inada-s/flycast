@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <nowide/cstdio.hpp>
 #include <string>
 
@@ -54,6 +55,10 @@ float gdxsv_rollback_budget() { return std::clamp(config::GdxRollbackBudget.get(
 
 void gdxsv_ggpo_session_start() {
 	gdxsv_ggpo_state.inputBeforeAdvance = false;
+	gdxsv_ggpo_state.loadFailed = false;
+	gdxsv_ggpo_state.testLoadFail = getenv("GGPO_TEST_LOAD_FAIL") != nullptr;
+	const char* stall = getenv("GGPO_TEST_STALL_FRAME");
+	gdxsv_ggpo_state.testStallFrame = stall != nullptr ? atoi(stall) : 0;
 	gdxsv_net_report_session_start();
 	CloseHashLog();
 	if (config::loadBool("gdxsv", "hashlog", false)) {

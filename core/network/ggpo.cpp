@@ -401,11 +401,25 @@ static bool load_game_state(unsigned char *buffer, int len)
 					(u32)pages.vram.size(), (u32)pages.elanram.size(), (u32)pages.aram.size());
 	}
 	lastSavedFrame = frame; // gdxsv: free_buffer keeps the skip counts of the frames after it
-	dc_deserialize(deser);
-	if (deser.size() != (u32)len)
+	// gdxsv: a state that does not load ends the session in nextFrame instead of the process
+	try {
+		if (gdxsv_ggpo_state.testLoadFail)
+			throw SerializeBase::Exception("GGPO_TEST_LOAD_FAIL");
+		dc_deserialize(deser);
+	} catch (const SerializeBase::Exception& e) {
+		ERROR_LOG(NETWORK, "load_game_state failed: %s", e.what());
+		gdxsv_ggpo_state.loadFailed = true;
+	}
+	gdxsv_ggpo_state.testLoadFail = false;
+	if (!gdxsv_ggpo_state.loadFailed && deser.size() != (u32)len)
 	{
 		ERROR_LOG(NETWORK, "load_game_state len %d used %d", len, (int)deser.size());
-		die("fatal");
+		gdxsv_ggpo_state.loadFailed = true; // gdxsv: was die("fatal")
+	}
+	if (gdxsv_ggpo_state.loadFailed)
+	{
+		rend_allow_rollback();
+		return false;
 	}
 	rend_allow_rollback();	// ggpo might load another state right after this one
 	// gdxsv: protect only what was unprotected, not the whole memory
@@ -879,6 +893,8 @@ bool nextFrame()
 		error = ggpo_idle(ggpoSession, 0);
 	GDXSV_PERF_TRACE("idle_e", frame, error);
 	if (error == GGPO_OK && gdxsv_ggpo_state.inputBeforeAdvance && !gdxsv_ggpo_wait_prediction_barrier())
+		error = GGPO_ERRORCODE_GENERAL_FAILURE;
+	if (error == GGPO_OK && gdxsv_ggpo_state.loadFailed)
 		error = GGPO_ERRORCODE_GENERAL_FAILURE;
 	if (error != GGPO_OK)
 	{

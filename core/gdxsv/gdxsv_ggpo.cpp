@@ -8,6 +8,7 @@
 GdxsvGgpoState gdxsv_ggpo_state;
 
 #ifdef USE_GGPO
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <type_traits>
@@ -28,6 +29,9 @@ static_assert(sizeof(GdxsvGgpoNetworkStats) >= sizeof(GGPONetworkStats));
 namespace {
 // Default port of player i is kServerPort + i, as in core/network/ggpo.cpp.
 constexpr int kServerPort = 19713;
+constexpr int kDisconnectTimeoutMs = 10000;
+// Longer than the disconnect timeout: a silent peer is disconnected by GGPO first.
+constexpr int kBarrierLimitMs = 2 * kDisconnectTimeoutMs;
 
 void StartSession(const char* sessionCode, int me, const std::vector<std::string>& ips, const std::vector<u16>& ports,
 				  const std::vector<u8>& relays, const std::vector<GdxsvGgpoRelayServerAddr>& relayServers) {
@@ -59,7 +63,7 @@ void StartSession(const char* sessionCode, int me, const std::vector<std::string
 
 	NOTICE_LOG(NETWORK, "LOCAL PLAYER: %d", me);
 
-	ggpo_set_disconnect_timeout(session, 10000);
+	ggpo_set_disconnect_timeout(session, kDisconnectTimeoutMs);
 	ggpo_set_disconnect_notify_start(session, 1000);
 	ggpo_set_disconnect_without_rollback(session, true);
 	for (const auto& server : relayServers) {
@@ -149,10 +153,18 @@ std::future<bool> gdxsv_ggpo_start_network(const char* sessionCode, int me, cons
 bool gdxsv_ggpo_wait_prediction_barrier() {
 	GdxsvGgpoUpstream u = gdxsv_ggpo_upstream(nullptr);
 	GdxsvGgpoState& s = gdxsv_ggpo_state;
+	const auto start = std::chrono::steady_clock::now();
 	for (int loop_count = 0; ggpo::active(); loop_count++) {
+		if (s.loadFailed) return false;
 		int frame = 0;
 		GGPONetworkStats stats{};
 		ggpo_get_current_frame(*u.session, &frame);
+		if (0 < s.testStallFrame && s.testStallFrame <= frame) {
+			if (loop_count == 0) NOTICE_LOG(NETWORK, "RBKTEST stall frame=%d", frame);
+			gdxsv_sleep_us(5 * 1000);
+			if (ggpo_idle(*u.session, 0) != GGPO_OK) return false;
+			continue;
+		}
 		if (ggpo_get_network_stats(*u.session, *u.remotePlayer, &stats) != GGPO_OK) return true;
 		// The check of ggpo_add_local_input, at the frame the next input is added at
 		if (frame < MAX_PREDICTION_FRAMES || stats.sync.predicted_frames < MAX_PREDICTION_FRAMES) {
@@ -167,6 +179,10 @@ bool gdxsv_ggpo_wait_prediction_barrier() {
 			}
 			if (2 < loop_count) NOTICE_LOG(NETWORK, "prediction barrier reached looped %dms", loop_count * 5);
 			return true;
+		}
+		if (std::chrono::steady_clock::now() - start > std::chrono::milliseconds(kBarrierLimitMs)) {
+			WARN_LOG(NETWORK, "prediction barrier not reached in %d ms, frame %d", kBarrierLimitMs, frame);
+			return false;
 		}
 		gdxsv_sleep_us(5 * 1000);
 		if (ggpo_idle(*u.session, 0) != GGPO_OK) return false;
