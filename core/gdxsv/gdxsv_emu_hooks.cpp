@@ -26,6 +26,7 @@
 #include "gdxsv_net_report.h"
 #include "gdxsv_perf_trace.h"
 #include "gdxsv_platform.h"
+#include "gdxsv_replay_fetch.h"
 #include "gdxsv_replay_util.h"
 #include "gdxsv_save_state.h"
 #include "gdxsv_sleep.h"
@@ -100,7 +101,10 @@ void gdxsv_emu_flycast_init() {
 	gdxsv_multi_pov_viewer_tick();
 }
 
-void gdxsv_emu_flycast_term() { gdxsv.StopNetworkTests(); }
+void gdxsv_emu_flycast_term() {
+	gdxsv.StopNetworkTests();
+	gdxsv_replay_fetch_cancel();
+}
 
 void gdxsv_emu_start() {
 	gdxsv.Reset();
@@ -292,6 +296,7 @@ void gdxsv_emu_frame_end() {
 void gdxsv_emu_mainui_loop(bool rendered) {
 	if (gdxsv.Enabled()) {
 		gdxsv.HookMainUiLoop();
+		gdxsv_replay_start_tick();
 		gdxsv_test_start_replay_tick();
 	}
 	// Window calls must happen on the UI thread.
