@@ -220,7 +220,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/network/ggpo.cpp` | `save_game_state` | with hot pages |
 | `core/network/ggpo.cpp` | `free_buffer` | during a rollback the freed state is one of the frames about to be re-simulated (frame > lastSavedFrame), whose skip count is still needed by advance_frame. |
 | `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_session_start`, `gdxsv_ggpo_state` |
-| `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_state` |
+| `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_state`, `gdxsv_test_env` |
 | `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_frame_delay` |
 | `core/network/ggpo.cpp` | `stopSession` | free the reused save state buffers |
 | `core/network/ggpo.cpp` | `getInput` | `gdxsv_ggpo_state` |

@@ -208,7 +208,7 @@ void gdxsv_emu_end_frame() {
 	// Test: GDXSV_TEST_FRAME_COST_US=<us> makes each emulated frame, rollback re-runs included, that much slower, as
 	// on a slower PC
 	static const int64_t frame_cost_us = [] {
-		const char* us = std::getenv("GDXSV_TEST_FRAME_COST_US");
+		const char* us = gdxsv_test_env("GDXSV_TEST_FRAME_COST_US");
 		return us != nullptr ? std::atoll(us) : 0;
 	}();
 	if (frame_cost_us > 0) gdxsv_sleep_and_busy_wait(frame_cost_us);
@@ -261,7 +261,7 @@ static void gdxsv_multi_pov_tick() {
 // a Present that waits for vsync does (OpenGL, a 59.94 Hz display), with any graphics API and display.
 static void gdxsv_test_present_wait() {
 	static const double period_us = [] {
-		const char* hz = std::getenv("GDXSV_TEST_PRESENT_HZ");
+		const char* hz = gdxsv_test_env("GDXSV_TEST_PRESENT_HZ");
 		return hz != nullptr && std::atof(hz) > 0 ? 1e6 / std::atof(hz) : 0.0;
 	}();
 	if (period_us == 0) return;

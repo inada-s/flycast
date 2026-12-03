@@ -136,3 +136,6 @@ int gdxsv_exit_code();
 // GPU or audio device to release, and the normal SDL teardown path can crash
 // on the way out, which would mask the test's real result.
 [[noreturn]] void gdxsv_headless_exit(int code);
+
+// getenv for test environment variables (GGPO_*, GDXSV_TEST_*); null in release builds.
+const char* gdxsv_test_env(const char* name);
