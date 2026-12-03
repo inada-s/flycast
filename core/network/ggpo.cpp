@@ -799,6 +799,7 @@ void getInput(MapleInputState inputState[4])
 		if (gdxsv_ggpo_state.useExInput)
 		{
 			state.exInput = inputs->exInput;
+			gdxsv_ggpo_desync_remote_input(player, (const u8 *)inputs + inputSize - GdxsvGgpoDesync::kFieldSize);
 		}
 
 		state.halfAxes[PJTI_R] = (state.kcode & BTN_TRIGGER_RIGHT) == 0 ? 0xffff : 0;
@@ -967,6 +968,9 @@ static bool addLocalInput()
 		if (gdxsv_ggpo_state.useExInput)
 		{
 			inputs.exInput = localExInput;
+			int frame;
+			getCurrentFrame(&frame);
+			gdxsv_ggpo_desync_local_input(frame, (u8 *)&inputs + inputSize - GdxsvGgpoDesync::kFieldSize);
 		}
 		if (gdxsv_enabled()) {
 			if (lt2[0] >= 64) inputs.kcode |= DC_BTN_A | DC_BTN_X;

@@ -11,7 +11,7 @@ import sys
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -83,6 +83,11 @@ class Peer:
     @property
     def errors(self) -> List[str]:
         return self.inst.errors
+
+    @property
+    def desync_checks(self) -> List[Tuple[int, int]]:
+        """(compared, mismatched) samples of each GGPO session's desync check."""
+        return [(int(c), int(m)) for c, m in re.findall(r"GGPO desync check: compared (\d+), mismatched (\d+)", self.log)]
 
     @property
     def win_teams(self) -> List[str]:

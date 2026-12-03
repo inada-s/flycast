@@ -68,11 +68,13 @@ void gdxsv_ggpo_session_start() {
 
 void gdxsv_ggpo_session_stop() {
 	CloseHashLog();
+	gdxsv_ggpo_desync_session_stop();
 	gdxsv_net_report_session_stop();
 	UpdateRollbackBudget();
 }
 
 void gdxsv_ggpo_state_saved(int frame, const unsigned char* buffer, int len) {
+	gdxsv_ggpo_desync_saved(frame);
 	if (hashLogFile != nullptr) fprintf(hashLogFile, "%d %08x %d\n", frame, XXH32(buffer, len, 7), len);
 }
 

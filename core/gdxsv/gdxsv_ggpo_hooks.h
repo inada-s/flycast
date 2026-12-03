@@ -62,6 +62,29 @@ struct GdxsvGgpoState {
 };
 extern GdxsvGgpoState gdxsv_ggpo_state;
 
+// Desync check of a gdxsv rollback battle (gdxsv_ggpo_desync.cpp): every input carries, in its last
+// GdxsvGgpoDesync::kFieldSize bytes, a hash of a sampled frame's game state, compared with the local one.
+struct GdxsvGgpoDesync {
+	static constexpr int kFieldSize = 4;
+	struct Sample {
+		int frame;	// -1: none
+		u16 hash;
+	};
+	std::array<Sample, 16> samples;
+	std::array<u32, 4> received;  // last field per player
+	std::array<u32, 4> checked;
+	int compared;
+	int mismatched;
+	bool notified;
+};
+extern GdxsvGgpoDesync gdxsv_ggpo_desync;
+void gdxsv_ggpo_desync_reset();
+void gdxsv_ggpo_desync_saved(int frame);
+// Fills the field of the local input added at frame, and compares received fields whose frame is final.
+void gdxsv_ggpo_desync_local_input(int frame, u8* field);
+void gdxsv_ggpo_desync_remote_input(int player, const u8* field);
+void gdxsv_ggpo_desync_session_stop();
+
 struct GGPOSession;
 // Upstream state of core/network/ggpo.cpp that gdxsv_ggpo.cpp starts a session with.
 struct GdxsvGgpoUpstream {

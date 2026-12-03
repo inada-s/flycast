@@ -224,13 +224,13 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_frame_delay` |
 | `core/network/ggpo.cpp` | `stopSession` | free the reused save state buffers |
 | `core/network/ggpo.cpp` | `getInput` | `gdxsv_ggpo_state` |
-| `core/network/ggpo.cpp` | `getInput` | `gdxsv_ggpo_state` |
+| `core/network/ggpo.cpp` | `getInput` | `gdxsv_ggpo_state`, `gdxsv_ggpo_desync_remote_input`, `GdxsvGgpoDesync` |
 | `core/network/ggpo.cpp` | `notifySkipInput` | skip frames |
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state` |
 | `core/network/ggpo.cpp` | `nextFrame` | gdxsv rollback battles add the input before the advance and its rollback. |
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state`, `gdxsv_ggpo_wait_prediction_barrier` |
 | `core/network/ggpo.cpp` | `nextFrame` | gdxsv rollback battles added the input before the advance |
-| `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state`, `gdxsv_enabled`, `gdxsv_net_report_on` |
+| `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state`, `gdxsv_ggpo_desync_local_input`, `GdxsvGgpoDesync` |
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_sleep_us` |
 | `core/network/ggpo.cpp` | `nextFrame` | nextFrame starts the executor |
 | `core/network/ggpo.cpp` | `poll` | rollback check between frames, for the gdxsv session |

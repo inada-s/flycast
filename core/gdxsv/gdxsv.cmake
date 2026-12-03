@@ -276,6 +276,7 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/gdxsv/gdxsv_backend_rollback.h
 		core/gdxsv/gdxsv_ggpo.cpp
 		core/gdxsv/gdxsv_ggpo.h
+		core/gdxsv/gdxsv_ggpo_desync.cpp
 		core/gdxsv/gdxsv_ggpo_hooks.cpp
 		core/gdxsv/gdxsv_ggpo_hooks.h
 		core/gdxsv/gdxsv_backend_tcp.cpp
