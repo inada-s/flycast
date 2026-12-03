@@ -1,7 +1,12 @@
 #include "juice_helper.h"
 #include <string.h>
 
+#include "deps/libjuice/src/hash.h"
 #include "deps/libjuice/src/stun.h"
+
+void juice_sha256(const void *data, size_t size, uint8_t digest[JUICE_SHA256_SIZE]) {
+    hash_sha256(data, size, digest);
+}
 
 int juice_stun_write_binding_request(void *buf, size_t size, const uint8_t tid[JUICE_STUN_TID_SIZE]) {
     return stun_write_header(buf, size, STUN_CLASS_REQUEST, STUN_METHOD_BINDING, tid);

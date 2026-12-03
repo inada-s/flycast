@@ -23,6 +23,7 @@
 #include "gdxsv_multi_pov.h"
 #include "gdxsv_multi_pov_viewer.h"
 #include "json.hpp"
+#include "juice_helper.h"
 #include "libs.h"
 #ifdef _WIN32
 #undef stat  // Undefine the macro before including directory.h to use flycast::stat()
@@ -37,7 +38,9 @@
 
 #include <sstream>
 #include <locale>
-#include <xxhash.h>
+#include <cstring>
+#include <functional>
+#include <nowide/convert.hpp>
 #include <future>
 #include <thread>
 #include <algorithm>
@@ -1807,18 +1810,36 @@ std::string gdxsv_replay_dir() {
 
 // Only the default folder is created: a chosen one missing now may be a mount
 // point of an unplugged drive, and creating it would fill the internal disk.
+static bool replace_file(const std::string& from, const std::string& to) {
+#ifdef _WIN32
+	return MoveFileExW(nowide::widen(from).c_str(), nowide::widen(to).c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+	return std::rename(from.c_str(), to.c_str()) == 0;
+#endif
+}
+
+// A reader never sees a half-written file: the data goes to a temporary file first.
+static bool write_file_atomic(const std::string& path, const std::function<bool(FILE*)>& write) {
+	const std::string tmp = path + ".tmp";
+	FILE* fp = nowide::fopen(tmp.c_str(), "wb");
+	if (fp == nullptr)
+		return false;
+	bool ok = write(fp);
+	ok = std::fclose(fp) == 0 && ok;
+	if (ok)
+		ok = replace_file(tmp, path);
+	if (!ok)
+		nowide::remove(tmp.c_str());
+	return ok;
+}
+
 static bool write_replay_file(const proto::BattleLogFile& log, const std::string& dir, const std::string& path, bool create_dir) {
 	if (!file_exists(dir) && (!create_dir || !make_directory(dir)))
 		return false;
-	FILE* fp = nowide::fopen(path.c_str(), "wb");
-	if (fp == nullptr)
-		return false;
-	const int fd = fileno(fp);
-	const bool ok = fd != -1 && log.SerializeToFileDescriptor(fd);
-	std::fclose(fp);
-	if (!ok)
-		nowide::remove(path.c_str());
-	return ok;
+	return write_file_atomic(path, [&log](FILE* fp) {
+		std::string data;
+		return log.SerializeToString(&data) && std::fwrite(data.data(), 1, data.size(), fp) == data.size();
+	});
 }
 
 std::string gdxsv_save_replay_file(const proto::BattleLogFile& log, const std::string& dir, const std::string& filename) {
@@ -1836,31 +1857,44 @@ std::string gdxsv_save_replay_file(const proto::BattleLogFile& log, const std::s
 	return {};
 }
 
-// The slot-99 savestates published until 2026-10 hold the cost 295 the emulator used to force.
-static bool is_outdated_replay_savestate(const std::string& path) {
+// SHA-256 of the published slot-99 savestates. Publishing a new one means changing these.
+static const u8 kReplaySavestateSha256Disc1[JUICE_SHA256_SIZE] = {
+	0x88, 0x17, 0x1f, 0x48, 0x54, 0x4c, 0xfa, 0x8a, 0x8f, 0xc5, 0x9a, 0xb3, 0x27, 0x27, 0x84, 0xe1,
+	0xbb, 0xe4, 0x09, 0x69, 0x51, 0x94, 0x93, 0xb7, 0xec, 0xcf, 0xa6, 0x98, 0xe1, 0xac, 0x40, 0x05,
+};
+static const u8 kReplaySavestateSha256Disc2[JUICE_SHA256_SIZE] = {
+	0xaf, 0x30, 0xb5, 0xb0, 0x23, 0x8b, 0x5e, 0xbe, 0xc0, 0x9c, 0xc0, 0x87, 0x42, 0xe9, 0x2a, 0xc1,
+	0xd5, 0x04, 0xb9, 0x88, 0x14, 0xaf, 0x3d, 0xee, 0xe3, 0xff, 0x31, 0x2c, 0x07, 0xa2, 0x1e, 0xfb,
+};
+
+static bool is_published_replay_savestate(int disk, const std::vector<u8>& data) {
+	u8 digest[JUICE_SHA256_SIZE];
+	juice_sha256(data.data(), data.size(), digest);
+	const u8* expected = disk == 1 ? kReplaySavestateSha256Disc1 : kReplaySavestateSha256Disc2;
+	return std::memcmp(digest, expected, sizeof(digest)) == 0;
+}
+
+static bool read_whole_file(const std::string& path, std::vector<u8>& out) {
 	FILE* fp = nowide::fopen(path.c_str(), "rb");
-	if (fp == nullptr) {
+	if (fp == nullptr)
 		return false;
-	}
-	std::vector<u8> buf;
+	out.clear();
 	u8 chunk[65536];
 	size_t n;
-	while ((n = fread(chunk, 1, sizeof(chunk), fp)) > 0) {
-		buf.insert(buf.end(), chunk, chunk + n);
-	}
+	while ((n = std::fread(chunk, 1, sizeof(chunk), fp)) > 0)
+		out.insert(out.end(), chunk, chunk + n);
+	const bool ok = !std::ferror(fp);
 	std::fclose(fp);
-	const u64 digest = XXH64(buf.data(), buf.size(), 0);
-	return digest == 0x7adff82350016e72ull || digest == 0x73a4d167c1db9910ull;
+	return ok;
 }
 
 bool gdxsv_ensure_replay_savestate(int disk) {
 	const auto save_path = hostfs::getSavestatePath(99, false);
-	const bool exists = file_exists(save_path);
-	if (exists && !is_outdated_replay_savestate(save_path)) {
-		return true;
-	}
-	if (exists) {
-		NOTICE_LOG(COMMON, "replay savestate is outdated, downloading again: %s", save_path.c_str());
+	std::vector<u8> data;
+	if (read_whole_file(save_path, data)) {
+		if (is_published_replay_savestate(disk, data))
+			return true;
+		NOTICE_LOG(COMMON, "replay savestate is not the published one, downloading again: %s", save_path.c_str());
 	}
 
 	http::init();
@@ -1871,18 +1905,20 @@ bool gdxsv_ensure_replay_savestate(int disk) {
 	int rc = http::get(url, downloaded, content_type);
 	if (rc != 200) {
 		ERROR_LOG(COMMON, "replay savestate download failure rc=%d url=%s", rc, url.c_str());
-		return exists;
+		return false;
 	}
-
-	FILE* fp = nowide::fopen(save_path.c_str(), "wb");
-	if (fp == nullptr) {
-		ERROR_LOG(COMMON, "replay savestate save failure: %s", save_path.c_str());
+	if (!is_published_replay_savestate(disk, downloaded)) {
+		ERROR_LOG(COMMON, "replay savestate download does not match the published one: %s", url.c_str());
 		return false;
 	}
 
-	const auto written = fwrite(downloaded.data(), 1, downloaded.size(), fp);
-	std::fclose(fp);
-	return written == downloaded.size();
+	if (!write_file_atomic(save_path, [&downloaded](FILE* fp) {
+			return std::fwrite(downloaded.data(), 1, downloaded.size(), fp) == downloaded.size();
+		})) {
+		ERROR_LOG(COMMON, "replay savestate save failure: %s", save_path.c_str());
+		return false;
+	}
+	return true;
 }
 
 int gdxsv_live_viewer_count(const std::string& battle_code, bool force_refresh) {
@@ -2099,6 +2135,16 @@ static void gdxsv_notify_replay_played(const std::string& replay_file) {
 	}).detach();
 }
 
+// Before the lobby state is restored: restoring it resets the replay backend.
+static void replay_not_started(const std::string& replay_file) {
+	const bool newer = gdxsv.ReplayRefusedNewerVersion();
+	dc_loadstate(90);
+	if (newer)
+		gui_error(T("This replay was saved by a newer version of gdxsv. Update flycast to play it."));
+	else
+		broken_replay_path = replay_file;
+}
+
 void gdxsv_start_replay(const std::string& replay_file, int pov, bool four_screen, GdxsvPovMode pov_mode) {
 	live_autoplay_stop();
 	save_return_state();
@@ -2117,8 +2163,7 @@ void gdxsv_start_replay(const std::string& replay_file, int pov, bool four_scree
 				gdxsv_notify_replay_played(replay_file);
 			} else {
 				gdxsv_multi_pov_close();
-				dc_loadstate(90);
-				broken_replay_path = replay_file;
+				replay_not_started(replay_file);
 			}
 			return;
 		}
@@ -2135,8 +2180,7 @@ void gdxsv_start_replay(const std::string& replay_file, int pov, bool four_scree
 			gui_state = GuiState::Closed;
 			gdxsv_notify_replay_played(replay_file);
 		} else {
-			dc_loadstate(90);
-			broken_replay_path = replay_file;
+			replay_not_started(replay_file);
 		}
 	}
 }

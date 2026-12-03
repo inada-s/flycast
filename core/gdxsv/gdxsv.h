@@ -36,6 +36,7 @@ class Gdxsv {
 	bool IsSaveStateAllowed() const;
 	bool IsReplaying() const;
 	bool IsReplaySeeking() const;
+	bool ReplayRefusedNewerVersion() const { return replay_net_.RefusedNewerVersion(); }
 	int ReplayKeyMsgCount() const { return replay_net_.KeyMsgCount(); }
 	std::string ReplayPilotName(int player) const { return replay_net_.PilotName(player); }
 	// Where the network payload put one of its symbols; 0 if it has none.

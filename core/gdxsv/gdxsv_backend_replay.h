@@ -12,6 +12,9 @@
 #include "mcs_message.h"
 #include "types.h"
 
+// The newest replay format this build writes and plays.
+constexpr int kGdxsvLogFileVersion = 20261023;
+
 // LBS's lobby port, shared by TCP lobby traffic and the spectator UDP
 // channel (see serveUDP in lbs.go). A normal client never needs it spelled
 // out: the game itself supplies the port via gdx_rpc's SOCK_OPEN request
@@ -35,6 +38,7 @@ class GdxsvBackendReplay {
 	void DisplayOSD();
 	bool Seeking() const { return seeking_; }
 	bool Ended() const { return state_ == State::End; }
+	bool RefusedNewerVersion() const { return refused_newer_version_; }
 	int KeyMsgCount() const { return key_msg_count_; }
 	// As the game shows it in battle; empty past the replay's players.
 	std::string PilotName(int player) const;
@@ -228,6 +232,7 @@ class GdxsvBackendReplay {
 	int recv_delay_ = 0;
 	bool end_of_frame_ = false;
 	bool seeking_ = false;
+	bool refused_newer_version_ = false;
 	bool emu_started_ = false;  // the emulator has run since this backend was created
 	int target_round_ = 0;
 	int target_frame_ = 0;
