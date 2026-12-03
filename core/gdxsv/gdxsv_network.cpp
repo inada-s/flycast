@@ -1005,18 +1005,9 @@ void UdpPingPong::Start(uint32_t session_id, uint8_t peer_id, int port, int dura
 					p.ping_timestamp -= network_delay;
 					memcpy(p.rtt_matrix, rtt_matrix_, sizeof(rtt_matrix_));
 
-					auto it = std::find_if(candidates_.begin(), candidates_.end(), [&recv, &sender](const Candidate &c) {
-						return c.peer_id == recv.from_peer_id && is_same_addr(sender, c.remote.net_addr());
-					});
-					if (it != candidates_.end()) {
-						SendPeerPacket(p, it->remote);
-					} else {
-						Candidate c{};
-						if (c.remote.Open(sender, addrlen)) {
-							c.peer_id = recv.from_peer_id;
-							candidates_.push_back(c);
-							SendPeerPacket(p, c.remote);
-						}
+					const int i = FindOrLearnCandidate(recv.from_peer_id, sender, addrlen);
+					if (0 <= i) {
+						SendPeerPacket(p, candidates_[i].remote);
 					}
 				}
 
@@ -1051,17 +1042,7 @@ void UdpPingPong::Start(uint32_t session_id, uint8_t peer_id, int port, int dura
 						}
 					}
 
-					// if the remote address not in candidates, add this.
-					auto it = std::find_if(candidates_.begin(), candidates_.end(), [&recv, &sender](const Candidate &c) {
-						return c.peer_id == recv.from_peer_id && is_same_addr(sender, c.remote.net_addr());
-					});
-					if (it == candidates_.end()) {
-						Candidate c{};
-						if (c.remote.Open(sender, addrlen)) {
-							c.peer_id = recv.from_peer_id;
-							candidates_.push_back(c);
-						}
-					}
+					FindOrLearnCandidate(recv.from_peer_id, sender, addrlen);
 				}
 			}
 
@@ -1171,9 +1152,32 @@ void UdpPingPong::AddCandidate(const std::string &user_id, uint8_t peer_id, cons
 	peer_to_user_[peer_id] = user_id;
 	Candidate c{};
 	c.peer_id = peer_id;
-	if (c.remote.Open(ip.c_str(), port)) {
+	c.from_lobby = true;
+	if (candidates_.size() < MAX_CANDIDATES && c.remote.Open(ip.c_str(), port)) {
 		candidates_.emplace_back(c);
 	}
+}
+
+int UdpPingPong::FindOrLearnCandidate(uint8_t peer_id, const sockaddr *sender, socklen_t addrlen) {
+	size_t learned = 0;
+	for (int i = 0; i < (int)candidates_.size(); i++) {
+		const auto &c = candidates_[i];
+		if (!is_same_addr(sender, c.remote.net_addr())) {
+			learned += c.peer_id == peer_id && !c.from_lobby;
+			continue;
+		}
+		return c.peer_id == peer_id ? i : -1;
+	}
+	if (peer_to_user_.count(peer_id) == 0 || MAX_LEARNED_CANDIDATES <= learned || MAX_CANDIDATES <= candidates_.size()) {
+		return -1;
+	}
+	Candidate c{};
+	if (!c.remote.Open(sender, addrlen)) {
+		return -1;
+	}
+	c.peer_id = peer_id;
+	candidates_.push_back(c);
+	return (int)candidates_.size() - 1;
 }
 
 void UdpPingPong::AddRelay(const std::string &ip, const std::string &ip6, int port, uint64_t token) {
