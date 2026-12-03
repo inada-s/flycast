@@ -556,6 +556,13 @@ void uploadCrashes(const std::string& directory)
 	FILE *f = nowide::fopen((directory + "/" FLYCAST_CRASH_LIST).c_str(), "rt");
 	if (f == nullptr)
 		return;
+#ifdef SENTRY_UPLOAD
+	if (gdxsv_crash_upload_deferred(directory))
+	{
+		fclose(f);
+		return;
+	}
+#endif
 	http::init();
 	char line[256];
 	bool uploadFailure = false;

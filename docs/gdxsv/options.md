@@ -30,6 +30,7 @@ Upstream options it changes are in [upstream.md](upstream.md).
 | `RollbackBudget` | 1.0 | frames of the one-way latency a rollback battle leaves to rollback rather than to input delay (0 to 1.5); not on the settings page: each battle of 1800 frames or more moves it halfway to the depth of rollback this PC fits in a frame, minus 1 |
 | `SaveReplay` | yes | save every battle as a replay |
 | `UploadReplay` | yes | upload saved replays |
+| `CrashReportAsked` | no | the player answered the crash report question (Send sets Flycast `UploadCrashLogs` yes, Don't Send no); while no and `UploadCrashLogs` yes, crash dumps wait for the question in the main menu |
 | `ReplayPath` | empty | replay folder; empty is `data/replays` |
 | `SkipRenderingHack` | yes | replay seek runs only the game logic of skipped frames |
 | `SlowIdleLoopHack` | yes | dynarec hack for the game's idle loop |

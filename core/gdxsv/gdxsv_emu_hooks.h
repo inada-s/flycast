@@ -122,6 +122,10 @@ bool gdxsv_headless();
 // True in a 4-player replay guest (a screen spawned and driven by a host).
 bool gdxsv_is_multi_pov_guest();
 
+// True while the player has not yet been asked about crash reports: the dumps in
+// directory stay until the main menu asks and uploads or removes them.
+bool gdxsv_crash_upload_deferred(const std::string& directory);
+
 // Alt+Enter / F11. Hidden replay guests consume the key; the host uses
 // the ordinary SDL full-screen controls.
 bool gdxsv_emu_toggle_fullscreen();
