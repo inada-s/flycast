@@ -1472,7 +1472,9 @@ void GdxsvBackendRollback::SaveReplay() const {
 
 	// Local test replays share one battle code and must never reach the server.
 	const bool upload = config::GdxUploadReplay && !is_local_test_;
-	std::thread([log = std::move(log), upload, replay_dir = gdxsv_replay_dir()]() {
+	const std::string upload_url = "https://lbs.gdxsv.net:8443/lbs/replay_upload?battle_code=" + http::urlEncode(matching_.battle_code()) +
+								   "&session_id=" + std::to_string(matching_.session_id());
+	std::thread([log = std::move(log), upload, upload_url, replay_dir = gdxsv_replay_dir()]() {
 		const auto replay_file = gdxsv_save_replay_file(*log, replay_dir, log->battle_code() + ".pb");
 		if (replay_file.empty() || !upload) {
 			return;
@@ -1480,7 +1482,7 @@ void GdxsvBackendRollback::SaveReplay() const {
 
 		std::vector<http::PostField> fields;
 		fields.emplace_back("file", replay_file, "application/octet-stream");
-		int rc = http::post("https://lbs.gdxsv.net:8443/lbs/replay_upload", fields);
+		int rc = http::post(upload_url, fields);
 		if (rc == 200 || rc == 409) {
 			NOTICE_LOG(COMMON, "SaveReplay: upload OK");
 		} else {
