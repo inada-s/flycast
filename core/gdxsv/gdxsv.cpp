@@ -204,8 +204,7 @@ void Gdxsv::Reset(bool loading_state) {
 		config::GdxLobbyServer.save();
 	}
 
-	NOTICE_LOG(COMMON, "gdxsv disk:%d server:%s loginkey:%s udp_port:%d", (int)disk_, config::GdxLobbyServer.get().c_str(),
-			   config::GdxLoginKey.get().c_str(), config::GdxLocalPort.get());
+	NOTICE_LOG(COMMON, "gdxsv disk:%d server:%s udp_port:%d", (int)disk_, config::GdxLobbyServer.get().c_str(), config::GdxLocalPort.get());
 
 	lbs_net_.lbs_packet_filter([this](const LbsMessage &lbs_msg) -> bool {
 		if (lobby_suspended_) {

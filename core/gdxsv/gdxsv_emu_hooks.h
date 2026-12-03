@@ -113,6 +113,9 @@ void gdxsv_crash_append_log(FILE* f);
 
 void gdxsv_crash_append_tag(const std::string& logfile, std::vector<http::PostField>& post_fields);
 
+// Writes config_path to copy_path with the value of [gdxsv] loginkey masked; false if a file cannot be read or written.
+bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path);
+
 bool gdxsv_is_using_memwatch();
 
 // Headless test mode (gdxsv:headless=yes): no window, no graphics API, the
