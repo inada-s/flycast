@@ -289,6 +289,15 @@ Sync::SetFrameDelay(int queue, int delay)
    _input_queues[queue].SetFrameDelay(delay);
 }
 
+// gdxsv: input bytes that never cause a rollback
+void
+Sync::SetPredictionInputSize(int size)
+{
+   for (int i = 0; i < _config.num_players; i++) {
+      _input_queues[i].SetPredictionInputSize(size);
+   }
+}
+
 
 void
 Sync::ResetPrediction(int frameNumber)

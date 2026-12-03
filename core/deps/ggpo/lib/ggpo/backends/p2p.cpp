@@ -638,6 +638,16 @@ Peer2PeerBackend::SetDisconnectWithoutRollback(bool allow)
     return GGPO_OK;
 }
 
+// gdxsv: input bytes that never cause a rollback
+GGPOErrorCode
+Peer2PeerBackend::SetPredictionInputSize(int size)
+{
+    if (size <= 0 || size > _input_size)
+        return GGPO_ERRORCODE_INVALID_REQUEST;
+    _sync.SetPredictionInputSize(size);
+    return GGPO_OK;
+}
+
 static bool
 ResolveNumeric(const char *ip, unsigned short port, sockaddr_storage *addr)
 {

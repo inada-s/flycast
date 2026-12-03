@@ -30,6 +30,7 @@ InputQueue::Init(int id, int input_size)
    _first_frame = true;
    _last_user_added_frame = GameInput::NullFrame;
    _first_incorrect_frame = GameInput::NullFrame;
+   _prediction_size = input_size; // gdxsv
    _last_frame_requested = GameInput::NullFrame;
    _last_added_frame = GameInput::NullFrame;
 
@@ -245,7 +246,8 @@ InputQueue::AddDelayedInputToQueue(GameInput &input, int frame_number)
        * remember the first input which was incorrect so we can report it
        * in GetFirstIncorrectFrame()
        */
-      if (_first_incorrect_frame == GameInput::NullFrame && !_prediction.equal(input, true)) {
+      // gdxsv: only the first _prediction_size bytes
+      if (_first_incorrect_frame == GameInput::NullFrame && (_prediction.size != input.size || memcmp(_prediction.bits, input.bits, _prediction_size) != 0)) {
          Log("input q%d | frame %d does not match prediction.  marking error.", _id, frame_number);
          _first_incorrect_frame = frame_number;
       }

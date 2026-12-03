@@ -20,6 +20,7 @@ public:
 
 public:
    void Init(int id, int input_size);
+   void SetPredictionInputSize(int size) { _prediction_size = size; } // gdxsv
    int GetLastConfirmedFrame();
    int GetFirstIncorrectFrame();
    int GetLength() { return _length; }
@@ -46,6 +47,7 @@ protected:
    int                  _last_user_added_frame;
    int                  _last_added_frame;
    int                  _first_incorrect_frame;
+   int                  _prediction_size; // gdxsv: input bytes compared with the prediction
    int                  _last_frame_requested;
 
    int                  _frame_delay;
