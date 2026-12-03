@@ -226,7 +226,7 @@ void Gdxsv::Reset(bool loading_state) {
 			return false;
 		}
 
-		if (lbs_msg.command == LbsMessage::lbsUserRegist || lbs_msg.command == LbsMessage::lbsUserDecide) {
+		if ((lbs_msg.command == LbsMessage::lbsUserRegist || lbs_msg.command == LbsMessage::lbsUserDecide) && lbs_msg.body.size() >= 8) {
 			std::string id(6, ' ');
 			for (int i = 0; i < 6; i++) {
 				id[i] = lbs_msg.body[2 + i];
@@ -290,7 +290,8 @@ void Gdxsv::Reset(bool loading_state) {
 			return false;
 		}
 
-		if (lbs_msg.command == LbsMessage::lbsBattleUserCount && disk_ == 2 && GdxsvLanguage::Language() != GdxsvLanguage::Lang::Disabled) {
+		if (lbs_msg.command == LbsMessage::lbsBattleUserCount && lbs_msg.body.size() >= 4 && disk_ == 2 &&
+			GdxsvLanguage::Language() != GdxsvLanguage::Lang::Disabled) {
 			u32 battle_user_count = u32(lbs_msg.body[0]) << 24 | u32(lbs_msg.body[1]) << 16 | u32(lbs_msg.body[2]) << 8 | lbs_msg.body[3];
 			const u32 offset = 0x8C000000 + 0x00010000;
 			gdxsv_WriteMem32(offset + 0x3839FC, battle_user_count);
