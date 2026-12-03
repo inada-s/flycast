@@ -578,6 +578,7 @@ bool TcpClient::Connect(const char *host, int port) {
 		set_blocking_mode(new_sock, true);
 	}
 
+	tls_.reset();
 	if (sock_ != INVALID_SOCKET) {
 		closesocket(sock_);
 	}
@@ -611,7 +612,21 @@ void TcpClient::SetNonBlocking() {
 	set_non_blocking(sock_);
 }
 
+bool TcpClient::StartTls(const std::vector<GdxsvTlsPin> &pins) {
+	tls_ = std::make_unique<GdxsvTlsSession>();
+	if (!tls_->Handshake(sock_, host_, pins, 5000)) {
+		Close();
+		return false;
+	}
+	return true;
+}
+
 int TcpClient::Recv(char *buf, int len) {
+	if (tls_) {
+		int n = tls_->Recv(buf, len);
+		if (n < 0) this->Close();
+		return n < 0 ? 0 : n;
+	}
 	int n = ::recv(sock_, buf, len, 0);
 	if (n < 0 && get_last_error() != L_EAGAIN && get_last_error() != L_EWOULDBLOCK) {
 		WARN_LOG(COMMON, "TCP Recv failed. errno=%d", get_last_error());
@@ -623,6 +638,11 @@ int TcpClient::Recv(char *buf, int len) {
 
 int TcpClient::Send(const char *buf, int len) {
 	if (len == 0) return 0;
+	if (tls_) {
+		int n = tls_->Send(buf, len);
+		if (n < 0) this->Close();
+		return n < 0 ? 0 : n;
+	}
 	int n = ::send(sock_, buf, len, 0);
 	if (n < 0 && get_last_error() != L_EAGAIN && get_last_error() != L_EWOULDBLOCK) {
 		WARN_LOG(COMMON, "TCP Send failed. errno=%d", get_last_error());
@@ -633,6 +653,7 @@ int TcpClient::Send(const char *buf, int len) {
 }
 
 u32 TcpClient::ReadableSize() const {
+	if (tls_) return tls_->Pending(sock_) ? 1 : 0;
 	u_long n = 0;
 #ifndef _WIN32
 	ioctl(sock_, FIONREAD, &n);
@@ -643,6 +664,7 @@ u32 TcpClient::ReadableSize() const {
 }
 
 void TcpClient::Close() {
+	tls_.reset();
 	if (sock_ != INVALID_SOCKET) {
 		closesocket(sock_);
 		sock_ = INVALID_SOCKET;

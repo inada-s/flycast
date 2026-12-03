@@ -27,11 +27,12 @@ def login(ctx, tag: str, client_key: str, battle: bool = False, mcs_region: str 
 
 
 def session(ctx, tag: str, clients: list, mcs_region: str = "", udp_hello: bool = False,
-            replay_state: bool = False, during=None):
+            replay_state: bool = False, during=None, tls: tuple = None):
     """clients = (name, gdxsv:loginkey, lua/login.lua params[, Ctx.probe options]) run at once
     against one lobby; returns ([probe per client], lobby log, fake HTTP requests).
     udp_hello: the fake P2P test answers over UDP (lib/servers.FakeHttp); replay_state: the
-    replay boot savestate (slot 99) too; during: called in a thread with the clients' directories."""
+    replay boot savestate (slot 99) too; during: called in a thread with the clients' directories;
+    tls: (cert, key) the lobby also serves on its TLS port."""
     rom = ctx.rom("dc2")
     exe = servers.server_exe()
     if exe is None:
@@ -47,6 +48,7 @@ def session(ctx, tag: str, clients: list, mcs_region: str = "", udp_hello: bool 
                 shutil.copy(os.path.join(d, name), both)
         states = both
     lobby = servers.Lobby(exe, os.path.join(ctx.out, tag + "_lbs"))
+    lobby.tls = tls
     lobby.init([(servers.server_login_key(LOGIN_KEY),) + USER, (servers.server_login_key(LOGIN_KEY2),) + USER2])
     servers.add_training_lobby(lobby.db, mcs_region=mcs_region)
     probes = [None] * len(clients)
@@ -104,6 +106,34 @@ def online_port_test_failed(ctx):
                    {"what": "port test check fails", "ok": not c[-1]["ok"]},
                    {"what": "port_test_v4 = Failed (Timeout)", "ok": c[-1]["got"] == "Failed (Timeout)"}],
                   detail=c)
+
+
+def tls_login(ctx, tag: str, pinned: bool):
+    tls = servers.lobby_tls_key(os.path.join(ctx.out, tag + "_key"))
+    if tls is None:
+        raise Skip("no openssl command")
+    cert, key, pin = tls
+    if not pinned:
+        pin = "%064x" % (int(pin, 16) ^ 1)
+    cfg = [f"gdxsv:LobbyTlsPin={pin}", f"gdxsv:LobbyTlsPort={servers.LOBBY_TLS_PORT}"]
+    probes, lbs, reqs = session(ctx, tag, [(tag, LOGIN_KEY, {}, {"config": cfg})], tls=(cert, key))
+    return probes[0], lbs, reqs
+
+
+@case("O9", "lobby connection over TLS, the lobby's key pinned (local gdxsv lbs)")
+def online_login_tls(ctx):
+    p, lbs, reqs = tls_login(ctx, "O9", pinned=True)
+    c = checks(p, lbs, reqs)
+    return result(c[:4] + [{"what": "lobby connection came over TLS", "ok": "a new tls connection open" in lbs}])
+
+
+@case("O10", "lobby over TLS with a key that is not pinned: no login, no plain text fallback")
+def online_login_tls_wrong_key(ctx):
+    p, lbs, reqs = tls_login(ctx, "O10", pinned=False)
+    c = checks(p, lbs, reqs)
+    return result([{"what": "probe ran", "ok": c[0]["ok"]},
+                   {"what": "client reached the TLS port", "ok": "a new tls connection open" in lbs},
+                   {"what": "no lobby message", "ok": "Direction: ClientToServer" not in lbs}], detail=c)
 
 
 def platform_info(lbs: str) -> dict:
