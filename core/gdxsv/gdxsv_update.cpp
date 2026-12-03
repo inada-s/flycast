@@ -329,7 +329,7 @@ std::shared_future<bool> GdxsvUpdate::StartSelfUpdate() {
 		download_buf_.clear();
 		download_buf_.reserve(latest.download_size);
 		http::init();
-		const http::Limits limits{latest.download_size};
+		const http::Limits limits{latest.download_size != 0 ? latest.download_size : MaxDownloadSize};
 		const int rc = http::get(latest.download_url, download_buf_, content_type, &limits);
 
 		if (rc != 200) {

@@ -135,7 +135,7 @@ bool GdxsvCustomTexutreUpdate::Download(const LatestVersionInfo& latest) {
 		download_buf_.reserve(size);
 
 		const std::string url = base_url() + path;
-		const http::Limits limits{size};
+		const http::Limits limits{size != 0 ? size : MaxDownloadSize};
 		const int rc = http::get(url, download_buf_, content_type, &limits);
 
 		if (rc != 200) {
