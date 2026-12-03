@@ -4,28 +4,27 @@
 #include <limits>
 #include <thread>
 
-#include "gdxsv_network.h"
 #include "gdxsv/gdxsv_sleep.h"
 #include "types.h"
 
 namespace {
-// How often SpectatorSubscribeRequest is resent as a keepalive/resume-point
-// refresh - must stay comfortably under LBS's spectatorSubscriberTimeout
-// (10s, see lbs_spectator.go) so a brief delay never drops the subscription.
-constexpr int kSubscribeIntervalMs = 2000;
-constexpr size_t kSubscribeCookieBytes = 16;
-// Protocol limit shared with maxSpectatorPushFrames in lbs_spectator.go;
-// changes require client/server coordination, including the queue budget below.
-// LBS sends the entire remaining input tail when it is smaller than this limit.
+// Protocol limit shared with maxSpectatorPushFrames in lbs_spectator.go: LBS
+// sends the entire remaining input tail when it is smaller than this limit.
 constexpr int kInputPushFrames = 128;
-// Pause read-ahead when emulation cannot drain it. At full size this queue
-// holds 256 KiB of input values, plus metadata and protobuf object overhead.
+// Pause reading when emulation cannot drain the queue; TCP then holds the
+// server back. At full size this queue holds 256 KiB of input values.
 constexpr size_t kMaxPendingPushes = 256;
+// LBS writes every 50 ms while the battle runs.
+constexpr int kStallMs = 15000;
+constexpr size_t kMaxRecordBytes = 1 << 20;
+// A dropped stream resumes at the received frame; give up after this long
+// without data.
+constexpr auto kGiveUp = std::chrono::seconds(30);
+constexpr int kRetryMs = 1000;
 }  // namespace
 
-void GdxsvSpectatorDownlink::Start(const std::string &lbs_host, int lbs_port, const std::string &battle_code,
-									int32_t from_frame) {
-	if (running_ || lbs_host.empty() || lbs_port == 0 || battle_code.empty()) {
+void GdxsvSpectatorDownlink::Start(const std::string &api_url, const std::string &battle_code, int32_t from_frame) {
+	if (running_ || api_url.empty() || battle_code.empty()) {
 		return;
 	}
 	Stop(); // Join an old worker, including one that failed during startup.
@@ -37,19 +36,15 @@ void GdxsvSpectatorDownlink::Start(const std::string &lbs_host, int lbs_port, co
 		have_header_ = false;
 		patches_.clear();
 		patch_total_ = -1;
-		acked_frame_ = from_frame;
-		initial_download_ = true;
-		acked_round_state_version_ = 0;
-		acked_dirty_ = false;
 	}
+	stream_.Reset();
 	running_ = true;
-	thread_ = std::thread([this, lbs_host, lbs_port, battle_code, from_frame]() {
-		ThreadMain(lbs_host, lbs_port, battle_code, from_frame);
-	});
+	thread_ = std::thread([this, api_url, battle_code, from_frame]() { ThreadMain(api_url, battle_code, from_frame); });
 }
 
 void GdxsvSpectatorDownlink::Stop() {
 	running_ = false;
+	stream_.Abort();
 	if (thread_.joinable()) thread_.join();
 }
 
@@ -113,11 +108,6 @@ bool GdxsvSpectatorDownlink::DrainInto(proto::BattleLogFile *log_file, bool *bac
 			log_file->mutable_start_msg_randoms()->CopyFrom(push.start_msg_randoms());
 			log_file->mutable_round_data()->CopyFrom(push.round_data());
 			applied_round_state_version_ = push.round_state_version();
-			{
-				std::lock_guard<std::mutex> lock(mtx_);
-				acked_round_state_version_ = applied_round_state_version_;
-				acked_dirty_ = true;
-			}
 			applied = true;
 		}
 		if (!push.close_reason().empty() && log_file->close_reason().empty() &&
@@ -133,176 +123,113 @@ bool GdxsvSpectatorDownlink::DrainInto(proto::BattleLogFile *log_file, bool *bac
 	return applied;
 }
 
-void GdxsvSpectatorDownlink::ReportAcked(int32_t frame, bool initial_download) {
-	std::lock_guard<std::mutex> lock(mtx_);
-	initial_download_ = initial_download_ && initial_download;
-	if (frame > acked_frame_) {
-		acked_frame_ = frame;
-		acked_dirty_ = true;
-	}
-}
-
-void GdxsvSpectatorDownlink::ThreadMain(std::string lbs_host, int lbs_port, std::string battle_code,
-										 int32_t from_frame) {
-	NOTICE_LOG(COMMON, "Start GdxsvSpectatorDownlink Thread battle_code=%s", battle_code.c_str());
-
-	UdpClient client;
-	if (!client.Bind(0)) {
-		WARN_LOG(COMMON, "GdxsvSpectatorDownlink client.Bind failed");
-		running_ = false;
-		return;
-	}
-
-	UdpRemote remote;
-	if (!remote.Open(lbs_host.c_str(), lbs_port)) {
-		WARN_LOG(COMMON, "GdxsvSpectatorDownlink remote.Open failed");
-		running_ = false;
-		return;
-	}
-
-	// The first request reserves enough bytes for the stateless challenge.
-	// Keep the echoed cookie local to this battle's socket/thread.
-	std::string cookie(kSubscribeCookieBytes, '\0');
-	auto send_subscribe = [&](int32_t from) {
-		proto::Packet pkt;
-		pkt.set_type(proto::MessageType::SpectatorSubscribeType);
-		auto *sub = pkt.mutable_spectator_subscribe_data();
-		sub->set_battle_code(battle_code);
-		sub->set_from_frame(from);
-		sub->set_cookie(cookie);
-
-		char buf[256];
-		if (pkt.SerializePartialToArray(buf, sizeof(buf))) {
-			client.SendTo(buf, pkt.GetCachedSize(), remote);
-		}
-	};
-	auto send_ack = [&]() {
-		proto::Packet pkt;
-		{
-			std::lock_guard<std::mutex> lock(mtx_);
-			if (!acked_dirty_) return;
-			pkt.set_type(proto::MessageType::SpectatorInputAckType);
-			auto *ack = pkt.mutable_spectator_input_ack_data();
-			ack->set_battle_code(battle_code);
-			ack->set_ack_frame(acked_frame_);
-			ack->set_patch_ack(static_cast<int32_t>(patches_.size()));
-			ack->set_round_ack(acked_round_state_version_);
-			acked_dirty_ = false;
-		}
-		char buf[256];
-		if (pkt.SerializePartialToArray(buf, sizeof(buf))) {
-			client.SendTo(buf, pkt.GetCachedSize(), remote);
-		}
-	};
-
+void GdxsvSpectatorDownlink::ThreadMain(std::string api_url, std::string battle_code, int32_t from_frame) {
 	int32_t received_frame = from_frame;
 	int32_t received_round_state_version = 0;
+	bool closed = false;
 	bool oversized_push_warned = false;
+
 	auto stage_push = [&](proto::SpectatorInputPush &push) {
 		if (push.inputs_size() > kInputPushFrames && !oversized_push_warned) {
 			WARN_LOG(COMMON, "spectator downlink rejected oversized inputs: battle_code=%s start_frame=%d inputs=%d limit=%d (once per session)",
 				battle_code.c_str(), push.start_frame(), push.inputs_size(), kInputPushFrames);
 			oversized_push_warned = true;
 		}
-		std::lock_guard<std::mutex> lock(mtx_);
-		// Duplicate/lost ACKs need feedback too, even when no new data fits.
-		acked_dirty_ = true;
-		if (push.has_header()) {
-			header_ = push.header();
-			// Completion belongs to the final, ACK-gated push, never the
-			// bootstrap metadata of an already-finished battle.
-			header_.clear_close_reason();
-			header_.clear_disconnect_user_index();
-			have_header_ = true;
-			patch_total_ = push.patch_total(); // Includes the zero-patch case.
+		while (running_) {
+			{
+				std::lock_guard<std::mutex> lock(mtx_);
+				if (pending_.size() < kMaxPendingPushes) break;
+			}
+			gdxsv_sleep_us(5000);
 		}
-		if (0 < push.patches_size() || 0 < push.patch_total()) {
-			patch_total_ = push.patch_total();
+		std::lock_guard<std::mutex> lock(mtx_);
+		if (push.has_header()) {
+			// A reconnect sends the header and patches again.
+			if (!have_header_) {
+				header_ = push.header();
+				header_.clear_close_reason();
+				header_.clear_disconnect_user_index();
+				have_header_ = true;
+				patch_total_ = push.patch_total();
+			} else if (static_cast<int32_t>(patches_.size()) < patch_total_) {
+				patches_.clear();
+			}
+			return;
+		}
+		if (0 < push.patches_size()) {
 			if (push.patch_start() == static_cast<int32_t>(patches_.size())) {
 				for (int i = 0; i < push.patches_size(); ++i) patches_.push_back(push.patches(i));
 			}
+			return;
 		}
 
 		const int64_t end = static_cast<int64_t>(push.start_frame()) + push.inputs_size();
 		const bool new_inputs = push.start_frame() >= 0 && push.start_frame() <= received_frame &&
 			push.inputs_size() <= kInputPushFrames && end <= std::numeric_limits<int32_t>::max() && end > received_frame;
 		const bool new_round = push.close_reason().empty() && push.round_state_version() > received_round_state_version;
-		if (pending_.size() < kMaxPendingPushes && (new_inputs || new_round || !push.close_reason().empty())) {
-			// A gap, duplicate or invalid range must not advance the ACK. Round
-			// metadata can still be retained independently of missing inputs.
+		const bool close = !push.close_reason().empty();
+		if (new_inputs || new_round || close) {
 			if (!new_inputs) push.clear_inputs();
 			const int32_t version = push.round_state_version();
 			pending_.push_back(std::move(push));
 			if (new_inputs) received_frame = static_cast<int32_t>(end);
 			if (new_round) received_round_state_version = version;
+			if (close) closed = true;
 		}
-		// Keep ACK=0 until bootstrap succeeds, so a lost header still gets
-		// requested by the existing from_frame=0 keepalive recovery path.
-		if (initial_download_ && have_header_ && patch_total_ >= 0 &&
-			static_cast<int32_t>(patches_.size()) == patch_total_ && received_frame > acked_frame_) {
-			acked_frame_ = received_frame;
-		}
-		return initial_download_;
 	};
 
-	send_subscribe(from_frame);
-	int64_t last_subscribe_ms =
-		std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
-			.count();
-
-	// LBS never splits a patch, so a patch chunk can be several KB.
-	std::vector<char> buf(65536);
-	while (running_) {
-		for (int received = 0; running_ && received < 64; ++received) {
-			sockaddr_storage sender{};
-			socklen_t addrlen = sizeof(sender);
-			int n = client.RecvFrom(buf.data(), static_cast<int>(buf.size()), &sender, &addrlen);
-			if (n <= 0) break;
-			if (!is_same_addr(reinterpret_cast<const sockaddr *>(&sender), remote.net_addr())) continue;
-
-			proto::Packet pkt;
-			if (!pkt.ParseFromArray(buf.data(), n)) continue;
-			if (pkt.type() == proto::MessageType::SpectatorSubscribeChallengeType) {
-				const auto &challenge = pkt.spectator_subscribe_challenge_data();
-				if (challenge.battle_code() != battle_code || challenge.cookie().size() != kSubscribeCookieBytes) continue;
-				cookie = challenge.cookie();
-				int32_t from;
-				{
-					std::lock_guard<std::mutex> lock(mtx_);
-					from = acked_frame_;
+	auto last_data = std::chrono::steady_clock::now();
+	std::string record;
+	uint32_t record_size = 0;
+	bool bad_record = false;
+	auto on_data = [&](const uint8_t *data, size_t size) {
+		last_data = std::chrono::steady_clock::now();
+		while (0 < size && running_) {
+			const size_t want = (record.size() < 4 ? 4 : 4 + static_cast<size_t>(record_size)) - record.size();
+			const size_t n = std::min(want, size);
+			record.append(reinterpret_cast<const char *>(data), n);
+			data += n;
+			size -= n;
+			if (record.size() == 4) {
+				record_size = static_cast<uint32_t>(static_cast<uint8_t>(record[0])) |
+							  static_cast<uint32_t>(static_cast<uint8_t>(record[1])) << 8 |
+							  static_cast<uint32_t>(static_cast<uint8_t>(record[2])) << 16 |
+							  static_cast<uint32_t>(static_cast<uint8_t>(record[3])) << 24;
+				if (kMaxRecordBytes < record_size) {
+					bad_record = true;
+					return false;
 				}
-				send_subscribe(from);
-				last_subscribe_ms =
-					std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
-						.count();
-				continue;
 			}
-			if (pkt.type() != proto::MessageType::SpectatorInputPushType) continue;
-			if (pkt.spectator_input_push_data().battle_code() != battle_code) continue;
-
-			// During startup the next chunk need not wait for an emulated
-			// frame or the rest of the receive batch to finish first.
-			if (stage_push(*pkt.mutable_spectator_input_push_data())) send_ack();
-		}
-
-		send_ack(); // Application may have advanced while no new packet arrived.
-
-		const int64_t now_ms =
-			std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
-				.count();
-		if (kSubscribeIntervalMs <= now_ms - last_subscribe_ms) {
-			int32_t from;
-			{
-				std::lock_guard<std::mutex> lock(mtx_);
-				from = acked_frame_;
+			if (4 <= record.size() && record.size() == 4 + static_cast<size_t>(record_size)) {
+				proto::SpectatorInputPush push;
+				if (!push.ParseFromArray(record.data() + 4, static_cast<int>(record_size))) {
+					bad_record = true;
+					return false;
+				}
+				record.clear();
+				record_size = 0;
+				stage_push(push);
 			}
-			send_subscribe(from);
-			last_subscribe_ms = now_ms;
 		}
+		return running_.load();
+	};
 
-		gdxsv_sleep_us(1000);
+	while (running_ && !closed) {
+		record.clear();
+		record_size = 0;
+		const std::string url = api_url + "/live_stream?battle_code=" + battle_code +
+								"&from_frame=" + std::to_string(received_frame);
+		const int status = stream_.Get(url, on_data, kStallMs);
+		if (!running_ || closed) break;
+		if (bad_record || (status != 200 && status != 0) ||
+			kGiveUp < std::chrono::steady_clock::now() - last_data) {
+			WARN_LOG(COMMON, "spectator downlink stopped: battle_code=%s status=%d bad_record=%d frame=%d",
+				battle_code.c_str(), status, bad_record, received_frame);
+			break;
+		}
+		NOTICE_LOG(COMMON, "spectator downlink reconnecting: battle_code=%s status=%d frame=%d", battle_code.c_str(),
+			status, received_frame);
+		gdxsv_sleep_us(kRetryMs * 1000);
 	}
-
-	client.Close();
-	NOTICE_LOG(COMMON, "End GdxsvSpectatorDownlink Thread");
+	if (!closed) running_ = false;
 }

@@ -56,7 +56,8 @@ options and changed upstream files: `docs/gdxsv/`.
 | `gdxsv_replay_util.cpp/.h`, `gdxsv_replay_ui.h` | replay files, bootstrap save state, replay UI data |
 | `gdxsv_save_state.cpp/.h` | in-memory save states for rollback |
 | `gdxsv_spectator_uplink.cpp/.h` | sends a player's confirmed inputs to LBS for live spectating |
-| `gdxsv_spectator_downlink.cpp/.h` | receives live inputs from LBS |
+| `gdxsv_spectator_downlink.cpp/.h` | receives a live battle from the lobby API (`/live_stream`, one streamed GET) |
+| `gdxsv_http_stream.h`, `gdxsv_http_stream_{win,curl}.cpp`, `gdxsv_http_stream_apple.mm` | streamed HTTP GET: body handed over as it arrives, abortable |
 | `gdxsv_spectate_sync.cpp/.h` | keeps spectator instances on one machine on the same frame |
 | `gdxsv_multi_pov.cpp/.h`, `gdxsv_multi_pov_launch.cpp` | four-player replay sessions, process launch and shared playback controls |
 | `gdxsv_multi_pov_viewer*.cpp/.h/.mm`, `gdxsv_video_hooks.h` | four views in the original window; Syphon and Spout receivers, Vulkan import of Metal/DirectX textures, shared Vulkan sampling resources, final presentation rectangle and sender names |

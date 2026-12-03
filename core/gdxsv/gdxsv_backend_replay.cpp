@@ -1828,15 +1828,12 @@ bool GdxsvBackendReplay::StartBuffer(const std::vector<u8>& buf, int pov) {
 }
 
 bool GdxsvBackendReplay::StartLive(const std::string& host, const std::string& battle_code, int pov) {
-	// Bootstrap over UDP, not HTTP - LBS's HTTP port isn't reachable from
-	// outside the server host. Subscribing from frame 0 makes LBS send the
-	// header first, then stream the whole match through the same
-	// resend-until-acked path that keeps us live afterwards.
-	live_downlink_.Start(host, kGdxsvLbsPort, battle_code, /*from_frame=*/0);
+	const std::string api_url = config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs");
+	live_downlink_.Start(api_url, battle_code, /*from_frame=*/0);
 
 	constexpr int kBootstrapTimeoutMs = 10000;
 	if (!live_downlink_.WaitForBootstrap(&log_file_, kBootstrapTimeoutMs)) {
-		NOTICE_LOG(COMMON, "StartLive: bootstrap from %s did not complete within %dms", host.c_str(), kBootstrapTimeoutMs);
+		NOTICE_LOG(COMMON, "StartLive: bootstrap from %s did not complete within %dms", api_url.c_str(), kBootstrapTimeoutMs);
 		live_downlink_.Stop();
 		return false;
 	}
@@ -2033,7 +2030,6 @@ void GdxsvBackendReplay::CheckLiveUpdate() {
 	} else {
 		const bool backlog_before = live_initial_catchup_ && live_initial_backlog_;
 		const bool applied = live_downlink_.DrainInto(&log_file_, live_initial_catchup_ ? &live_initial_backlog_ : nullptr);
-		live_downlink_.ReportAcked(log_file_.inputs_size(), live_initial_catchup_);
 		const bool backlog = live_initial_catchup_ && live_initial_backlog_;
 		if (live_feeding_ && (applied || backlog != backlog_before)) gdxsv_multi_pov_feed_publish(log_file_, backlog);
 	}
