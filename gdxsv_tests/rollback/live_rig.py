@@ -33,6 +33,7 @@ from lib.replayfile import Log as load_log  # noqa: E402
 
 LUA = os.path.join(lib.HERE, "live_det.lua")
 LBS_PORT = 9876
+LBS_HTTP_PORT = 3380
 
 
 def read_det(path):
@@ -53,7 +54,7 @@ def read_det(path):
 def start_lbs(gdxsv_exe, header, log_path):
     env = os.environ.copy()
     env.update({"GDXSV_LOBBY_ADDR": f":{LBS_PORT}", "GDXSV_LOBBY_PUBLIC_ADDR": f"127.0.0.1:{LBS_PORT}",
-                "GDXSV_LOBBY_HTTP_ADDR": "", "GDXSV_BATTLE_ADDR": ":3334", "GDXSV_RELAY_ADDR": ""})
+                "GDXSV_LOBBY_HTTP_ADDR": f"127.0.0.1:{LBS_HTTP_PORT}", "GDXSV_BATTLE_ADDR": ":3334", "GDXSV_RELAY_ADDR": ""})
     cwd = os.path.dirname(os.path.abspath(log_path))
     out = open(log_path, "w")
     return subprocess.Popen([gdxsv_exe, "-v=3", f"-spectator_test_session={header}", "lbs"], cwd=cwd, env=env,
@@ -67,6 +68,7 @@ def start_spectator(s, base, index, pov, config, exe):
         "gdxsv:ReplayFourScreen=no",
         "gdxsv:server=127.0.0.1",
         "gdxsv:spectate=0123456",
+        f"gdxsv:LiveApiUrl=http://127.0.0.1:{LBS_HTTP_PORT}/lbs",
         f"gdxsv:ReplayPOV={pov}",
         "log:Verbosity=3",
         "log:LogToFile=1",

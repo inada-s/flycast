@@ -14,7 +14,7 @@ constexpr int kInputPushFrames = 128;
 // Pause reading when emulation cannot drain the queue; TCP then holds the
 // server back. At full size this queue holds 256 KiB of input values.
 constexpr size_t kMaxPendingPushes = 256;
-// LBS writes every 50 ms while the battle runs.
+// LBS writes at least every 5 s, an empty record when idle.
 constexpr int kStallMs = 15000;
 constexpr size_t kMaxRecordBytes = 1 << 20;
 // A dropped stream resumes at the received frame; give up after this long
