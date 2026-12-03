@@ -40,6 +40,21 @@ static std::vector<std::string> v4_urls = {"https://api.ipify.org", "https://ipv
 
 static std::vector<std::string> v6_urls = {"https://api64.ipify.org", "https://api.seeip.org"};
 
+static std::string canonical_ip_address(const std::vector<u8> &body, int af) {
+	std::string text(body.begin(), body.end());
+	const auto first = text.find_first_not_of(" \t\r\n");
+	if (first == std::string::npos) return "";
+	const auto last = text.find_last_not_of(" \t\r\n");
+	text = text.substr(first, last - first + 1);
+	if (text.size() >= INET6_ADDRSTRLEN || text.find('\0') != std::string::npos) return "";
+
+	u8 addr[16];
+	if (inet_pton(af, text.c_str(), addr) != 1) return "";
+	char buf[INET6_ADDRSTRLEN];
+	if (inet_ntop(af, addr, buf, sizeof(buf)) == nullptr) return "";
+	return buf;
+}
+
 std::future<std::pair<bool, std::string>> get_public_ip_address(bool ipv6) {
 	// Tests point this at a local server.
 	const std::string override_url = config::loadStr("gdxsv", "PublicIpUrl", "");
@@ -63,11 +78,15 @@ std::future<std::pair<bool, std::string>> get_public_ip_address(bool ipv6) {
 			return {false, "HTTP Request failed 1: " + std::to_string(rc)};
 		}
 
-		if (ipv6 && std::count(myip.begin(), myip.end(), '.') == 3) {
-			return {false, "No IPv6 address used"};
+		const auto addr = canonical_ip_address(myip, ipv6 ? AF_INET6 : AF_INET);
+		if (addr.empty()) {
+			if (ipv6 && !canonical_ip_address(myip, AF_INET).empty()) {
+				return {false, "No IPv6 address used"};
+			}
+			return {false, "Not an IP address"};
 		}
 
-		return {true, std::string(myip.begin(), myip.end())};
+		return {true, addr};
 	});
 }
 
@@ -183,6 +202,7 @@ std::future<P2PFeasibility> test_p2p_feasibility(int port) {
 		}
 		public_addr_future.wait();
 		auto [ok, myip] = public_addr_future.get();
+		if (!ok) myip.clear();
 		if (gdxsv.NetworkTestsStopped()) return res;
 
 		// 1. Initial Check

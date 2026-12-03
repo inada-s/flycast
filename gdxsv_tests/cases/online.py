@@ -131,6 +131,23 @@ def net_checks(p, lbs: str) -> list:
 PATCH_RE = re.compile(r"N\[COMMON\]: patch -?\d+ (\d+)$", re.M)
 
 
+@case("O11", "public IP reply: spaces and line breaks around the address are dropped; a reply that is not an "
+             "address is not used (local gdxsv lbs)")
+def online_public_ip_reply(ctx):
+    c = []
+    for tag, body, want in (("O11a", b" 127.0.0.1\r\n", "127.0.0.1"), ("O11b", b"<html>busy</html>", None)):
+        with servers.FakeHttp(routes={"/ip": body}) as ip:
+            cfg = [f"gdxsv:PublicIpUrl=http://127.0.0.1:{ip.port}/ip"]
+            probes, lbs, _ = session(ctx, tag, [(tag, LOGIN_KEY, {}, {"config": cfg})])
+        info = platform_info(lbs)
+        c += [{"what": f"{tag}: probe ran", "ok": probes[0].clean, **probes[0].facts()},
+              {"what": f"{tag}: public IP asked of this case's server", "ok": "GET /ip" in ip.requests},
+              {"what": f"{tag}: lobby got the platform info", "ok": bool(info)},
+              {"what": f"{tag}: platform info public_ipv4", "got": info.get("public_ipv4"), "want": want,
+               "ok": info.get("public_ipv4") == want}]
+    return result(c)
+
+
 def payload_checks(p, lbs: str, requests: list) -> list:
     """The network payload (gdxsv_patch/) is installed after the state load and is what the login runs on."""
     ids = PATCH_RE.findall(p.log)
