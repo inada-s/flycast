@@ -150,7 +150,7 @@ def cost_run(ctx, name: str, disk: str, version: int = None, patch: bool = False
         dst = os.path.join(ctx.out, f"{name}.pb")
         if not recheck.ACTIVE:
             codes = [(16, a, 300, 295) for a in COST[disk]]
-            replayfile.rewrite_header(pb, dst, version, [replayfile.game_patch(disk, "cost295", codes)] if patch else [])
+            replayfile.rewrite_header(pb, dst, version, [replayfile.game_patch(disk, "cost295", codes, write_once=True)] if patch else [])
         pb = dst
     p = ctx.probe(name, ctx.rom(disk), "memread.lua",
                   {"frame": POV_FRAME, "reads": [[a, 2] for a in COST[disk]]},

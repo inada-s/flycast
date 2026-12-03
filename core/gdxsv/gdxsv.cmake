@@ -321,6 +321,9 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/gdxsv/juice_helper.c
 		core/gdxsv/juice_helper.h
 		core/gdxsv/gdxsv_patch.inc
+		core/gdxsv/gdxsv_known_patches.cpp
+		core/gdxsv/gdxsv_known_patches.h
+		core/gdxsv/gdxsv_known_patches.inc
 		core/gdxsv/gdxsv_platform.h
 		core/gdxsv/gdxsv_prof.cpp
 		core/gdxsv/gdxsv_prof.h
