@@ -602,6 +602,47 @@ void gdxsv_crash_append_tag(const std::string& logfile, std::vector<http::PostFi
 	}
 }
 
+namespace {
+std::string trim_ascii_space(const std::string& s) {
+	const auto first = s.find_first_not_of(" \t\r");
+	if (first == std::string::npos) return "";
+	return s.substr(first, s.find_last_not_of(" \t\r") - first + 1);
+}
+
+bool equals_ignore_case(const std::string& a, const char* b) {
+	const std::string bs(b);
+	return a.size() == bs.size() &&
+		   std::equal(a.begin(), a.end(), bs.begin(), [](char x, char y) { return std::tolower((u8)x) == std::tolower((u8)y); });
+}
+}  // namespace
+
+bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path) {
+	nowide::ifstream in(config_path, std::ios::binary);
+	if (!in.is_open()) return false;
+	nowide::ofstream out(copy_path, std::ios::binary | std::ios::trunc);
+	if (!out.is_open()) return false;
+
+	std::string line;
+	std::string section;
+	while (std::getline(in, line)) {
+		const std::string t = trim_ascii_space(line);
+		if (!t.empty() && t.front() == '[' && t.back() == ']') {
+			section = trim_ascii_space(t.substr(1, t.size() - 2));
+		} else if (equals_ignore_case(section, "gdxsv")) {
+			const auto eq = t.find('=');
+			if (eq != std::string::npos && equals_ignore_case(trim_ascii_space(t.substr(0, eq)), "loginkey")) {
+				const bool crlf = !line.empty() && line.back() == '\r';
+				line = trim_ascii_space(t.substr(eq + 1)).empty() ? "loginkey = " : "loginkey = ********";
+				if (crlf) line += '\r';
+			}
+		}
+		out << line;
+		if (!in.eof()) out << '\n';
+	}
+	out.close();
+	return !in.bad() && out.good();
+}
+
 static void textCentered(const std::string& text) {
 	const auto windowWidth = ImGui::GetWindowSize().x;
 	const auto textWidth = ImGui::CalcTextSize(text.c_str()).x;
