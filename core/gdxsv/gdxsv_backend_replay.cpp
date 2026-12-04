@@ -2205,6 +2205,10 @@ bool GdxsvBackendReplay::Start() {
 		NOTICE_LOG(COMMON, "Replay has %d players, at most 4 are supported", log_file_.users_size());
 		return false;
 	}
+	if (!gdxsv.PatchesValid(log_file_.patches())) {
+		NOTICE_LOG(COMMON, "Replay has a game patch that cannot be applied");
+		return false;
+	}
 	NOTICE_LOG(COMMON, "game_disk = %s", log_file_.game_disk().c_str());
 	gdxsv_camera_replay_started();
 	CloseReplayHashLog();

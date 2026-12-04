@@ -570,7 +570,8 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		FILE* fp = nowide::fopen(replay_path.c_str(), "rb");
 		const bool ok = fp != nullptr && replay_input_.ParseFromFileDescriptor(fileno(fp));
 		if (fp != nullptr) fclose(fp);
-		if (!ok || replay_input_.users_size() <= me || 4 < replay_input_.users_size() || replay_input_.inputs_size() == 0) {
+		if (!ok || replay_input_.users_size() <= me || 4 < replay_input_.users_size() || replay_input_.inputs_size() == 0 ||
+			!gdxsv.PatchesValid(replay_input_.patches())) {
 			ERROR_LOG(COMMON, "RollbackNet rbk_replay: cannot use %s", replay_path.c_str());
 			replay_input_on_ = false;
 			return false;
