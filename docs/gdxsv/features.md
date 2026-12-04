@@ -50,7 +50,7 @@ upstream code and the fork point are in [upstream.md](upstream.md).
 | Compatibility with older releases | always | `run_suite.py` A3, A4 (`--old-release`, `--older-release`); live spectating: S3 (spectator), S4 (uploading peers) on the previous release | A1c (same checks) |
 | Timesync skips replayed in a rollback | always | `run_suite.py` B1 (`GGPO_TEST_LOG=1`, `TEST_FAKE_TIMESYNC=20`) | – |
 | Peer drop, session start timeout, re-battle cancel | always | `run_suite.py` C1, C2, C3 | – |
-| Malformed packets dropped | always | `run_suite.py` D1 (`fuzz.py`) | – |
+| Malformed packets dropped; relayed packets forwarded only from a player of the battle | always | `run_suite.py` D1 (`fuzz.py`) | – |
 | Local test match without servers | `gdxsv:rbk_test=N/4`, `gdxsv:rand_input=SEED` | it is the tool of the cases above | none |
 | SH4 `fmac` as `fmul` + `fadd` on every CPU and backend (same results across hosts) | CMake `GDXSV_FP_COMPAT` (on) | `gdxsv_tests` D1 (fixture: macos-mini arm64; equal on its x86_64 build and on windows-mini x64) | `gdxsv_tests` D1c |
 
