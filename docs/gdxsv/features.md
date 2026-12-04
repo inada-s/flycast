@@ -91,7 +91,7 @@ does not run extra emulated frames to catch up that sound playback.
 | Feature | How to turn on | Test | Control |
 |---|---|---|---|
 | Uplink: one battle peer streams its confirmed inputs to the lobby | lobby battle | S1 (`live_rig.py`): lobby's recording equals that peer's replay | – |
-| Spectator: download, catch up, follow live | Live tab, or `gdxsv:spectate=CODE` | S1 (`live_rig.py`): each spectator's state per step equals the replay played offline; unit: `GdxsvSpectator.*` | – |
+| Spectator: download, catch up, follow live | Live tab, or `gdxsv:spectate=CODE` | S1 (`live_rig.py`): each spectator's state per step equals the replay played offline; unit: `GdxsvSpectator.*`. Late input: `live_rig.py --impair "--loss 0 --jitter-ms 600"`: no battle freeze longer than the added delay | – |
 | Live auto-next (watch the next live battle) | setting `LiveAutoNext` | S5: `fake_live_lbs.py` with two battles, the spectator moves on to the second and joins it | – |
 
 ## Game and presentation
