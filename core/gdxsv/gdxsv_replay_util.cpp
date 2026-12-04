@@ -1170,7 +1170,7 @@ void fetch_user_json() {
 
 		fetch_user_entry_http_status = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 		if (fetch_user_entry_http_status != 200) {
-			ERROR_LOG(COMMON, "version check failure: %s", url.c_str());
+			ERROR_LOG(COMMON, "user fetch failure %d: %s", fetch_user_entry_http_status, replay_api_url("/user").c_str());
 			return entries;
 		}
 

@@ -204,8 +204,7 @@ void Gdxsv::Reset(bool loading_state) {
 		config::GdxLobbyServer.save();
 	}
 
-	NOTICE_LOG(COMMON, "gdxsv disk:%d server:%s loginkey:%s udp_port:%d", (int)disk_, config::GdxLobbyServer.get().c_str(),
-			   config::GdxLoginKey.get().c_str(), config::GdxLocalPort.get());
+	NOTICE_LOG(COMMON, "gdxsv disk:%d server:%s udp_port:%d", (int)disk_, config::GdxLobbyServer.get().c_str(), config::GdxLocalPort.get());
 
 	lbs_net_.lbs_packet_filter([this](const LbsMessage &lbs_msg) -> bool {
 		if (lobby_suspended_) {
@@ -226,7 +225,7 @@ void Gdxsv::Reset(bool loading_state) {
 			return false;
 		}
 
-		if (lbs_msg.command == LbsMessage::lbsUserRegist || lbs_msg.command == LbsMessage::lbsUserDecide) {
+		if ((lbs_msg.command == LbsMessage::lbsUserRegist || lbs_msg.command == LbsMessage::lbsUserDecide) && lbs_msg.body.size() >= 8) {
 			std::string id(6, ' ');
 			for (int i = 0; i < 6; i++) {
 				id[i] = lbs_msg.body[2 + i];
@@ -281,16 +280,19 @@ void Gdxsv::Reset(bool loading_state) {
 		if (lbs_msg.command == LbsMessage::lbsGamePatch) {
 			// Reset current patches and update patch_list
 			RestoreOnlinePatch();
-			if (patch_list_.ParseFromArray(lbs_msg.body.data(), lbs_msg.body.size())) {
-				ApplyOnlinePatch(true);
-			} else {
+			proto::GamePatchList patch_list;
+			if (!patch_list.ParseFromArray(lbs_msg.body.data(), lbs_msg.body.size())) {
 				ERROR_LOG(COMMON, "patch_list deserialize error");
+			} else if (PatchesValid(patch_list.patches())) {
+				patch_list_ = std::move(patch_list);
+				ApplyOnlinePatch(true);
 			}
 
 			return false;
 		}
 
-		if (lbs_msg.command == LbsMessage::lbsBattleUserCount && disk_ == 2 && GdxsvLanguage::Language() != GdxsvLanguage::Lang::Disabled) {
+		if (lbs_msg.command == LbsMessage::lbsBattleUserCount && lbs_msg.body.size() >= 4 && disk_ == 2 &&
+			GdxsvLanguage::Language() != GdxsvLanguage::Lang::Disabled) {
 			u32 battle_user_count = u32(lbs_msg.body[0]) << 24 | u32(lbs_msg.body[1]) << 16 | u32(lbs_msg.body[2]) << 8 | lbs_msg.body[3];
 			const u32 offset = 0x8C000000 + 0x00010000;
 			gdxsv_WriteMem32(offset + 0x3839FC, battle_user_count);
@@ -873,6 +875,40 @@ void Gdxsv::ApplyOnlinePatch(bool first_time) {
 			gdxsv_WriteMem(code.size(), code.address(), code.changed());
 		}
 	}
+}
+
+namespace {
+// Address bits that select a memory area, with the P0-P3 region bits masked off.
+constexpr u32 kAreaMask = 0x1c000000;
+// Area 3: main RAM and its mirrors.
+constexpr u32 kMainRamArea = 0x0c000000;
+// P4: on-chip registers, not translated to an area.
+constexpr u32 kP4Region = 0xe0000000;
+
+bool PatchCodeValid(const proto::GamePatchCode& code) {
+	const u32 addr = code.address();
+	if (code.size() != 8 && code.size() != 16 && code.size() != 32) return false;
+	if (addr % (code.size() / 8) != 0) return false;
+	if ((addr & kP4Region) == kP4Region) return false;
+	return (addr & kAreaMask) == kMainRamArea;
+}
+}  // namespace
+
+bool Gdxsv::PatchesValid(const google::protobuf::RepeatedPtrField<proto::GamePatch>& patches) const {
+	const std::string disk = "dc" + std::to_string(disk_);
+	for (const auto& patch : patches) {
+		if (patch.game_disk() != disk) {
+			ERROR_LOG(COMMON, "patch %s: disk %s, not %s", patch.name().c_str(), patch.game_disk().c_str(), disk.c_str());
+			return false;
+		}
+		for (const auto& code : patch.codes()) {
+			if (!PatchCodeValid(code)) {
+				ERROR_LOG(COMMON, "patch %s: invalid code size=%d address=%08x", patch.name().c_str(), code.size(), code.address());
+				return false;
+			}
+		}
+	}
+	return true;
 }
 
 void Gdxsv::RestoreOnlinePatch() {
