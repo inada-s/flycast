@@ -33,10 +33,20 @@ void term();
 
 using Headers = std::vector<std::pair<std::string, std::string>>;
 
-int get(const std::string& url, std::vector<u8>& content,
-		const Headers *reqHeaders = nullptr, Headers *respHeaders = nullptr);
+// gdxsv: bounds for content from an untrusted server. Over maxSize (0 = none) or no data
+// for readTimeoutSec: the status is 500.
+struct Limits
+{
+	size_t maxSize = 0;
+	int readTimeoutSec = 30;
+};
 
-int get(const std::string& url, std::vector<u8>& content, std::string& contentType);
+int get(const std::string& url, std::vector<u8>& content,
+		const Headers *reqHeaders = nullptr, Headers *respHeaders = nullptr,
+		const Limits *limits = nullptr); // gdxsv: limits
+
+int get(const std::string& url, std::vector<u8>& content, std::string& contentType,
+		const Limits *limits = nullptr); // gdxsv: limits
 
 struct PostField
 {

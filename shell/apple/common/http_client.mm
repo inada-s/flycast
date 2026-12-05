@@ -24,6 +24,7 @@
 @interface NSURLSessionHandler:NSObject <NSURLSessionDataDelegate, NSURLSessionDelegate, NSURLSessionTaskDelegate>
 - (void)setSemaphore:(dispatch_semaphore_t)sema;
 - (void)setContent:(std::vector<u8>&)content;
+- (void)setMaxSize:(size_t)maxSize;
 @property(nonatomic, retain) NSHTTPURLResponse* httpResponse;
 @property(nonatomic, retain) NSError* httpError;
 @end
@@ -33,11 +34,14 @@
 	NSHTTPURLResponse* _httpResponse;
 	NSError* _httpError;
 	std::vector<u8>* _content;
+	size_t _maxSize;
 }
 
 - (void)setSemaphore:(dispatch_semaphore_t)sema { _sema = sema; }
 
 - (void)setContent:(std::vector<u8>&)content { _content = &content; }
+
+- (void)setMaxSize:(size_t)maxSize { _maxSize = maxSize; }
 
 @synthesize httpResponse = _httpResponse;
 @synthesize httpError = _httpError;
@@ -55,6 +59,11 @@
 	self.httpResponse = (NSHTTPURLResponse *)response;
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)dataTask didReceiveData:(NSData *)data {
+	// gdxsv: size limit
+	if (_maxSize - _content->size() < [data length]) {
+		[dataTask cancel];
+		return;
+	}
 	_content->insert(_content->end(), (const u8 *)[data bytes], (const u8 *)[data bytes] + [data length]);
 }
 
@@ -68,7 +77,7 @@ didCompleteWithError:(nullable NSError *)error {
 
 namespace http {
 
-int get(const std::string& url, std::vector<u8>& content, const Headers *reqHeaders, Headers *respHeaders)
+int get(const std::string& url, std::vector<u8>& content, const Headers *reqHeaders, Headers *respHeaders, const Limits *limits) // gdxsv: limits
 {
 	NSString *nsurl = [NSString stringWithCString:url.c_str() 
                                          encoding:[NSString defaultCStringEncoding]];
@@ -93,6 +102,10 @@ int get(const std::string& url, std::vector<u8>& content, const Headers *reqHead
 	content.clear();
 	[handler setContent:content];
 	NSURLSessionConfiguration *defaultConfigObject = [NSURLSessionConfiguration defaultSessionConfiguration];
+	// gdxsv: size limit and read timeout
+	[handler setMaxSize:limits != nullptr && limits->maxSize != 0 ? limits->maxSize : SIZE_MAX];
+	if (limits != nullptr)
+		defaultConfigObject.timeoutIntervalForRequest = limits->readTimeoutSec;
 	NSURLSession *defaultSession = [NSURLSession sessionWithConfiguration: defaultConfigObject delegate: handler delegateQueue: nil];
 	NSURLSessionDataTask *dataTask = [defaultSession dataTaskWithRequest: urlRequest];
 	

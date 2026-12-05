@@ -1251,7 +1251,7 @@ bool Gdxsv::StartReplayFile(const char *path, int pov) {
 		http::init();
 		std::vector<u8> downloaded;
 
-		int rc = http::get(str, downloaded, content_type);
+		int rc = http::get(str, downloaded, content_type, &kGdxsvDownloadLimits);
 		if (rc != 200) {
 			ERROR_LOG(COMMON, "replay download failure: %s", str.c_str());
 			return false;

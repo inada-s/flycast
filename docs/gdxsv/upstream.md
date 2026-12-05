@@ -70,7 +70,7 @@ Hooks into `core/gdxsv` (`gdxsv_emu_*` in `gdxsv_emu_hooks.h`) unless stated.
 | Process exit | `core/windows/winmain.cpp`, `core/linux-dist/main.cpp` | exit code set by gdxsv (`gdxsv_exit_code`); Windows: breakpad include path under MSVC |
 | macOS application launch | `shell/apple/emulator-osx/emulator-osx/SDLApplicationDelegate.mm` | `CustomApplicationMain` calls `gdxsv_emu_app_init` before AppKit initialization and skips foreground activation so hidden guests do not take keyboard focus |
 | Network | `core/network/miniupnp.cpp/.h` | UPnP mapping details |
-| HTTP | `core/oslib/http_client.cpp/.h`, `shell/apple/common/http_client.mm` | thread-local URL buffers on Windows (concurrent requests mixed hosts); Apple: GET uses the asynchronous NSURLSession API (download progress), callbacks off the main thread |
+| HTTP | `core/oslib/http_client.cpp/.h`, `shell/apple/common/http_client.mm`, `shell/uwp/http_client.cpp`, `shell/android-studio/flycast/src/main/jni/src/http_client.h` | thread-local URL buffers on Windows (concurrent requests mixed hosts); Apple: GET uses the asynchronous NSURLSession API (download progress), callbacks off the main thread; GET takes optional `http::Limits` (size cap and read timeout; UWP and Android check the size after the read) for gdxsv downloads |
 | Texture upload | `core/rend/gles/gltex.cpp`, `core/rend/gles/gles.h`, `core/rend/dx9/d3d_texture.cpp` | upstream bug fix, in its own commit for upstream: OpenGL 4.2+ and DirectX 9 kept a texture's GPU storage for an upload of another size or format, so after a larger custom texture the rest of it stayed on screen; they allocate it again, as DirectX 11 and Vulkan do |
 | Textures | `core/rend/CustomTexture.cpp` | text drawn from the embedded font, embedded and downloaded texture packs for the game (`T13306M`); its glyph-cell textures drawn from the embedded font |
 | Logs | `core/log/LogManager.cpp`, `core/log/InMemoryListener.h`, `core/profiler/fc_profiler.h` | one log file per instance; 100 lines kept in memory (was 20); a missing include |
@@ -256,9 +256,17 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/nullDC.cpp` | `dc_savestateAllowed` | `gdxsv_is_savestate_allowed` |
 | `core/nullDC.cpp` | `dc_savestate` | `gdxsv_emu_savestate`, which can refuse the save |
 | `core/nullDC.cpp` | `dc_loadstate` | `gdxsv_emu_loadstate` |
+| `core/oslib/http_client.cpp` |  | limits |
 | `core/oslib/http_client.cpp` | `crackUrl` | thread_local, concurrent requests (update check, texture pack, boxart...) swapped hosts/paths |
+| `core/oslib/http_client.cpp` | `connect` | limits |
+| `core/oslib/http_client.cpp` | `get` | read timeout |
 | `core/oslib/http_client.cpp` | `get` | return the HTTP status, not always 200 |
+| `core/oslib/http_client.cpp` | `get` | size limit |
 | `core/oslib/http_client.cpp` | `get` | HTTP status |
+| `core/oslib/http_client.cpp` | `receiveData` | size limit |
+| `core/oslib/http_client.cpp` | `makeCurlEasy` | limits |
+| `core/oslib/http_client.cpp` | `get` | size limit and read timeout |
+| `core/oslib/http_client.h` |  | bounds for content from an untrusted server. |
 | `core/oslib/i18n.cpp` | `reloadLanguage` | `dictMgr->add_directory("i18n-gdxsv");` |
 | `core/oslib/oslib.cpp` | `os_UpdateInputState` | include `gdxsv/gdxsv_emu_hooks.h` |
 | `core/oslib/oslib.cpp` | `registerCrash` | `gdxsv_crash_append_log` |
@@ -428,6 +436,8 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/wsi/switcher.cpp` |  | include `gdxsv/gdxsv_null_imgui_driver.h` |
 | `core/wsi/switcher.cpp` | `initRenderApi` | `gdxsv_headless`, `GdxsvNullImGuiDriver` |
 | `core/wsi/switcher.cpp` | `termRenderApi` | `gdxsv_headless`, `gdxsv_video_term` |
+| `shell/android-studio/flycast/src/main/jni/src/http_client.h` |  | limits |
+| `shell/android-studio/flycast/src/main/jni/src/http_client.h` |  | size limit, checked after the read |
 | `shell/apple/common/http_client.mm` |  | delegate of the asynchronous NSURLSession request in http::get |
 | `shell/apple/common/http_client.mm` | `get` | callbacks run independently of the main thread so shutdown can wait for HTTP workers. |
 | `shell/apple/common/http_client.mm` | `get` | content is complete; release the session and its retained callback results. |
@@ -437,4 +447,6 @@ every spot is marked and the list is current (`--write` updates it).
 | `shell/apple/emulator-osx/emulator-osx/osx-main.mm` | `os_RunInstance` | include `gdxsv/gdxsv_video_hooks.h` |
 | `shell/apple/emulator-osx/emulator-osx/osx-main.mm` | `os_VideoRoutingPublishFrameTexture` | `gdxsv_video_sender_name` |
 | `shell/apple/emulator-osx/emulator-osx/osx-main.mm` | `os_VideoRoutingPublishFrameTexture` | `gdxsv_video_sender_name` |
+| `shell/uwp/http_client.cpp` | `getHeaders` | limits |
+| `shell/uwp/http_client.cpp` | `get` | size limit, checked after the read |
 <!-- upstream_spots end -->

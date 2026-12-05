@@ -10,6 +10,7 @@
 #include "gdxsv_spectator_downlink.h"
 #include "lbs_message.h"
 #include "mcs_message.h"
+#include "oslib/http_client.h"
 #include "types.h"
 
 // Mock network implementation to replay local battle log
@@ -369,3 +370,8 @@ class GdxsvBackendReplay {
 	u16 takeover_target_input_ = 0;
 	std::deque<u16> takeover_input_buf_;
 };
+
+constexpr size_t kGdxsvDownloadMaxSize = 30 * 1024 * 1024;
+inline const http::Limits kGdxsvDownloadLimits{kGdxsvDownloadMaxSize};
+
+bool gdxsv_read_replay_file(const char* path, proto::BattleLogFile& out);
