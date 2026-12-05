@@ -25,6 +25,10 @@ int juice_stun_parse_binding_response(void *buf, size_t size,
                                       const uint8_t expected_tid[JUICE_STUN_TID_SIZE], 
                                       juice_mapped_addr_t *out);
 
+#define JUICE_SHA256_SIZE 32
+
+void juice_sha256(const void *data, size_t size, uint8_t digest[JUICE_SHA256_SIZE]);
+
 #ifdef __cplusplus
 }
 #endif

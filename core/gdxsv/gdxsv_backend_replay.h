@@ -12,6 +12,8 @@
 #include "mcs_message.h"
 #include "types.h"
 
+constexpr int kGdxsvLogFileVersion = 20261023;
+
 // Mock network implementation to replay local battle log
 class GdxsvBackendReplay {
    friend class GdxsvReplayInputTest;
@@ -28,6 +30,7 @@ class GdxsvBackendReplay {
 	void DisplayOSD();
 	bool Seeking() const { return seeking_; }
 	bool Ended() const { return state_ == State::End; }
+	bool RefusedNewerVersion() const { return refused_newer_version_; }
 	int KeyMsgCount() const { return key_msg_count_; }
 	// As the game shows it in battle; empty past the replay's players.
 	std::string PilotName(int player) const;
@@ -219,6 +222,7 @@ class GdxsvBackendReplay {
 	int recv_delay_ = 0;
 	bool end_of_frame_ = false;
 	bool seeking_ = false;
+	bool refused_newer_version_ = false;
 	bool emu_started_ = false;  // the emulator has run since this backend was created
 	int target_round_ = 0;
 	int target_frame_ = 0;

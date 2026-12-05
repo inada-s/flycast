@@ -156,6 +156,7 @@ void drawTakeoverInput(u16 target, u16 current) {
 void GdxsvBackendReplay::Reset() {
 	gdxsv_multi_pov_audio_reset();
 	live_downlink_.Stop();
+	refused_newer_version_ = false;
 	live_mode_ = false;
 	live_session_ = false;
 	exit_requested_ = false;
@@ -2211,6 +2212,12 @@ bool GdxsvBackendReplay::Start() {
 		return false;
 	}
 	NOTICE_LOG(COMMON, "game_disk = %s", log_file_.game_disk().c_str());
+	if (kGdxsvLogFileVersion < log_file_.log_file_version()) {
+		ERROR_LOG(COMMON, "Replay version %d is newer than %d, the newest this build plays", log_file_.log_file_version(),
+				  kGdxsvLogFileVersion);
+		refused_newer_version_ = true;
+		return false;
+	}
 	gdxsv_camera_replay_started();
 	CloseReplayHashLog();
 	if (config::loadBool("gdxsv", "hashlog", false)) {
