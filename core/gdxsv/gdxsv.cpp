@@ -375,8 +375,6 @@ void Gdxsv::HoldLobbyMessage(const LbsMessage &lbs_msg) {
 	lobby_held_bytes_ += LbsMessage::HeaderSize + lbs_msg.body.size();
 }
 
-// Far above what a replay's length of lobby traffic holds. Past it the socket
-// is not read until the lobby resumes, so the server sees a full window.
 bool Gdxsv::LobbyHeldFull() {
 	constexpr size_t kMaxHeldBytes = 1 << 20;
 	std::lock_guard<std::mutex> lock(lobby_held_mutex_);
