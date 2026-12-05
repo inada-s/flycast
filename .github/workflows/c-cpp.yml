@@ -10,6 +10,9 @@ on:
     branches:
       - '**'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: ${{ matrix.config.name }}
@@ -21,11 +24,6 @@ jobs:
 
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-
-    # For google could SDK needs permissions
-    permissions:
-      contents: write
-      id-token: write
 
     strategy:
       matrix:
@@ -69,7 +67,7 @@ jobs:
         if: runner.os == 'Linux'
 
       - name: Set up build environment (Windows, MinGW)
-        uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
         with:
           msystem: MINGW64
           install: git make mingw-w64-x86_64-make mingw-w64-x86_64-ccache mingw-w64-x86_64-cmake mingw-w64-x86_64-lua mingw-w64-x86_64-ninja mingw-w64-x86_64-SDL2 mingw-w64-x86_64-toolchain mingw-w64-x86_64-libcdio
@@ -81,12 +79,12 @@ jobs:
           echo DXSDK_DIR=C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)>> %GITHUB_ENV%
         if: matrix.config.shell == 'cmd'
 
-      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
         with:
           arch: ${{ matrix.config.arch }}
         if: matrix.config.shell == 'cmd'
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           submodules: recursive
@@ -121,12 +119,19 @@ jobs:
           brew uninstall --ignore-dependencies zstd
         if: matrix.config.name == 'apple-darwin'
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-${{ matrix.config.name }}-${{ github.sha }}
           restore-keys: ccache-${{ matrix.config.name }}-
         if: runner.os != 'macOS'
+
+      - name: Check tag
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^gdxsv-[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/gdxsv-master
+        shell: bash
+        if: startsWith(github.ref, 'refs/tags/gdxsv-')
 
       - name: CMake
         run: |
@@ -135,6 +140,13 @@ jobs:
         env:
           SENTRY_UPLOAD_URL: "${{ startsWith(github.ref, 'refs/tags/gdxsv-') && secrets.SENTRY_UPLOAD_URL_PUBLIC || secrets.SENTRY_UPLOAD_URL_DEV }}"
           GDXSV_TEXTURE_PACK_PASS: ${{ secrets.GDXSV_TEXTURE_PACK_PASS }}
+
+      - name: Check built version against tag
+        run: |
+          grep -E '^#define GIT_VERSION' core/version.h
+          grep -E '^#define GIT_VERSION' core/version.h | grep -qF "\"$GITHUB_REF_NAME\""
+        shell: bash
+        if: startsWith(github.ref, 'refs/tags/gdxsv-')
 
       - name: Unit Tests
         run: |
@@ -192,7 +204,7 @@ jobs:
           rm flycast-gdxsv-x86_64.AppImage
         if: matrix.config.name == 'x86_64-pc-linux-gnu'
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: flycast-${{ matrix.config.name }}
           archive: ${{ !matrix.config.packagePath }}
@@ -201,9 +213,10 @@ jobs:
             ${{ !matrix.config.packagePath && 'artifact/lib/libretro' || '' }}
 
       - name: Setup Rclone
-        uses: AnimMouse/setup-rclone@v1
+        uses: AnimMouse/setup-rclone@26ef2133e09fd383329a1d4c1fbe6a71db1976c9 # v1
         with:
           rclone_config: ${{ secrets.RCLONE_CONFIG }}
+        if: github.repository == 'flyinghead/flycast' && github.event_name == 'push' && matrix.config.destDir != ''
 
       - name: Upload to S3
         run: rclone copy artifact/bin scaleway:flycast-builds/${{ matrix.config.destDir }}/${GITHUB_REF#refs/}-$GITHUB_SHA
@@ -211,18 +224,24 @@ jobs:
         if: github.repository == 'flyinghead/flycast' && github.event_name == 'push' && matrix.config.destDir != ''
 
       - name: Setup Sentry CLI
-        uses: mathieu-bour/setup-sentry-cli@v2
+        run: |
+          case "$RUNNER_OS" in
+            Linux) name=sentry-cli-Linux-x86_64; sum=0016d21b20d6b83fe10d514d10ca1dbed854e8694d71fada9749e702730ed728; exe=sentry-cli ;;
+            macOS) name=sentry-cli-Darwin-universal; sum=805faf6e05247e5d6e8c755321eeaadac37686a54d4cf2fdde7d62fc54ab33df; exe=sentry-cli ;;
+            Windows) name=sentry-cli-Windows-x86_64.exe; sum=53d48d3da7b24b04f686b75195eb18250b743999841f6305dab2a40443925ca4; exe=sentry-cli.exe ;;
+          esac
+          dir="$RUNNER_TEMP/sentry-cli"
+          mkdir -p "$dir"
+          curl -fsSL --retry 3 -o "$dir/$exe" "https://github.com/getsentry/sentry-cli/releases/download/2.21.2/$name"
+          cd "$dir"
+          if command -v sha256sum >/dev/null; then echo "$sum  $exe" | sha256sum -c -; else echo "$sum  $exe" | shasum -a 256 -c -; fi
+          chmod +x "$exe"
+          echo "$dir" >> "$GITHUB_PATH"
+        shell: bash
         env:
           SENTRY_TOKEN: ${{ secrets.SENTRY_TOKEN }}
-          SENTRY_PROJECT: "${{ startsWith(github.ref, 'refs/tags/gdxsv-') && 'public' || 'dev' }}"
-        with:
-          url: https://sentry.io
-          token: ${{ env.SENTRY_TOKEN }}
-          organization: gdxsv-project
-          project: ${{ env.SENTRY_PROJECT }}
-          version: 2.21.2
         if: ${{ env.SENTRY_TOKEN != '' }}
-      
+
       - name: Upload symbols to Sentry (Windows, macOS, Linux)
         run: |
           VERSION=$(git describe --tags --always --match "gdxsv-*" | sed -E "s/-([0-9]+)-g(.+)$/-dev.\\1+\\2/g")
@@ -238,12 +257,47 @@ jobs:
         shell: bash
         env:
           SENTRY_TOKEN: ${{ secrets.SENTRY_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_TOKEN }}
+          SENTRY_URL: https://sentry.io
+          SENTRY_ORG: gdxsv-project
+          SENTRY_PROJECT: "${{ startsWith(github.ref, 'refs/tags/gdxsv-') && 'public' || 'dev' }}"
         if: ${{ env.SENTRY_TOKEN != '' && (matrix.config.name == 'x86_64-pc-windows-msvc' || matrix.config.name == 'x86_64-w64-mingw32' || matrix.config.name == 'apple-darwin' || matrix.config.name == 'x86_64-pc-linux-gnu') && github.event_name == 'push' }}
 
-      - name: Release flycast-gdxsv
-        uses: softprops/action-gh-release@v1
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: github.repository == 'inada-s/flycast' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/gdxsv-')
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          files: artifact/bin/${{ matrix.config.packageName }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check tag
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^gdxsv-[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/gdxsv-master
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: flycast-*
+          path: artifacts
+
+      - name: Release flycast-gdxsv
+        run: |
+          mkdir release
+          for f in flycast-gdxsv-macos-x86_64.zip flycast-gdxsv-linux-x86_64.zip flycast-gdxsv-windows.zip; do
+            found=$(find artifacts -type f -name "$f")
+            [ "$(printf '%s\n' "$found" | grep -c .)" = 1 ]
+            cp "$found" release/
+          done
+          cd release
+          sha256sum flycast-gdxsv-*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes flycast-gdxsv-*.zip SHA256SUMS.txt
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        if: github.repository == 'inada-s/flycast' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/gdxsv-') && matrix.config.packageName != ''
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
