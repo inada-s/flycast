@@ -1831,7 +1831,7 @@ bool GdxsvBackendReplay::StartLive(const std::string& host, const std::string& b
 	const std::string api_url = config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs");
 	live_downlink_.Start(api_url, battle_code);
 
-	constexpr int kBootstrapTimeoutMs = 10000;
+	constexpr int kBootstrapTimeoutMs = 15000;
 	if (!live_downlink_.WaitForBootstrap(&log_file_, kBootstrapTimeoutMs)) {
 		NOTICE_LOG(COMMON, "StartLive: bootstrap from %s did not complete within %dms", api_url.c_str(), kBootstrapTimeoutMs);
 		live_downlink_.Stop();
