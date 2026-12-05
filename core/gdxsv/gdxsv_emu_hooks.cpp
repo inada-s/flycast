@@ -56,6 +56,7 @@ using namespace nlohmann;
 static void gdxsv_update_popup();
 static void gdxsv_texture_update_popup();
 static void crash_report_popup();
+static void crash_report_upload_wait();
 static void wireless_warning_popup(const std::string& connection_medium);
 static void vpn_warning_toast(const std::string& connection_medium);
 static void p2p_connection_toast();
@@ -103,7 +104,10 @@ void gdxsv_emu_flycast_init() {
 	gdxsv_multi_pov_viewer_tick();
 }
 
-void gdxsv_emu_flycast_term() { gdxsv.StopNetworkTests(); }
+void gdxsv_emu_flycast_term() {
+	gdxsv.StopNetworkTests();
+	crash_report_upload_wait();
+}
 
 void gdxsv_emu_start() {
 	gdxsv.Reset();
@@ -798,6 +802,10 @@ static void crash_report_popup() {
 		ImGui::EndPopup();
 	}
 	ImGui::PopStyleVar(2);
+}
+
+static void crash_report_upload_wait() {
+	if (crash_report_prompt.upload.valid()) crash_report_prompt.upload.wait();
 }
 
 static void wireless_warning_popup(const std::string& connection_medium) {
