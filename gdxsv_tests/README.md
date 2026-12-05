@@ -75,7 +75,7 @@ python gdxsv_tests/precheck.py --exe build/flycast.exe --old-exe <last release>/
 | `GDXSV_REPLAY_DIR` | corpus replays, downloaded on first use and checked against `corpus/replays.json` (default `out/replay`) |
 | `GDXSV_REPLAY_JOBS` | replays R1 plays in parallel (default 4) |
 | `GDXSV_RELEASE_ROOT` | R4: releases downloaded with `gh` to `<dir>/releases/<tag>` (default `out`) |
-| `GDXSV_SERVER_EXE` | O1-O8, S1: `gdxsv` from inada-s/gdxsv, built with `-ldflags "-X main.requiredFlycastVersion="`; S1 needs `-spectator_test_session` (gdxsv `master`) |
+| `GDXSV_SERVER_EXE` | O1-O8, S1: `gdxsv` from inada-s/gdxsv, built with `-ldflags "-X main.requiredFlycastVersion="`; S1 needs `-live_test_battle` |
 | `GDXSV_LOGIN_STATE` | O1-O8: a Disc 2 savestate at the network game menu (通信ゲームシステム) with a registered VMU |
 | `GDXSV_FP_OFF_EXE` | D1c: a build with `-DGDXSV_FP_COMPAT=OFF` |
 

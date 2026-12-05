@@ -1,26 +1,22 @@
 """Live spectator rig: a 4-player local rollback match streamed through a local
 lbs to live spectators, checked against the peers' own replays.
 
-    python gdxsv_tests/rollback/live_rig.py --rom D:\\rom\\gdx-disc2\\gdx-disc2.gdi --header <dc2 replay of a local test>
+    python gdxsv_tests/rollback/live_rig.py --rom D:\\rom\\gdx-disc2\\gdx-disc2.gdi
 
-The peers run as in run_suite.py (gdxsv:rbk_test, random input) with
-TEST_SPECTATOR_LBS pointing their uplink at a local `gdxsv lbs` started with
--spectator_test_session, so lbs assembles the live recording exactly as in
-production. Spectators join with gdxsv:spectate. Every instance runs
-live_det.lua, which logs the battle state once per sim step.
+The peers run as in run_suite.py (gdxsv:rbk_test, random input); the uplink peer
+streams over HTTP (TEST_SPECTATOR_API, TEST_SPECTATOR_TOKEN) to a local
+`gdxsv lbs` started with -live_test_battle. Spectators join with gdxsv:spectate
+and read that stream. Every instance runs live_det.lua, which logs the battle
+state once per sim step.
 
 Checks:
-- the lobby's copy of the upload (<header>.live.pb) is the uplink peer's replay.
+- the lobby's copy of the stream (<tag>_live.pb) is the uplink peer's replay.
 - each spectator's per-step battle state against that replay played offline.
-
---header must be a Disc 2 replay of a local test with the same VITAL, so lbs
-hands spectators the same rule the peers used. Make one with --make-header.
 """
 import argparse
 import glob
 import json
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -53,7 +49,7 @@ def read_det(path):
     return steps
 
 
-def start_lbs(gdxsv_exe, header, log_path):
+def start_lbs(gdxsv_exe, log_path):
     env = os.environ.copy()
     env.update({"GDXSV_LOBBY_ADDR": f":{LBS_PORT}", "GDXSV_LOBBY_PUBLIC_ADDR": f"127.0.0.1:{LBS_PORT}",
                 "GDXSV_LOBBY_HTTP_ADDR": f":{LBS_HTTP_PORT}", "GDXSV_BATTLE_ADDR": ":3334", "GDXSV_RELAY_ADDR": ""})
@@ -140,20 +136,11 @@ def fetch_live(path):
     return live if pos == len(plain) else None
 
 
-def lbs_warnings(log_path):
-    lines = []
-    with open(log_path, encoding="utf-8", errors="replace") as fp:
-        for line in fp:
-            if "legacy spectator" in line:
-                lines.append(line.rstrip())
-    return lines
-
-
 def compare_inputs(live, peers):
-    """lbs records one peer, the first whose upload arrives. Its recording must be that peer's replay
+    """The lobby's copy of the stream must be the uplink peer's replay
     (up to the replay's end; the replay may hold a few more inputs from after the uplink stopped).
     Returns the matching peer's name, or None."""
-    print(f"lbs recording: {len(live.inputs)} inputs, starts {list(live.start_msg_indexes)}")
+    print(f"live stream: {len(live.inputs)} inputs, starts {list(live.start_msg_indexes)}")
     match = None
     for name, rep in peers:
         same_starts = list(rep.start_msg_indexes) == list(live.start_msg_indexes)
@@ -167,7 +154,7 @@ def compare_inputs(live, peers):
         if exact and match is None:
             match = name
     if match is None:
-        print("  no peer's replay matches the lbs recording")
+        print("  no peer's replay matches the live stream")
     return match
 
 
@@ -190,8 +177,6 @@ def main():
     ap.add_argument("--state-dir", default=os.path.join(lib.REPO, "work", "state"))
     ap.add_argument("--out", default=os.path.join(lib.HERE, "out"))
     ap.add_argument("--tag", default="live")
-    ap.add_argument("--header", help="Disc 2 replay of a local test (users/rule/patches for lbs)")
-    ap.add_argument("--make-header", action="store_true", help="run a match without spectators and save its replay")
     ap.add_argument("--seed", type=int, default=55)
     ap.add_argument("--vital", default="60")
     ap.add_argument("--rounds", default="3", help="MAXREBATTLE")
@@ -200,7 +185,7 @@ def main():
     ap.add_argument("--spectators", default="1:0", help="comma separated pov:join_delay_sec")
     ap.add_argument("--spectator-extra", default="", help="extra flycast args for spectators, space separated")
     ap.add_argument("--timeout", type=int, default=1500)
-    ap.add_argument("--no-uplink", action="store_true", help="peers get no TEST_SPECTATOR_LBS (control: nothing to watch)")
+    ap.add_argument("--no-uplink", action="store_true", help="peers get no TEST_SPECTATOR_API (control: nothing to watch)")
     ap.add_argument("--peer-exe", help="exe of the 4 peers (default --exe), e.g. a release")
     ap.add_argument("--spectator-exe", help="exe of the spectators and of the reference replay play (default --exe)")
     a = ap.parse_args()
@@ -213,17 +198,9 @@ def main():
         env["TEST_GGPO_DELAY"] = a.input_delay
     base = os.path.join(a.out, a.tag)
 
-    if a.make_header:
-        m = lib.run_match(s, a.tag, [s.exe] * lib.N, delays, seed=a.seed, env=env, lua=LUA, timeout=a.timeout)
-        print("elapsed", round(m.elapsed), "timed_out", m.timed_out, "stalled", m.stalled)
-        print("header:", os.path.join(base, "p1", "data", "replays", "0123456.pb"))
-        return 0
-
-    header = os.path.abspath(os.path.join(a.out, f"{a.tag}_header.pb"))
-    shutil.copy(a.header, header)
-    for f in glob.glob(header + ".live.pb"):
+    for f in glob.glob(os.path.join(a.out, f"{a.tag}_live.pb*")):
         os.remove(f)
-    lbs = start_lbs(os.path.abspath(a.gdxsv), header, os.path.join(a.out, f"{a.tag}_lbs.log"))
+    lbs = start_lbs(os.path.abspath(a.gdxsv), os.path.join(a.out, f"{a.tag}_lbs.log"))
     time.sleep(2)
 
     if not a.no_uplink:
@@ -248,12 +225,12 @@ def main():
         print("match elapsed", round(m.elapsed), "timed_out", m.timed_out, "stalled", m.stalled)
         for p in m.peers:
             print(f"  p{p.index} finished={p.finished} win={p.win_teams} errors={p.errors[:3]}")
-        # Let the spectators play out the buffered tail; lbs never closes a test session.
+        # Let the spectators play out the buffered tail.
         time.sleep(15)
     finally:
         for _, p in specs:
             p.kill()
-        live = fetch_live(header + ".live.pb")
+        live = fetch_live(os.path.join(a.out, f"{a.tag}_live.pb"))
         lbs.terminate()
 
     uplinks = []
@@ -273,13 +250,8 @@ def main():
     if live is not None and peers:
         recorded = compare_inputs(live, peers)
     else:
-        print("missing lbs recording or peer replays")
+        print("missing live stream or peer replays")
     ok &= recorded is not None
-
-    warns = lbs_warnings(os.path.join(a.out, f"{a.tag}_lbs.log"))
-    print(f"lbs legacy warnings: {len(warns)}")
-    for w in warns[:10]:
-        print("  " + w[w.find("legacy"):][:220])
 
     # Reference: the recorded peer's replay played back offline. The peers' own det.txt is
     # only a rough check - a rollback need not rewrite every step it reran.

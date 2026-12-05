@@ -643,7 +643,7 @@ constexpr int kSyncTrimMaxUs = 6000;
 constexpr int kLiveAtEdgeEnterMargin = 60;
 constexpr int kLiveCatchUpFastSeekMargin = 270;
 // An exact full final packet, or a round transition, may have no short tail.
-// Silence is a bounded startup fallback, not proof of the server's live edge.
+// Silence is a bounded startup fallback, not proof of the stream's live edge.
 constexpr auto kLiveInitialQuietWait = std::chrono::seconds(1);
 
 constexpr int kSyncSubFrames = 1024;  // ~17s of stall before it could overflow
@@ -1428,8 +1428,8 @@ void GdxsvBackendReplay::OnNextFrameInternal() {
 			if (initial_catch_up) PublishUiState();
 			while (skipped_frame < skip_frames) {
 				if (initial_catch_up) {
-					// No SH4 frames run while waiting: explicitly drain/ACK the UDP
-					// worker and process UI requests so pause/exit can still cancel.
+					// No SH4 frames run while waiting: explicitly drain the live stream
+					// and process UI requests so pause/exit can still cancel.
 					CheckLiveUpdate();
 					ProcessUiCommands();
 					if (need_cancel() || !live_initial_catchup_ || !live_following_ || !live_mode_)

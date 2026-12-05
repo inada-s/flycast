@@ -636,8 +636,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 	matching.set_session_id(12345);
 	matching.set_ping_test_duration(getenv("TEST_PING_MS") ? atoi(getenv("TEST_PING_MS")) : 7500);
 	matching.set_player_count(n);
-	// The peer lbs would ask to stream for live spectators: TEST_SPECTATOR_UPLINK=<peer number>, or "all" as clients
-	// from before lbs picked one did. Peer 1 by default.
+	// The peer that streams to the live lobby: TEST_SPECTATOR_UPLINK=<peer number> or "all"; peer 1 by default.
 	const char* uplink = getenv("TEST_SPECTATOR_UPLINK");
 	matching.set_spectator_uplink(uplink != nullptr && std::string(uplink) == "all" ? true
 								  : me + 1 == (uplink != nullptr ? atoi(uplink) : 1));
@@ -768,7 +767,6 @@ void GdxsvBackendRollback::Prepare(const proto::P2PMatching& matching, int port)
 		ping_pong_.AddRelay(r.ip(), r.ip6(), r.port(), r.token());
 	}
 	ping_pong_.Start(matching.session_id(), matching.peer_id(), port, matching.ping_test_duration());
-	// lbs asks one participant, the nearest, to stream inputs for live spectators.
 	if (matching.spectator_uplink()) {
 		spectator_uplink_.Start(config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs"), matching.session_id(),
 								matching.spectator_uplink_token(), LiveHeader());
@@ -1036,10 +1034,7 @@ u32 GdxsvBackendRollback::OnSockRead(u32 addr, u32 size) {
 		}
 		if (!matching_.is_training_game()) {
 			// Runs on every simulation pass, speculative and rollback alike.
-			// Pushing to spectator_uplink_ from here would leak mispredicted
-			// values whenever the ack beats GGPO's rollback window. So only
-			// touch the local record; FlushConfirmedToSpectatorUplink pushes
-			// once GGPO confirms the frame can't change.
+			// Only the local record: FlushConfirmedToSpectatorUplink sends a frame once GGPO confirms it.
 			input_logs_.emplace_back(frame, inputs);
 		}
 		return inputs;
@@ -1239,12 +1234,8 @@ u32 GdxsvBackendRollback::OnSockRead(u32 addr, u32 size) {
 						   frame, (int)input_logs_.size(), rand_value, recorded, rand_value == recorded ? "match" : "DESYNC",
 						   (int)ggpo::rollbacking());
 			}
-			// Deferred like input_logs_ above - this can re-fire during a
-			// rollback re-simulation of this same frame, and LBS dedups
-			// SpectatorRoundEvent by frame with "first arrival wins", so an
-			// early speculative push here could permanently lock in the
-			// wrong RNG seed. FlushConfirmedToSpectatorUplink sends it once
-			// GGPO confirms this frame can't change again.
+			// A rollback re-simulation of this frame can re-fire this with another RNG value: only the
+			// confirmed round start goes to spectators (FlushConfirmedToSpectatorUplink).
 		}
 
 		if (ok && exInput == ExInputWaitLoadEnd) {
