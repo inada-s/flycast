@@ -20,7 +20,8 @@ python gdxsv_tests/rollback/run_suite.py --rom ... --jobs 3                  # c
   keep N well under the CPU count, or timing-sensitive cases (stalls, B1) may fail from load alone.
 - `--old-release` / `--older-release` download a release with the GitHub CLI (`gh`). Use the latest
   release and one before it. Pass `--old-exe` / `--older-exe` to use local builds instead. Without
-  them, A3, A4 and their controls are skipped.
+  them, A3, A4 and their controls are skipped. A release ignores `GGPO_*` variables (`docs/gdxsv/options.md`), so its
+  peers run without `GGPO_NETWORK_DELAY`.
 - The pre-battle savestate (`gdx-disc2_99.state`) is taken from `work/state` and downloaded if missing.
 - Output goes to `gdxsv_tests/rollback/out/<case>/p1..p4/` (on Windows: `flycast.log`, `data/hashlog.txt`;
   the layout per OS is in `gdxsv_tests/lib/emu.py`). Copied executables (Windows) are deleted after each

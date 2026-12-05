@@ -42,7 +42,7 @@ One command, about an hour: the full tier and the rollback suite, then a
 verdict per failed case.
 
 ```
-python gdxsv_tests/precheck.py --exe build/flycast.exe --old-exe <last release>/flycast-gdxsv.exe \
+python gdxsv_tests/precheck.py --exe build/flycast.exe --old-exe <dev build of the last release>/flycast.exe \
     --release gdxsv-1.10.0 --rom <Disc 2 GDI> --state-dir work/state --relay-exe <gdxsv.exe>
 ```
 
