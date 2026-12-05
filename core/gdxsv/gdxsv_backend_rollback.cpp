@@ -1420,7 +1420,7 @@ proto::BattleLogFile GdxsvBackendRollback::LiveHeader() const {
 	proto::BattleLogFile log;
 	log.set_game_disk(gdxsv.Disk() == 1 ? "dc1" : "dc2");
 	log.set_battle_code(matching_.battle_code());
-	log.set_log_file_version(20261023);
+	log.set_log_file_version(kGdxsvLogFileVersion);
 	log.mutable_patches()->CopyFrom(gdxsv.patch_list_.patches());
 	log.set_rule_bin(matching_.rule_bin());
 	log.mutable_users()->CopyFrom(matching_.users());

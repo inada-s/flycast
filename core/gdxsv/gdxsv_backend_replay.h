@@ -12,7 +12,6 @@
 #include "mcs_message.h"
 #include "types.h"
 
-// The newest replay format this build writes and plays.
 constexpr int kGdxsvLogFileVersion = 20261023;
 
 // Mock network implementation to replay local battle log

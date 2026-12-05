@@ -1808,8 +1808,6 @@ std::string gdxsv_replay_dir() {
 	return get_writable_data_path("replays");
 }
 
-// Only the default folder is created: a chosen one missing now may be a mount
-// point of an unplugged drive, and creating it would fill the internal disk.
 static bool replace_file(const std::string& from, const std::string& to) {
 #ifdef _WIN32
 	return MoveFileExW(nowide::widen(from).c_str(), nowide::widen(to).c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
@@ -1818,7 +1816,6 @@ static bool replace_file(const std::string& from, const std::string& to) {
 #endif
 }
 
-// A reader never sees a half-written file: the data goes to a temporary file first.
 static bool write_file_atomic(const std::string& path, const std::function<bool(FILE*)>& write) {
 	const std::string tmp = path + ".tmp";
 	FILE* fp = nowide::fopen(tmp.c_str(), "wb");
@@ -1833,6 +1830,8 @@ static bool write_file_atomic(const std::string& path, const std::function<bool(
 	return ok;
 }
 
+// Only the default folder is created: a chosen one missing now may be a mount
+// point of an unplugged drive, and creating it would fill the internal disk.
 static bool write_replay_file(const proto::BattleLogFile& log, const std::string& dir, const std::string& path, bool create_dir) {
 	if (!file_exists(dir) && (!create_dir || !make_directory(dir)))
 		return false;
@@ -1857,7 +1856,6 @@ std::string gdxsv_save_replay_file(const proto::BattleLogFile& log, const std::s
 	return {};
 }
 
-// SHA-256 of the published slot-99 savestates. Publishing a new one means changing these.
 static const u8 kReplaySavestateSha256Disc1[JUICE_SHA256_SIZE] = {
 	0x88, 0x17, 0x1f, 0x48, 0x54, 0x4c, 0xfa, 0x8a, 0x8f, 0xc5, 0x9a, 0xb3, 0x27, 0x27, 0x84, 0xe1,
 	0xbb, 0xe4, 0x09, 0x69, 0x51, 0x94, 0x93, 0xb7, 0xec, 0xcf, 0xa6, 0x98, 0xe1, 0xac, 0x40, 0x05,
