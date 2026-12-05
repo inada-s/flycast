@@ -10,7 +10,7 @@
 
 #include "cfg/cfg.h"
 #include "cfg/option.h"
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_multi_pov.h"
 #include "gdxsv_multi_pov_viewer.h"
 #include "log/LogManager.h"

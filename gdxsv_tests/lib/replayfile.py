@@ -1,9 +1,9 @@
-"""Reads the few fields of a replay file (BattleLogFile, core/gdxsv/gdxsv.proto) the tests need,
+"""Reads the few fields of a replay file (BattleLogFile, core/gdxsv/gdxsv_replay.proto) the tests need,
 without a protobuf dependency."""
 
 from typing import Iterator, List, Tuple
 
-# Field numbers from core/gdxsv/gdxsv.pb.h
+# Field numbers from core/gdxsv/gdxsv_replay.proto
 LOG_FILE_VERSION = 4  # BattleLogFile.log_file_version (int32)
 PATCHES = 7  # BattleLogFile.patches (GamePatch)
 ROUND_DATA = 18  # BattleLogFile.round_data (BattleLogRound)

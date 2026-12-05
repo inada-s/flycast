@@ -5,7 +5,7 @@
 #include <mutex>
 #include <string>
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_backend_replay.h"
 #include "gdxsv_backend_rollback.h"
 #include "gdxsv_backend_tcp.h"

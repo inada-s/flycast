@@ -14,7 +14,7 @@
 #include "emulator.h"
 #include "gdx_rpc.h"
 #include "gdxsv.h"
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_config.h"
 #include "gdxsv_emu_hooks.h"
 #include "gdxsv_ggpo_hooks.h"
@@ -654,7 +654,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		matching.mutable_candidates()->Add(std::move(player));
 	}
 	for (int i = 0; i < n && replay_input_on_; i++) {
-		*matching.mutable_users()->Add() = replay_input_.users(i);
+		matching.add_users()->ParseFromString(replay_input_.users(i).SerializeAsString());
 	}
 	for (int i = 0; i < n && !replay_input_on_; i++) {
 		// Mirror the lbsAskPlayerInfo answer below, so a saved replay feeds the
@@ -663,7 +663,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		std::string game_param(reinterpret_cast<char*>(DummyGameParam), sizeof(DummyGameParam));
 		game_param[16] = '0' + i + 1;
 		game_param[17] = 0;
-		proto::BattleLogUser user{};
+		proto::P2PMatchingUser user{};
 		user.set_user_id(id);
 		user.set_user_name(id);
 		user.set_user_name_sjis(id);
@@ -1432,7 +1432,7 @@ proto::BattleLogFile GdxsvBackendRollback::LiveHeader() const {
 	log.set_log_file_version(20261023);
 	log.mutable_patches()->CopyFrom(gdxsv.patch_list_.patches());
 	log.set_rule_bin(matching_.rule_bin());
-	log.mutable_users()->CopyFrom(matching_.users());
+	for (const auto& u : matching_.users()) log.add_users()->ParseFromString(u.SerializeAsString());
 	log.set_start_at(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count());
 	return log;
 }
@@ -1457,7 +1457,7 @@ void GdxsvBackendRollback::SaveReplay() const {
 		log->add_patches()->CopyFrom(gdxsv.patch_list_.patches(i));
 	}
 	log->set_rule_bin(matching_.rule_bin());
-	log->mutable_users()->CopyFrom(matching_.users());
+	for (const auto& u : matching_.users()) log->add_users()->ParseFromString(u.SerializeAsString());
 
 	for (const auto& kv : input_logs_) {
 		if (0 <= replay_end_frame_ && replay_end_frame_ < kv.first) break;
@@ -2165,7 +2165,7 @@ void drawNetworkPlayerName(const std::string& text, bool bold) {
 	ImGui::PopStyleVar();
 }
 
-void drawNetworkPlayerHeading(int player, const proto::BattleLogUser& user,
+void drawNetworkPlayerHeading(int player, const proto::P2PMatchingUser& user,
 							  const GdxsvGgpoNetworkStats& stats, bool connected, bool show_details) {
 	const ImVec2 pos = ImGui::GetCursorScreenPos();
 	const float width = ImGui::GetContentRegionAvail().x;

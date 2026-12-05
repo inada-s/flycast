@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_http_stream.h"
 
 // Uploads the battle for live spectators as one streamed POST to the lobby's
