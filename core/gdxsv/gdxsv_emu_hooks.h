@@ -92,7 +92,7 @@ void gdxsv_emu_settings_gdxsv_tab();
 void gdxsv_emu_settings_video();
 
 void gdxsv_emu_apply_base_settings();
-// Before emu.cfg is written: on POSIX it is created, or kept, with mode 0600.
+// Before emu.cfg is written: owner-only access on POSIX (mode 0600, also for an existing file).
 void gdxsv_emu_config_restrict(const std::string& path);
 // After each settings load (config::Settings::load)
 void gdxsv_emu_settings_loaded();
