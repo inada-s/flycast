@@ -206,6 +206,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/network/ggpo.cpp` |  | extra input (game state flags) sent with the buttons |
 | `core/network/ggpo.cpp` |  | exInput |
 | `core/network/ggpo.cpp` | `on_event` | `gdxsv_net_report_on`, `gdxsv_net_report_timesync`, `gdxsv_ggpo_state` |
+| `core/network/ggpo.cpp` | `advance_frame` | no frame runs on a state that did not load (`gdxsv_ggpo_state.loadFailed`) |
 | `core/network/ggpo.cpp` | `advance_frame` | `settings.gdxsv.skipRenderingAddr`, `settings.gdxsv.skipRenderingBaseAddr` |
 | `core/network/ggpo.cpp` | `advance_frame` | `gdxsv_ggpo_state`, `settings.gdxsv.skipRenderingAddr`, `gdxsv_emu_skip_rendering_addr` |
 | `core/network/ggpo.cpp` | `advance_frame` | `settings.gdxsv.skipRenderingAddr` |

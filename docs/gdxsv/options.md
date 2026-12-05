@@ -106,7 +106,7 @@ Tests only; they do nothing unless set. Effects are in
 | Variable | Used by |
 |---|---|
 | `GGPO_NETWORK_DELAY`, `GGPO_TEST_LOG`, `GGPO_TEST_NO_SKIP_REPLAY`, `GGPO_TEST_LOAD_FAIL` | any GGPO session |
-| `GGPO_TEST_STALL_FRAME` | gdxsv GGPO session (rollback case C4) |
+| `GGPO_TEST_STALL_FRAME` | gdxsv GGPO session |
 | `GGPO_DELAY` | GGPO input delay 0 to 64, over the setting |
 | `GGPO_TEST_NO_REBATTLE_CANCEL` | `rbk_test` match (control of rollback case C3) |
 | `VITAL`, `MAXREBATTLE`, `RAND_MASK`, `RBK_SAVE_REPLAY`, `TEST_PORT_BASE`, `TEST_GGPO_DELAY`, `TEST_FAKE_TIMESYNC` | `rbk_test` match |

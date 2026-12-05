@@ -306,6 +306,11 @@ static bool on_event(GGPOEvent *info)
 static bool advance_frame(int)
 {
 	INFO_LOG(NETWORK, "advance_frame");
+	if (gdxsv_ggpo_state.loadFailed) // gdxsv: no frame runs on a state that did not load
+	{
+		ggpo_advance_frame(ggpoSession);
+		return true;
+	}
 	int frame;
 	getCurrentFrame(&frame);
 	GDXSV_PERF_TRACE("rerun_b", frame, 0);
@@ -401,7 +406,7 @@ static bool load_game_state(unsigned char *buffer, int len)
 					(u32)pages.vram.size(), (u32)pages.elanram.size(), (u32)pages.aram.size());
 	}
 	lastSavedFrame = frame; // gdxsv: free_buffer keeps the skip counts of the frames after it
-	// gdxsv: a state that does not load ends the session in nextFrame instead of the process
+	// gdxsv: a state that does not load ends the session, not the process
 	try {
 		if (gdxsv_ggpo_state.testLoadFail)
 			throw SerializeBase::Exception("GGPO_TEST_LOAD_FAIL");
@@ -414,7 +419,7 @@ static bool load_game_state(unsigned char *buffer, int len)
 	if (!gdxsv_ggpo_state.loadFailed && deser.size() != (u32)len)
 	{
 		ERROR_LOG(NETWORK, "load_game_state len %d used %d", len, (int)deser.size());
-		gdxsv_ggpo_state.loadFailed = true; // gdxsv: was die("fatal")
+		gdxsv_ggpo_state.loadFailed = true; // gdxsv: ends the session, not the process
 	}
 	if (gdxsv_ggpo_state.loadFailed)
 	{
