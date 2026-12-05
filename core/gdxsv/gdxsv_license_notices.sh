@@ -42,7 +42,7 @@ text "libchdr" $d/libchdr/LICENSE.txt
 text "zlib" $d/libchdr/deps/zlib-1.3.1/LICENSE
 text "zstd" $d/libchdr/deps/zstd-1.5.6/LICENSE
 note "LZMA SDK" "Igor Pavlov. Public domain."
-note "libelf" "Copyright 2017, Data61, CSIRO (ABN 41 687 119 230). BSD-2-Clause."
+note "libelf" "Copyright 2017, Data61, CSIRO (ABN 41 687 119 230); 1999-2004 University of New South Wales. BSD-2-Clause."
 text "libjuice" $d/libjuice/LICENSE
 text "libusb" $d/DreamPicoPort-API/ext/libusb-cmake/LICENSE
 text "libzip" $d/libzip/LICENSE
@@ -67,6 +67,7 @@ note "Roboto font" "Google. Apache License 2.0: https://www.apache.org/licenses/
 note "Font Awesome Free" "Fonticons, Inc. SIL Open Font License 1.1: https://openfontlicense.org"
 text "Xbox button images" core/gdxsv/Textures/Extra/LICENSE.txt
 note "GCC runtime and mingw-w64 (Windows)" "libgcc, libstdc++: GPL-3.0 with GCC Runtime Library Exception. mingw-w64 runtime, winpthreads: MIT, ZPL-2.1, public domain. https://www.mingw-w64.org"
+text "Syphon (macOS)" $d/Syphon/License.txt
 note "MoltenVK (macOS)" "The Brenwill Workshop Ltd. Apache License 2.0: https://github.com/KhronosGroup/MoltenVK/blob/main/LICENSE"
 note "LLVM OpenMP runtime (macOS)" "LLVM Project. Apache License 2.0 with LLVM Exceptions: https://llvm.org/LICENSE.txt"
 note "libpng (macOS)" "PNG Reference Library License version 2: http://www.libpng.org/pub/png/src/libpng-LICENSE.txt"
