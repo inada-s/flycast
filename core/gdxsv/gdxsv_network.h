@@ -154,11 +154,9 @@ class UdpPingPong {
    private:
 	// Index in candidates_ of the address to use for peer_id, -1 if none answered. Needs mutex_.
 	int BestCandidate(uint8_t peer_id);
-	// Index of the candidate at sender for peer_id, adding it for a peer of the match when sender is no other peer's
-	// candidate; -1 if none. Needs mutex_.
+	// Index of sender's candidate for peer_id, -1 if none. Needs mutex_.
 	int FindOrLearnCandidate(uint8_t peer_id, const sockaddr *sender, socklen_t addrlen);
 
-	// Candidate indexes travel in a uint8_t; each peer gets an equal share for addresses learned from its packets.
 	static const size_t MAX_CANDIDATES = 255;
 	static const size_t MAX_LEARNED_CANDIDATES = MAX_CANDIDATES / N;
 
