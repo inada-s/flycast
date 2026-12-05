@@ -41,6 +41,7 @@ upstream ([flyinghead/flycast](https://github.com/flyinghead/flycast)
 |---|---|
 | `core/deps/ggpo/` | relays (peers and relay servers), dual-stack (IPv4 and IPv6) sockets, timesync skips replayed in rollbacks, size checks on received packets; sockets read and relayed packets forwarded on a network thread (`Udp::StartNetThread`, `Peer2PeerBackend::TryForward`), so a rollback does not stop them; quality reports (pings) answered and their replies timed there too (`Peer2PeerBackend::OnReceived`), and with `GGPO_NETWORK_DELAY` set, delayed sends leave when due (`Peer2PeerBackend::PumpSendQueues`, every 1 ms); other received packets queued for the game thread; ICMP errors no longer fail `recvfrom` on Windows (`SIO_UDP_CONNRESET`, `SIO_UDP_NETRESET` off in `CreateSocket`); a received packet whose `OnMsg` threw is dropped, not handled again on every poll (`Udp::OnLoopPoll`); a `GGPOException` on the network thread is logged (`Udp::NetThreadLoop`); `ggpo_set_disconnect_without_rollback` honors `allow` |
 | `core/deps/implot/` | ImPlot 0.18 WIP (upstream: 0.17) |
+| `core/deps/ggpo/lib/ggpo/network/` | logs name ports, not peer addresses |
 
 ## Changed upstream files
 
@@ -113,6 +114,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/audio/audiostream.h` |  | queue level for the backends' getQueueLevel |
 | `core/cfg/cfg.cpp` |  | include `gdxsv/gdxsv_emu_hooks.h` |
 | `core/cfg/cfg.cpp` | `open` | `gdxsv_emu_apply_base_settings` |
+| `core/cfg/cfg.cpp` | `saveFile` | `gdxsv_emu_config_restrict` |
 | `core/cfg/option.cpp` |  | an option, not a constant: replay and rollback turn it off |
 | `core/cfg/option.cpp` |  | fixed frame rate limiter (core/gdxsv/gdxsv_frame_limiter.cpp) |
 | `core/cfg/option.cpp` |  | XInput and DirectInput switches |
@@ -261,7 +263,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/oslib/http_client.cpp` | `get` | HTTP status |
 | `core/oslib/i18n.cpp` | `reloadLanguage` | `dictMgr->add_directory("i18n-gdxsv");` |
 | `core/oslib/oslib.cpp` | `os_UpdateInputState` | include `gdxsv/gdxsv_emu_hooks.h` |
-| `core/oslib/oslib.cpp` | `registerCrash` | `gdxsv_crash_append_log` |
+| `core/oslib/oslib.cpp` | `registerCrash` | `gdxsv_report_log`, `gdxsv_crash_append_log` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_is_multi_pov_guest` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_crash_append_tag` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `emu.cfg` attached as the copy `gdxsv_crash_config_copy` writes, removed after the upload |

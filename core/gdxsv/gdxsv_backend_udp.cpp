@@ -123,7 +123,7 @@ void GdxsvBackendUdp::NetThreadLoop() {
 					for (int j = 12; j < FirstMessageSize; ++j) {
 						session_id.push_back((char)send_buf_[j]);
 					}
-					NOTICE_LOG(COMMON, "session_id:%s", session_id.c_str());
+					NOTICE_LOG(COMMON, "session_id: %zu bytes", session_id.size());
 					session_id_ = session_id;
 					msg_buf.SessionId(session_id);
 					send_buf_.clear();

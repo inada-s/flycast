@@ -92,6 +92,8 @@ void gdxsv_emu_settings_gdxsv_tab();
 void gdxsv_emu_settings_video();
 
 void gdxsv_emu_apply_base_settings();
+// Before emu.cfg is written: owner-only access on POSIX (mode 0600, also for an existing file).
+void gdxsv_emu_config_restrict(const std::string& path);
 // After each settings load (config::Settings::load)
 void gdxsv_emu_settings_loaded();
 
@@ -106,6 +108,9 @@ void gdxsv_emu_settings_advanced();
 uint32_t gdxsv_emu_skip_rendering_addr(bool last_frame);
 
 const char* gdxsv_emu_settings_text_for_preparing_font();
+
+// The in-memory log as sent in reports, with the user's home folder written as ~.
+std::string gdxsv_report_log();
 
 void gdxsv_gui_display_osd();
 
