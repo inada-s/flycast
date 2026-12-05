@@ -84,9 +84,9 @@ These do nothing unless set.
 | `TEST_GGPO_DELAY` | Fixed input delay in frames instead of one derived from the ping test, so a large `GGPO_NETWORK_DELAY` means deep prediction rather than more delay | local test |
 | `TEST_FAKE_TIMESYNC` | Peer 0 takes a timesync skip every K frames (K = value), as a peer whose clock runs fast does. Peers on one machine rarely get them | local test |
 | `GGPO_TEST_NO_REBATTLE_CANCEL` | The re-battle-cancel scene does not close the match | local test |
-| `TEST_SPECTATOR_LBS` | Streams the peers' confirmed inputs to a local lbs (`ip:port`) started with `-spectator_test_session` | local test |
-| `TEST_SPECTATOR_UPLINK` | Which peer lbs would ask to stream (peer number, default 1), or `all` as clients from before lbs picked one did | local test |
-| `TEST_UPLINK_ROUND_DELAY` | Sends round starts to lbs N frames late, so spectators reach StartMsg before the round's start index | local test |
+| `TEST_SPECTATOR_API`, `TEST_SPECTATOR_TOKEN` | The uplink peer streams its confirmed inputs over HTTP to this lobby API URL with this upload token (a local `gdxsv lbs` started with `-live_test_battle=<battle code>:<session id>:<token>`) | local test |
+| `TEST_SPECTATOR_UPLINK` | Which peer streams (peer number, default 1), or `all` for every peer | local test |
+| `TEST_UPLINK_ROUND_DELAY` | Sends round starts N frames late, so spectators reach StartMsg before the round's start index | local test |
 
 ## Recorded battle over rollback
 
@@ -111,37 +111,33 @@ round winners against the recording, and how many local inputs GGPO carried that
 
 ## Live spectator rig
 
-`live_rig.py` runs a match through a local lbs to live spectators, the same path as production: the
-peers' uplink (`TEST_SPECTATOR_LBS`), lbs assembling the live recording, and spectators joining with
-`gdxsv:spectate`. It needs a gdxsv build with `-spectator_test_session` (`--gdxsv`, default
-`../gdxsv/bin/gdxsv.exe`) and a Disc 2 replay of a local test for lbs to hand spectators the users and
-rule (`--make-header` makes one).
+`live_rig.py` runs a match through a local lbs to live spectators: one peer streams its inputs over
+HTTP (`TEST_SPECTATOR_API`, `TEST_SPECTATOR_TOKEN`) to a `gdxsv lbs` started with `-live_test_battle`,
+and spectators joining with `gdxsv:spectate` read that stream from it. It needs a gdxsv build with
+`-live_test_battle` (`--gdxsv`, default `../gdxsv/bin/gdxsv.exe`).
 
 ```
-python gdxsv_tests/rollback/live_rig.py --rom D:\rom\gdx-disc2\gdx-disc2.gdi --make-header --tag livehdr --rounds 1
 TEST_FAKE_TIMESYNC=20 python gdxsv_tests/rollback/live_rig.py --rom D:\rom\gdx-disc2\gdx-disc2.gdi \
-    --header gdxsv_tests/rollback/out/livehdr/p1/data/replays/0123456.pb --rounds 4 --delays 30,50,60,80 --input-delay 3
+    --rounds 4 --delays 30,50,60,80 --input-delay 3
 ```
 
-lbs asks the participant nearest it to stream (`spectator_uplink` in P2PMatching), and records only
-the first peer whose upload arrives, which also covers older clients that all stream
-(`TEST_SPECTATOR_UPLINK=all`). The rig checks that lbs's recording is exactly that peer's replay,
-and that each spectator's battle state, logged once per sim step by `live_det.lua`, matches that
-replay played offline. With the settings above, a round often ends one
-input later on some peers than on others: the game sends a KeyMsg1 between rounds, and a peer taking
-a timesync skip on it never records it. lbs used to merge all peers and got the next round's start
-wrong then. Add `TEST_UPLINK_ROUND_DELAY=180` to make spectators wait at StartMsg for the round start
+Only the peer with `spectator_uplink` set in P2PMatching streams (`TEST_SPECTATOR_UPLINK`, peer 1 by
+default). The rig checks that lbs's copy of the stream is exactly that peer's replay, and that each
+spectator's battle state, logged once per sim step by `live_det.lua`, matches that replay played
+offline. With the settings above, a round often ends one input later on some peers than on others:
+the game sends a KeyMsg1 between rounds, and a peer taking a timesync skip on it never records it, so
+the stream is one peer's replay, never a mix of peers. Add `TEST_UPLINK_ROUND_DELAY=180` to make spectators wait at StartMsg for the round start
 (`StartMsg held` in their log); `--spectators 1:0,3:120` adds one that joins mid-match.
 `--spectator-extra "--config gdxsv:ReplayFourScreen=yes"` makes the spectator a four-screen host.
 
 ## Live autoplay
 
-lbs never closes a `-spectator_test_session`, so moving on from one battle to the next needs
-`fake_live_lbs.py`: it serves a replay over lbs's spectator UDP channel as a series of live battles
+`-live_test_battle` opens a single battle, so moving on from one battle to the next needs
+`fake_live_lbs.py`: it serves a replay as lbs's `/live_stream` (the uplink's stream format) as a series of live battles
 in real time, closes each at its end, and answers `/status` for the Live tab.
 
 ```
-python gdxsv_tests/rollback/fake_live_lbs.py --replay gdxsv_tests/rollback/out/<tag>_header.pb.live.pb --battles 3 --max-frames 5300 --overlap 60
+python gdxsv_tests/rollback/fake_live_lbs.py --replay gdxsv_tests/rollback/out/<tag>/p1/data/replays/0123456.pb --battles 3 --max-frames 5300 --overlap 60
 flycast --config gdxsv:server=127.0.0.1 --config gdxsv:LiveApiUrl=http://127.0.0.1:3390 \
     --config gdxsv:spectate=9000000 --config gdxsv:ReplayFourScreen=yes --config gdxsv:LiveAutoNext=yes <rom>
 ```
