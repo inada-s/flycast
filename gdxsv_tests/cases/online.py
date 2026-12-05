@@ -138,13 +138,15 @@ def online_public_ip_reply(ctx):
     for tag, body, want in (("O11a", b" 127.0.0.1\r\n", "127.0.0.1"), ("O11b", b"<html>busy</html>", None)):
         with servers.FakeHttp(routes={"/ip": body}) as ip:
             cfg = [f"gdxsv:PublicIpUrl=http://127.0.0.1:{ip.port}/ip"]
-            probes, lbs, _ = session(ctx, tag, [(tag, LOGIN_KEY, {}, {"config": cfg})])
+            probes, lbs, reqs = session(ctx, tag, [(tag, LOGIN_KEY, {}, {"config": cfg})])
         info = platform_info(lbs)
         c += [{"what": f"{tag}: probe ran", "ok": probes[0].clean, **probes[0].facts()},
               {"what": f"{tag}: public IP asked of this case's server", "ok": "GET /ip" in ip.requests},
               {"what": f"{tag}: lobby got the platform info", "ok": bool(info)},
               {"what": f"{tag}: platform info public_ipv4", "got": info.get("public_ipv4"), "want": want,
-               "ok": info.get("public_ipv4") == want}]
+               "ok": info.get("public_ipv4") == want},
+              {"what": f"{tag}: P2P test sent an address", "got": "POST /udptest" in reqs, "want": want is not None,
+               "ok": ("POST /udptest" in reqs) == (want is not None)}]
     return result(c)
 
 

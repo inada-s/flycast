@@ -46,7 +46,7 @@ static std::string canonical_ip_address(const std::vector<u8> &body, int af) {
 	if (first == std::string::npos) return "";
 	const auto last = text.find_last_not_of(" \t\r\n");
 	text = text.substr(first, last - first + 1);
-	if (text.size() >= INET6_ADDRSTRLEN || text.find('\0') != std::string::npos) return "";
+	if (text.find('\0') != std::string::npos) return "";
 
 	u8 addr[16];
 	if (inet_pton(af, text.c_str(), addr) != 1) return "";
