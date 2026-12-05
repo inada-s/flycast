@@ -331,6 +331,8 @@ class GdxsvBackendReplay {
 	u32 next_frames_ = 0;
 	u32 deliver_last_frame_ = 0xffffffffu;
 	int deliver_this_frame_ = 0;
+	// Live: key_msg_count_ of a game input request that found no input or hit the intake cap; -1 if none.
+	int live_unanswered_frame_ = -1;
 
 	// Local multi-instance sync, which holds several spectators on one machine
 	// to the same frame. Inactive unless gdxsv:SpectateSyncGroup is set.

@@ -129,6 +129,10 @@ the game sends a KeyMsg1 between rounds, and a peer taking a timesync skip on it
 the stream is one peer's replay, never a mix of peers. Add `TEST_UPLINK_ROUND_DELAY=180` to make spectators wait at StartMsg for the round start
 (`StartMsg held` in their log); `--spectators 1:0,3:120` adds one that joins mid-match.
 `--spectator-extra "--config gdxsv:ReplayFourScreen=yes"` makes the spectator a four-screen host.
+`--impair "--loss 0 --jitter-ms 600"` puts `live_downlink_proxy.py` (on 127.0.0.2, so not macOS) between
+lbs and the spectators: lobby-to-spectator traffic gets 30 ms plus random jitter, `--loss` drops
+datagrams or holds stream chunks `--hold-ms`. Spectators then also fail on a battle freeze (frames
+without a sim step, from `steps.txt`) longer than the largest delay the proxy adds.
 
 ## Live autoplay
 
