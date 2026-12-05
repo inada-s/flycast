@@ -195,6 +195,7 @@ void GdxsvBackendReplay::Reset() {
 	ctrl_pause_ = false;
 	ctrl_loading_ = false;
 	ctrl_loading_wait_frames_ = 0;
+	live_unanswered_frame_ = -1;
 	save_converted_log_ = false;
 	multi_pov_host_ = false;
 	multi_pov_guest_ = false;
@@ -539,6 +540,7 @@ void GdxsvBackendReplay::RebuildKeyDisplay() const {
 void GdxsvBackendReplay::BeginLoadingHud() {
 	ctrl_loading_ = true;
 	ctrl_loading_wait_frames_ = 0;
+	live_unanswered_frame_ = -1;
 }
 
 // Restore MS-selection roles after loading another round's savestate.
@@ -643,7 +645,7 @@ constexpr int kSyncTrimMaxUs = 6000;
 constexpr int kLiveAtEdgeEnterMargin = 60;
 constexpr int kLiveCatchUpFastSeekMargin = 270;
 // An exact full final packet, or a round transition, may have no short tail.
-// Silence is a bounded startup fallback, not proof of the server's live edge.
+// Silence is a bounded startup fallback, not proof of the stream's live edge.
 constexpr auto kLiveInitialQuietWait = std::chrono::seconds(1);
 
 constexpr int kSyncSubFrames = 1024;  // ~17s of stall before it could overflow
@@ -1428,8 +1430,8 @@ void GdxsvBackendReplay::OnNextFrameInternal() {
 			if (initial_catch_up) PublishUiState();
 			while (skipped_frame < skip_frames) {
 				if (initial_catch_up) {
-					// No SH4 frames run while waiting: explicitly drain/ACK the UDP
-					// worker and process UI requests so pause/exit can still cancel.
+					// No SH4 frames run while waiting: explicitly drain the live stream
+					// and process UI requests so pause/exit can still cancel.
 					CheckLiveUpdate();
 					ProcessUiCommands();
 					if (need_cancel() || !live_initial_catchup_ || !live_following_ || !live_mode_)
@@ -1828,15 +1830,12 @@ bool GdxsvBackendReplay::StartBuffer(const std::vector<u8>& buf, int pov) {
 }
 
 bool GdxsvBackendReplay::StartLive(const std::string& host, const std::string& battle_code, int pov) {
-	// Bootstrap over UDP, not HTTP - LBS's HTTP port isn't reachable from
-	// outside the server host. Subscribing from frame 0 makes LBS send the
-	// header first, then stream the whole match through the same
-	// resend-until-acked path that keeps us live afterwards.
-	live_downlink_.Start(host, kGdxsvLbsPort, battle_code, /*from_frame=*/0);
+	const std::string api_url = config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs");
+	live_downlink_.Start(api_url, battle_code);
 
-	constexpr int kBootstrapTimeoutMs = 10000;
+	constexpr int kBootstrapTimeoutMs = 15000;
 	if (!live_downlink_.WaitForBootstrap(&log_file_, kBootstrapTimeoutMs)) {
-		NOTICE_LOG(COMMON, "StartLive: bootstrap from %s did not complete within %dms", host.c_str(), kBootstrapTimeoutMs);
+		NOTICE_LOG(COMMON, "StartLive: bootstrap from %s did not complete within %dms", api_url.c_str(), kBootstrapTimeoutMs);
 		live_downlink_.Stop();
 		return false;
 	}
@@ -2033,7 +2032,6 @@ void GdxsvBackendReplay::CheckLiveUpdate() {
 	} else {
 		const bool backlog_before = live_initial_catchup_ && live_initial_backlog_;
 		const bool applied = live_downlink_.DrainInto(&log_file_, live_initial_catchup_ ? &live_initial_backlog_ : nullptr);
-		live_downlink_.ReportAcked(log_file_.inputs_size(), live_initial_catchup_);
 		const bool backlog = live_initial_catchup_ && live_initial_backlog_;
 		if (live_feeding_ && (applied || backlog != backlog_before)) gdxsv_multi_pov_feed_publish(log_file_, backlog);
 	}
@@ -2177,6 +2175,9 @@ u32 GdxsvBackendReplay::OnSockRead(u32 addr, u32 size) {
 	}
 
 	if (gdxsv_multi_pov_audio_input_pending() && recv_buf_.empty()) DeliverKeyMsgBatch();
+	// key_msg_count_ moves on a seek or state load, which drops the request.
+	if (live_unanswered_frame_ == key_msg_count_ && recv_buf_.empty() && key_msg_count_ < log_file_.inputs_size())
+		DeliverKeyMsgBatch();
 
 	int n = std::min<int>(recv_buf_.size(), size);
 	for (int i = 0; i < n; ++i) {
@@ -2203,6 +2204,10 @@ bool GdxsvBackendReplay::Start() {
 	// Inputs pack 16 bits per player into a u64, and the game has at most 4 players.
 	if (4 < log_file_.users_size()) {
 		NOTICE_LOG(COMMON, "Replay has %d players, at most 4 are supported", log_file_.users_size());
+		return false;
+	}
+	if (!gdxsv.PatchesValid(log_file_.patches())) {
+		NOTICE_LOG(COMMON, "Replay has a game patch that cannot be applied");
 		return false;
 	}
 	NOTICE_LOG(COMMON, "game_disk = %s", log_file_.game_disk().c_str());
@@ -2609,7 +2614,10 @@ void GdxsvBackendReplay::ProcessLbsMessage() {
 void GdxsvBackendReplay::DeliverKeyMsgBatch() {
 	// At the live edge, wait for confirmed input. A neutral batch would make
 	// the game simulate an unrecorded frame and permanently desync playback.
+	// The game asks once and then only again on its ForceMsg timer (~1 s), so
+	// OnSockRead answers the unanswered request as soon as the input lands.
 	if (live_mode_ && !takeover_ && log_file_.inputs_size() <= key_msg_count_) {
+		live_unanswered_frame_ = key_msg_count_;
 		return;
 	}
 
@@ -2630,6 +2638,7 @@ void GdxsvBackendReplay::DeliverKeyMsgBatch() {
 		const int64_t behind = static_cast<int64_t>(log_file_.inputs_size()) - key_msg_count_;
 		const int allowance = (live_buffer_frames_ + kPacingRecoverMargin < behind) ? 2 : 1;
 		if (allowance <= deliver_this_frame_) {
+			live_unanswered_frame_ = key_msg_count_;
 			return;
 		}
 
@@ -2649,6 +2658,7 @@ void GdxsvBackendReplay::DeliverKeyMsgBatch() {
 			sync_subframe_ > 3 && IsInBriefing();
 		if (!gdxsv_multi_pov_audio_input_ready(key_msg_count_, start_msg_count_, multi_pov_seek_generation_, wait)) return;
 	}
+	live_unanswered_frame_ = -1;
 	gdxsv.maxlag_ = 0;
 
 	if (replayHashLog != nullptr && !takeover_ && key_msg_count_ < log_file_.inputs_size())

@@ -51,7 +51,7 @@ loginkey = E2ECFG0001
 LocalPort = 29871
 """
 OLD_LUA = [("video", "RenderResolution", "960"), ("audio", "AudioVolume", "30")]
-OLD_LOG = [("gdxsv.loginkey", r"loginkey:(\S+)", "E2ECFG0001"), ("gdxsv.LocalPort", r"udp_port:(\d+)", "29871"),
+OLD_LOG = [("gdxsv.LocalPort", r"udp_port:(\d+)", "29871"),
            ("gdxsv.language", r"lang_patch id=\S+ prev=\S+ lang=(\d+)", "1")]
 
 
@@ -67,6 +67,13 @@ def old_config(ctx, name: str, emu_cfg: str) -> list:
         m = re.search(pattern, p.log)
         got = m.group(1) if m else None
         checks.append({"what": what, "want": want, "got": got, "ok": got == want})
+    # An unread login key would be replaced by a new one and saved.
+    with open(os.path.join(emu.Instance(os.path.join(ctx.out, name), "").config_dir, "emu.cfg"),
+              encoding="utf-8", errors="replace") as f:
+        saved = re.search(r"^loginkey\s*=\s*(\S*)", f.read(), re.M)
+    checks.append({"what": "emu.cfg keeps gdxsv.loginkey", "got": saved and saved.group(1),
+                   "ok": bool(saved) and saved.group(1) == "E2ECFG0001"})
+    checks.append({"what": "the log does not contain the login key", "ok": "E2ECFG0001" not in p.log})
     return checks
 
 

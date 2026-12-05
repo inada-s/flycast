@@ -312,6 +312,7 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/gdxsv/gdxsv_gui_settings.cpp
 		core/gdxsv/gdxsv_gui_settings.h
 		core/gdxsv/gdxsv_https_latency.h
+		core/gdxsv/gdxsv_http_stream.h
 		core/gdxsv/gdxsv_input.cpp
 		core/gdxsv/gdxsv_input_hooks.h
 		core/gdxsv/gdxsv_key_display.cpp
@@ -365,16 +366,17 @@ if(WIN32)
 	set(CMAKE_VS_SDK_INCLUDE_DIRECTORIES ${CUSTOM_INCLUDE_DIRECTORIES})
 	target_sources(${PROJECT_NAME} PRIVATE core/gdxsv/textures.rc core/gdxsv/gdxsv_net_report_dxgi_win.cpp)
 	if(NOT WINDOWS_STORE)
-		target_sources(${PROJECT_NAME} PRIVATE core/gdxsv/gdxsv_https_latency_win.cpp)
+		target_sources(${PROJECT_NAME} PRIVATE core/gdxsv/gdxsv_https_latency_win.cpp core/gdxsv/gdxsv_http_stream_win.cpp)
 	endif()
 endif()
 if(UNIX AND NOT APPLE AND NOT ANDROID AND NOT NINTENDO_SWITCH)
-	target_sources(${PROJECT_NAME} PRIVATE core/gdxsv/gdxsv_https_latency_curl.cpp)
+	target_sources(${PROJECT_NAME} PRIVATE core/gdxsv/gdxsv_https_latency_curl.cpp core/gdxsv/gdxsv_http_stream_curl.cpp)
 endif()
 if(APPLE)
 	set(ASSETS core/gdxsv/Textures)
 	target_sources(${PROJECT_NAME} PRIVATE
 			core/gdxsv/gdxsv_https_latency_apple.mm
+			core/gdxsv/gdxsv_http_stream_apple.mm
 			${ASSETS})
 	source_group("Resources" FILES ${ASSETS})
 	set_source_files_properties(${ASSETS} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")

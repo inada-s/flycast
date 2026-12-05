@@ -56,8 +56,9 @@ options and changed upstream files: `docs/gdxsv/`.
 | `gdxsv_fightstick.cpp/.h` | an arcade stick drawn in perspective, its buttons named and colored as the Dreamcast pad's |
 | `gdxsv_replay_util.cpp/.h`, `gdxsv_replay_ui.h` | replay files, bootstrap save state, replay UI data |
 | `gdxsv_save_state.cpp/.h` | in-memory save states for rollback |
-| `gdxsv_spectator_uplink.cpp/.h` | sends a player's confirmed inputs to LBS for live spectating |
-| `gdxsv_spectator_downlink.cpp/.h` | receives live inputs from LBS |
+| `gdxsv_spectator_uplink.cpp/.h` | uploads a battle to the lobby as one streamed POST for live spectating; the stream format |
+| `gdxsv_spectator_downlink.cpp/.h` | reads and checks a live stream from the lobby |
+| `gdxsv_http_stream.h`, `_win.cpp`, `_curl.cpp`, `_apple.mm` | streamed HTTP GET and POST |
 | `gdxsv_spectate_sync.cpp/.h` | keeps spectator instances on one machine on the same frame |
 | `gdxsv_multi_pov.cpp/.h`, `gdxsv_multi_pov_launch.cpp` | four-player replay sessions, process launch and shared playback controls |
 | `gdxsv_multi_pov_viewer*.cpp/.h/.mm`, `gdxsv_video_hooks.h` | four views in the original window; Syphon and Spout receivers, Vulkan import of Metal/DirectX textures, shared Vulkan sampling resources, final presentation rectangle and sender names |

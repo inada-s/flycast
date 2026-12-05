@@ -14,7 +14,6 @@
 #include <google/protobuf/wire_format.h>
 // @@protoc_insertion_point(includes)
 #include <google/protobuf/port_def.inc>
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<4> scc_info_BattleLogFile_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BattleLogRound_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BattleLogUser_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BattleMessage_gdxsv_2eproto;
@@ -30,12 +29,6 @@ extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal:
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RelayServer_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RemotePeerReport_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RenderSettings_gdxsv_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SpectatorInputAck_gdxsv_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<3> scc_info_SpectatorInputPush_gdxsv_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SpectatorRoundEvent_gdxsv_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_SpectatorRoundResult_gdxsv_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SpectatorSubscribeChallenge_gdxsv_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SpectatorSubscribeRequest_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_TimingStats_gdxsv_2eproto;
 namespace proto {
 class P2PMatchingReportDefaultTypeInternal {
@@ -90,30 +83,6 @@ class BattleLogRoundDefaultTypeInternal {
  public:
   ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BattleLogRound> _instance;
 } _BattleLogRound_default_instance_;
-class SpectatorInputPushDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<SpectatorInputPush> _instance;
-} _SpectatorInputPush_default_instance_;
-class SpectatorInputAckDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<SpectatorInputAck> _instance;
-} _SpectatorInputAck_default_instance_;
-class SpectatorSubscribeRequestDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<SpectatorSubscribeRequest> _instance;
-} _SpectatorSubscribeRequest_default_instance_;
-class SpectatorSubscribeChallengeDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<SpectatorSubscribeChallenge> _instance;
-} _SpectatorSubscribeChallenge_default_instance_;
-class SpectatorRoundEventDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<SpectatorRoundEvent> _instance;
-} _SpectatorRoundEvent_default_instance_;
-class SpectatorRoundResultDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<SpectatorRoundResult> _instance;
-} _SpectatorRoundResult_default_instance_;
 class BattleLogFileDefaultTypeInternal {
  public:
   ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BattleLogFile> _instance;
@@ -355,20 +324,14 @@ static void InitDefaultsscc_info_Packet_gdxsv_2eproto() {
   ::proto::Packet::InitAsDefaultInstance();
 }
 
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<12> scc_info_Packet_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 12, 0, InitDefaultsscc_info_Packet_gdxsv_2eproto}, {
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<6> scc_info_Packet_gdxsv_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 6, 0, InitDefaultsscc_info_Packet_gdxsv_2eproto}, {
       &scc_info_HelloServerMessage_gdxsv_2eproto.base,
       &scc_info_PingMessage_gdxsv_2eproto.base,
       &scc_info_PongMessage_gdxsv_2eproto.base,
       &scc_info_BattleMessage_gdxsv_2eproto.base,
       &scc_info_FinMessage_gdxsv_2eproto.base,
-      &scc_info_HelloLbsMessage_gdxsv_2eproto.base,
-      &scc_info_SpectatorInputPush_gdxsv_2eproto.base,
-      &scc_info_SpectatorInputAck_gdxsv_2eproto.base,
-      &scc_info_SpectatorRoundEvent_gdxsv_2eproto.base,
-      &scc_info_SpectatorRoundResult_gdxsv_2eproto.base,
-      &scc_info_SpectatorSubscribeRequest_gdxsv_2eproto.base,
-      &scc_info_SpectatorSubscribeChallenge_gdxsv_2eproto.base,}};
+      &scc_info_HelloLbsMessage_gdxsv_2eproto.base,}};
 
 static void InitDefaultsscc_info_PingMessage_gdxsv_2eproto() {
   GOOGLE_PROTOBUF_VERIFY_VERSION;
@@ -454,94 +417,6 @@ static void InitDefaultsscc_info_RenderSettings_gdxsv_2eproto() {
 ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RenderSettings_gdxsv_2eproto =
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_RenderSettings_gdxsv_2eproto}, {}};
 
-static void InitDefaultsscc_info_SpectatorInputAck_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_SpectatorInputAck_default_instance_;
-    new (ptr) ::proto::SpectatorInputAck();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::SpectatorInputAck::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SpectatorInputAck_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_SpectatorInputAck_gdxsv_2eproto}, {}};
-
-static void InitDefaultsscc_info_SpectatorInputPush_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_SpectatorInputPush_default_instance_;
-    new (ptr) ::proto::SpectatorInputPush();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::SpectatorInputPush::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<3> scc_info_SpectatorInputPush_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 3, 0, InitDefaultsscc_info_SpectatorInputPush_gdxsv_2eproto}, {
-      &scc_info_BattleLogRound_gdxsv_2eproto.base,
-      &scc_info_BattleLogFile_gdxsv_2eproto.base,
-      &scc_info_GamePatch_gdxsv_2eproto.base,}};
-
-static void InitDefaultsscc_info_SpectatorRoundEvent_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_SpectatorRoundEvent_default_instance_;
-    new (ptr) ::proto::SpectatorRoundEvent();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::SpectatorRoundEvent::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SpectatorRoundEvent_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_SpectatorRoundEvent_gdxsv_2eproto}, {}};
-
-static void InitDefaultsscc_info_SpectatorRoundResult_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_SpectatorRoundResult_default_instance_;
-    new (ptr) ::proto::SpectatorRoundResult();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::SpectatorRoundResult::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_SpectatorRoundResult_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_SpectatorRoundResult_gdxsv_2eproto}, {
-      &scc_info_BattleLogRound_gdxsv_2eproto.base,}};
-
-static void InitDefaultsscc_info_SpectatorSubscribeChallenge_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_SpectatorSubscribeChallenge_default_instance_;
-    new (ptr) ::proto::SpectatorSubscribeChallenge();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::SpectatorSubscribeChallenge::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SpectatorSubscribeChallenge_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_SpectatorSubscribeChallenge_gdxsv_2eproto}, {}};
-
-static void InitDefaultsscc_info_SpectatorSubscribeRequest_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_SpectatorSubscribeRequest_default_instance_;
-    new (ptr) ::proto::SpectatorSubscribeRequest();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::SpectatorSubscribeRequest::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SpectatorSubscribeRequest_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_SpectatorSubscribeRequest_gdxsv_2eproto}, {}};
-
 static void InitDefaultsscc_info_TimingStats_gdxsv_2eproto() {
   GOOGLE_PROTOBUF_VERIFY_VERSION;
 
@@ -556,7 +431,7 @@ static void InitDefaultsscc_info_TimingStats_gdxsv_2eproto() {
 ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_TimingStats_gdxsv_2eproto =
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_TimingStats_gdxsv_2eproto}, {}};
 
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_gdxsv_2eproto[27];
+static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_gdxsv_2eproto[21];
 static const ::PROTOBUF_NAMESPACE_ID::EnumDescriptor* file_level_enum_descriptors_gdxsv_2eproto[1];
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_gdxsv_2eproto = nullptr;
 
@@ -666,6 +541,7 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_gdxsv_2eproto::offsets[] PROTO
   PROTOBUF_FIELD_OFFSET(::proto::P2PMatching, candidates_),
   PROTOBUF_FIELD_OFFSET(::proto::P2PMatching, relays_),
   PROTOBUF_FIELD_OFFSET(::proto::P2PMatching, spectator_uplink_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatching, spectator_uplink_token_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::proto::PlayerAddress, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -734,69 +610,6 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_gdxsv_2eproto::offsets[] PROTO
   ~0u,  // no _weak_field_map_
   PROTOBUF_FIELD_OFFSET(::proto::BattleLogRound, win_team_),
   PROTOBUF_FIELD_OFFSET(::proto::BattleLogRound, used_ms_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, battle_code_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, session_id_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, start_frame_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, inputs_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, start_msg_indexes_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, start_msg_randoms_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, round_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, close_reason_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, disconnect_user_index_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, header_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, patches_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, patch_start_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, patch_total_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputPush, round_state_version_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputAck, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputAck, battle_code_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputAck, ack_frame_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputAck, patch_ack_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputAck, round_ack_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputAck, round_event_ack_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorInputAck, round_result_ack_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorSubscribeRequest, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorSubscribeRequest, battle_code_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorSubscribeRequest, from_frame_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorSubscribeRequest, cookie_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorSubscribeChallenge, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorSubscribeChallenge, battle_code_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorSubscribeChallenge, cookie_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundEvent, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundEvent, battle_code_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundEvent, session_id_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundEvent, frame_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundEvent, random_value_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundResult, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundResult, battle_code_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundResult, session_id_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundResult, round_index_),
-  PROTOBUF_FIELD_OFFSET(::proto::SpectatorRoundResult, round_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -876,12 +689,6 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_gdxsv_2eproto::offsets[] PROTO
   PROTOBUF_FIELD_OFFSET(::proto::Packet, battle_data_),
   PROTOBUF_FIELD_OFFSET(::proto::Packet, fin_data_),
   PROTOBUF_FIELD_OFFSET(::proto::Packet, hello_lbs_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::Packet, spectator_input_push_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::Packet, spectator_input_ack_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::Packet, spectator_round_event_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::Packet, spectator_round_result_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::Packet, spectator_subscribe_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::Packet, spectator_subscribe_challenge_data_),
 };
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, sizeof(::proto::P2PMatchingReport)},
@@ -890,27 +697,21 @@ static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOB
   { 68, -1, sizeof(::proto::RemotePeerReport)},
   { 80, -1, sizeof(::proto::RenderSettings)},
   { 89, -1, sizeof(::proto::P2PMatching)},
-  { 105, -1, sizeof(::proto::PlayerAddress)},
-  { 115, -1, sizeof(::proto::RelayServer)},
-  { 125, -1, sizeof(::proto::GamePatch)},
-  { 134, -1, sizeof(::proto::GamePatchCode)},
-  { 143, -1, sizeof(::proto::GamePatchList)},
-  { 149, -1, sizeof(::proto::BattleLogUser)},
-  { 166, -1, sizeof(::proto::BattleLogRound)},
-  { 173, -1, sizeof(::proto::SpectatorInputPush)},
-  { 192, -1, sizeof(::proto::SpectatorInputAck)},
-  { 203, -1, sizeof(::proto::SpectatorSubscribeRequest)},
-  { 211, -1, sizeof(::proto::SpectatorSubscribeChallenge)},
-  { 218, -1, sizeof(::proto::SpectatorRoundEvent)},
-  { 227, -1, sizeof(::proto::SpectatorRoundResult)},
-  { 236, -1, sizeof(::proto::BattleLogFile)},
-  { 257, -1, sizeof(::proto::BattleMessage)},
-  { 265, -1, sizeof(::proto::PingMessage)},
-  { 272, -1, sizeof(::proto::PongMessage)},
-  { 280, -1, sizeof(::proto::HelloServerMessage)},
-  { 288, -1, sizeof(::proto::FinMessage)},
-  { 294, -1, sizeof(::proto::HelloLbsMessage)},
-  { 300, -1, sizeof(::proto::Packet)},
+  { 106, -1, sizeof(::proto::PlayerAddress)},
+  { 116, -1, sizeof(::proto::RelayServer)},
+  { 126, -1, sizeof(::proto::GamePatch)},
+  { 135, -1, sizeof(::proto::GamePatchCode)},
+  { 144, -1, sizeof(::proto::GamePatchList)},
+  { 150, -1, sizeof(::proto::BattleLogUser)},
+  { 167, -1, sizeof(::proto::BattleLogRound)},
+  { 174, -1, sizeof(::proto::BattleLogFile)},
+  { 195, -1, sizeof(::proto::BattleMessage)},
+  { 203, -1, sizeof(::proto::PingMessage)},
+  { 210, -1, sizeof(::proto::PongMessage)},
+  { 218, -1, sizeof(::proto::HelloServerMessage)},
+  { 226, -1, sizeof(::proto::FinMessage)},
+  { 232, -1, sizeof(::proto::HelloLbsMessage)},
+  { 238, -1, sizeof(::proto::Packet)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -927,12 +728,6 @@ static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] =
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_GamePatchList_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_BattleLogUser_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_BattleLogRound_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_SpectatorInputPush_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_SpectatorInputAck_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_SpectatorSubscribeRequest_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_SpectatorSubscribeChallenge_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_SpectatorRoundEvent_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_SpectatorRoundResult_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_BattleLogFile_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_BattleMessage_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_PingMessage_default_instance_),
@@ -996,105 +791,77 @@ const char descriptor_table_protodef_gdxsv_2eproto[] PROTOBUF_SECTION_VARIABLE(p
   "\030\006 \001(\005\022\r\n\005route\030\007 \001(\t\"c\n\016RenderSettings\022"
   "\032\n\022threaded_rendering\030\001 \001(\010\022\r\n\005vsync\030\002 \001"
   "(\010\022\020\n\010renderer\030\003 \001(\005\022\024\n\014refresh_rate\030\004 \001"
-  "(\002\"\262\002\n\013P2PMatching\022\023\n\013battle_code\030\001 \001(\t\022"
+  "(\002\"\322\002\n\013P2PMatching\022\023\n\013battle_code\030\001 \001(\t\022"
   "\022\n\nsession_id\030\002 \001(\005\022\024\n\014player_count\030\003 \001("
   "\005\022\017\n\007peer_id\030\004 \001(\005\022\032\n\022ping_test_duration"
   "\030\006 \001(\005\022\030\n\020is_training_game\030\007 \001(\010\022\020\n\010rule"
   "_bin\030\010 \001(\014\022#\n\005users\030\t \003(\0132\024.proto.Battle"
   "LogUser\022(\n\ncandidates\030\n \003(\0132\024.proto.Play"
   "erAddress\022\"\n\006relays\030\013 \003(\0132\022.proto.RelayS"
-  "erver\022\030\n\020spectator_uplink\030\014 \001(\010\"Y\n\rPlaye"
-  "rAddress\022\017\n\007user_id\030\001 \001(\t\022\017\n\007peer_id\030\002 \001"
-  "(\005\022\n\n\002ip\030\003 \001(\t\022\014\n\004port\030\004 \001(\005\022\014\n\004team\030\005 \001"
-  "(\005\"S\n\013RelayServer\022\016\n\006region\030\001 \001(\t\022\n\n\002ip\030"
-  "\002 \001(\t\022\014\n\004port\030\003 \001(\005\022\r\n\005token\030\004 \001(\004\022\013\n\003ip"
-  "6\030\005 \001(\t\"e\n\tGamePatch\022\021\n\tgame_disk\030\001 \001(\t\022"
-  "\014\n\004name\030\002 \001(\t\022\022\n\nwrite_once\030\004 \001(\010\022#\n\005cod"
-  "es\030\n \003(\0132\024.proto.GamePatchCode\"Q\n\rGamePa"
-  "tchCode\022\014\n\004size\030\001 \001(\005\022\017\n\007address\030\002 \001(\r\022\020"
-  "\n\010original\030\003 \001(\r\022\017\n\007changed\030\004 \001(\r\"2\n\rGam"
-  "ePatchList\022!\n\007patches\030\001 \003(\0132\020.proto.Game"
-  "Patch\"\354\001\n\rBattleLogUser\022\017\n\007user_id\030\001 \001(\t"
-  "\022\021\n\tuser_name\030\002 \001(\t\022\022\n\npilot_name\030\003 \001(\t\022"
-  "\022\n\ngame_param\030\004 \001(\014\022\024\n\014battle_count\030\005 \001("
-  "\005\022\021\n\twin_count\030\006 \001(\005\022\022\n\nlose_count\030\007 \001(\005"
-  "\022\r\n\005grade\030\010 \001(\005\022\014\n\004team\030\t \001(\005\022\020\n\010platfor"
-  "m\030\n \001(\t\022\026\n\016user_name_sjis\030\013 \001(\014\022\013\n\003pos\030\014"
-  " \001(\005\"3\n\016BattleLogRound\022\020\n\010win_team\030\001 \001(\005"
-  "\022\017\n\007used_ms\030\002 \003(\005\"\210\003\n\022SpectatorInputPush"
-  "\022\023\n\013battle_code\030\001 \001(\t\022\022\n\nsession_id\030\002 \001("
-  "\005\022\023\n\013start_frame\030\003 \001(\005\022\016\n\006inputs\030\004 \003(\006\022\031"
-  "\n\021start_msg_indexes\030\005 \003(\005\022\031\n\021start_msg_r"
-  "andoms\030\006 \003(\004\022)\n\nround_data\030\007 \003(\0132\025.proto"
-  ".BattleLogRound\022\024\n\014close_reason\030\010 \001(\t\022\035\n"
-  "\025disconnect_user_index\030\t \001(\005\022$\n\006header\030\n"
-  " \001(\0132\024.proto.BattleLogFile\022!\n\007patches\030\013 "
-  "\003(\0132\020.proto.GamePatch\022\023\n\013patch_start\030\014 \001"
-  "(\005\022\023\n\013patch_total\030\r \001(\005\022\033\n\023round_state_v"
-  "ersion\030\016 \001(\005\"\224\001\n\021SpectatorInputAck\022\023\n\013ba"
-  "ttle_code\030\001 \001(\t\022\021\n\tack_frame\030\002 \001(\005\022\021\n\tpa"
-  "tch_ack\030\003 \001(\005\022\021\n\tround_ack\030\004 \001(\005\022\027\n\017roun"
-  "d_event_ack\030\005 \003(\005\022\030\n\020round_result_ack\030\006 "
-  "\003(\005\"Z\n\031SpectatorSubscribeRequest\022\023\n\013batt"
-  "le_code\030\001 \001(\t\022\022\n\nfrom_frame\030\003 \001(\005\022\016\n\006coo"
-  "kie\030\004 \001(\014J\004\010\002\020\003\"B\n\033SpectatorSubscribeCha"
-  "llenge\022\023\n\013battle_code\030\001 \001(\t\022\016\n\006cookie\030\002 "
-  "\001(\014\"c\n\023SpectatorRoundEvent\022\023\n\013battle_cod"
-  "e\030\001 \001(\t\022\022\n\nsession_id\030\002 \001(\005\022\r\n\005frame\030\003 \001"
-  "(\005\022\024\n\014random_value\030\004 \001(\004\"z\n\024SpectatorRou"
-  "ndResult\022\023\n\013battle_code\030\001 \001(\t\022\022\n\nsession"
-  "_id\030\002 \001(\005\022\023\n\013round_index\030\003 \001(\005\022$\n\005round\030"
-  "\004 \001(\0132\025.proto.BattleLogRound\"\300\003\n\rBattleL"
-  "ogFile\022\021\n\tgame_disk\030\005 \001(\t\022 \n\030gdxsv_versi"
-  "on_deprecated\030\002 \001(\t\022\023\n\013battle_code\030\003 \001(\t"
-  "\022\030\n\020log_file_version\030\004 \001(\005\022!\n\007patches\030\007 "
-  "\003(\0132\020.proto.GamePatch\022\020\n\010rule_bin\030\n \001(\014\022"
-  "#\n\005users\030\013 \003(\0132\024.proto.BattleLogUser\022)\n\013"
-  "battle_data\030\014 \003(\0132\024.proto.BattleMessage\022"
-  "\016\n\006inputs\030\017 \003(\006\022\031\n\021start_msg_indexes\030\020 \003"
-  "(\005\022\031\n\021start_msg_randoms\030\021 \003(\004\022)\n\nround_d"
-  "ata\030\022 \003(\0132\025.proto.BattleLogRound\022\020\n\010star"
-  "t_at\030\024 \001(\003\022\016\n\006end_at\030\025 \001(\003\022\024\n\014close_reas"
-  "on\030\030 \001(\t\022\035\n\025disconnect_user_index\030\031 \001(\005\""
-  ";\n\rBattleMessage\022\017\n\007user_id\030\001 \001(\t\022\013\n\003seq"
-  "\030\002 \001(\r\022\014\n\004body\030\003 \001(\014\"1\n\013PingMessage\022\021\n\tt"
-  "imestamp\030\001 \001(\003\022\017\n\007user_id\030\002 \001(\t\"F\n\013PongM"
-  "essage\022\021\n\ttimestamp\030\001 \001(\003\022\017\n\007user_id\030\002 \001"
-  "(\t\022\023\n\013public_addr\030\003 \001(\t\"P\n\022HelloServerMe"
-  "ssage\022\035\n\025session_id_deprecated\030\001 \001(\t\022\n\n\002"
-  "ok\030\002 \001(\010\022\017\n\007user_id\030\003 \001(\t\"\034\n\nFinMessage\022"
-  "\016\n\006detail\030\001 \001(\t\"\"\n\017HelloLbsMessage\022\017\n\007us"
-  "er_id\030\001 \001(\t\"\354\005\n\006Packet\022 \n\004type\030\001 \001(\0162\022.p"
-  "roto.MessageType\022\013\n\003seq\030\002 \001(\r\022\013\n\003ack\030\003 \001"
-  "(\r\022\022\n\nsession_id\030\005 \001(\t\0224\n\021hello_server_d"
-  "ata\030\n \001(\0132\031.proto.HelloServerMessage\022%\n\t"
-  "ping_data\030\013 \001(\0132\022.proto.PingMessage\022%\n\tp"
-  "ong_data\030\014 \001(\0132\022.proto.PongMessage\022)\n\013ba"
-  "ttle_data\030\r \003(\0132\024.proto.BattleMessage\022#\n"
-  "\010fin_data\030\016 \001(\0132\021.proto.FinMessage\022.\n\016he"
-  "llo_lbs_data\030\017 \001(\0132\026.proto.HelloLbsMessa"
-  "ge\022<\n\031spectator_input_push_data\030\024 \001(\0132\031."
-  "proto.SpectatorInputPush\022:\n\030spectator_in"
-  "put_ack_data\030\025 \001(\0132\030.proto.SpectatorInpu"
-  "tAck\022>\n\032spectator_round_event_data\030\026 \001(\013"
-  "2\032.proto.SpectatorRoundEvent\022@\n\033spectato"
-  "r_round_result_data\030\027 \001(\0132\033.proto.Specta"
-  "torRoundResult\022B\n\030spectator_subscribe_da"
-  "ta\030\030 \001(\0132 .proto.SpectatorSubscribeReque"
-  "st\022N\n\"spectator_subscribe_challenge_data"
-  "\030\031 \001(\0132\".proto.SpectatorSubscribeChallen"
-  "ge*\222\002\n\013MessageType\022\010\n\004None\020\000\022\017\n\013HelloSer"
-  "ver\020\001\022\010\n\004Ping\020\002\022\010\n\004Pong\020\003\022\n\n\006Battle\020\004\022\007\n"
-  "\003Fin\020\005\022\014\n\010HelloLbs\020\n\022\032\n\026SpectatorInputPu"
-  "shType\020\024\022\031\n\025SpectatorInputAckType\020\025\022\033\n\027S"
-  "pectatorRoundEventType\020\026\022\034\n\030SpectatorRou"
-  "ndResultType\020\027\022\032\n\026SpectatorSubscribeType"
-  "\020\030\022#\n\037SpectatorSubscribeChallengeType\020\031B"
-  "\rZ\013gdxsv/protob\006proto3"
+  "erver\022\030\n\020spectator_uplink\030\014 \001(\010\022\036\n\026spect"
+  "ator_uplink_token\030\r \001(\t\"Y\n\rPlayerAddress"
+  "\022\017\n\007user_id\030\001 \001(\t\022\017\n\007peer_id\030\002 \001(\005\022\n\n\002ip"
+  "\030\003 \001(\t\022\014\n\004port\030\004 \001(\005\022\014\n\004team\030\005 \001(\005\"S\n\013Re"
+  "layServer\022\016\n\006region\030\001 \001(\t\022\n\n\002ip\030\002 \001(\t\022\014\n"
+  "\004port\030\003 \001(\005\022\r\n\005token\030\004 \001(\004\022\013\n\003ip6\030\005 \001(\t\""
+  "e\n\tGamePatch\022\021\n\tgame_disk\030\001 \001(\t\022\014\n\004name\030"
+  "\002 \001(\t\022\022\n\nwrite_once\030\004 \001(\010\022#\n\005codes\030\n \003(\013"
+  "2\024.proto.GamePatchCode\"Q\n\rGamePatchCode\022"
+  "\014\n\004size\030\001 \001(\005\022\017\n\007address\030\002 \001(\r\022\020\n\010origin"
+  "al\030\003 \001(\r\022\017\n\007changed\030\004 \001(\r\"2\n\rGamePatchLi"
+  "st\022!\n\007patches\030\001 \003(\0132\020.proto.GamePatch\"\354\001"
+  "\n\rBattleLogUser\022\017\n\007user_id\030\001 \001(\t\022\021\n\tuser"
+  "_name\030\002 \001(\t\022\022\n\npilot_name\030\003 \001(\t\022\022\n\ngame_"
+  "param\030\004 \001(\014\022\024\n\014battle_count\030\005 \001(\005\022\021\n\twin"
+  "_count\030\006 \001(\005\022\022\n\nlose_count\030\007 \001(\005\022\r\n\005grad"
+  "e\030\010 \001(\005\022\014\n\004team\030\t \001(\005\022\020\n\010platform\030\n \001(\t\022"
+  "\026\n\016user_name_sjis\030\013 \001(\014\022\013\n\003pos\030\014 \001(\005\"3\n\016"
+  "BattleLogRound\022\020\n\010win_team\030\001 \001(\005\022\017\n\007used"
+  "_ms\030\002 \003(\005\"\300\003\n\rBattleLogFile\022\021\n\tgame_disk"
+  "\030\005 \001(\t\022 \n\030gdxsv_version_deprecated\030\002 \001(\t"
+  "\022\023\n\013battle_code\030\003 \001(\t\022\030\n\020log_file_versio"
+  "n\030\004 \001(\005\022!\n\007patches\030\007 \003(\0132\020.proto.GamePat"
+  "ch\022\020\n\010rule_bin\030\n \001(\014\022#\n\005users\030\013 \003(\0132\024.pr"
+  "oto.BattleLogUser\022)\n\013battle_data\030\014 \003(\0132\024"
+  ".proto.BattleMessage\022\016\n\006inputs\030\017 \003(\006\022\031\n\021"
+  "start_msg_indexes\030\020 \003(\005\022\031\n\021start_msg_ran"
+  "doms\030\021 \003(\004\022)\n\nround_data\030\022 \003(\0132\025.proto.B"
+  "attleLogRound\022\020\n\010start_at\030\024 \001(\003\022\016\n\006end_a"
+  "t\030\025 \001(\003\022\024\n\014close_reason\030\030 \001(\t\022\035\n\025disconn"
+  "ect_user_index\030\031 \001(\005\";\n\rBattleMessage\022\017\n"
+  "\007user_id\030\001 \001(\t\022\013\n\003seq\030\002 \001(\r\022\014\n\004body\030\003 \001("
+  "\014\"1\n\013PingMessage\022\021\n\ttimestamp\030\001 \001(\003\022\017\n\007u"
+  "ser_id\030\002 \001(\t\"F\n\013PongMessage\022\021\n\ttimestamp"
+  "\030\001 \001(\003\022\017\n\007user_id\030\002 \001(\t\022\023\n\013public_addr\030\003"
+  " \001(\t\"P\n\022HelloServerMessage\022\035\n\025session_id"
+  "_deprecated\030\001 \001(\t\022\n\n\002ok\030\002 \001(\010\022\017\n\007user_id"
+  "\030\003 \001(\t\"\034\n\nFinMessage\022\016\n\006detail\030\001 \001(\t\"\"\n\017"
+  "HelloLbsMessage\022\017\n\007user_id\030\001 \001(\t\"\216\004\n\006Pac"
+  "ket\022 \n\004type\030\001 \001(\0162\022.proto.MessageType\022\013\n"
+  "\003seq\030\002 \001(\r\022\013\n\003ack\030\003 \001(\r\022\022\n\nsession_id\030\005 "
+  "\001(\t\0224\n\021hello_server_data\030\n \001(\0132\031.proto.H"
+  "elloServerMessage\022%\n\tping_data\030\013 \001(\0132\022.p"
+  "roto.PingMessage\022%\n\tpong_data\030\014 \001(\0132\022.pr"
+  "oto.PongMessage\022)\n\013battle_data\030\r \003(\0132\024.p"
+  "roto.BattleMessage\022#\n\010fin_data\030\016 \001(\0132\021.p"
+  "roto.FinMessage\022.\n\016hello_lbs_data\030\017 \001(\0132"
+  "\026.proto.HelloLbsMessageJ\004\010\024\020\032R\031spectator"
+  "_input_push_dataR\030spectator_input_ack_da"
+  "taR\032spectator_round_event_dataR\033spectato"
+  "r_round_result_dataR\030spectator_subscribe"
+  "_dataR\"spectator_subscribe_challenge_dat"
+  "a*\200\002\n\013MessageType\022\010\n\004None\020\000\022\017\n\013HelloServ"
+  "er\020\001\022\010\n\004Ping\020\002\022\010\n\004Pong\020\003\022\n\n\006Battle\020\004\022\007\n\003"
+  "Fin\020\005\022\014\n\010HelloLbs\020\n\"\004\010\024\020\031*\026SpectatorInpu"
+  "tPushType*\025SpectatorInputAckType*\027Specta"
+  "torRoundEventType*\030SpectatorRoundResultT"
+  "ype*\026SpectatorSubscribeType*\037SpectatorSu"
+  "bscribeChallengeTypeB\rZ\013gdxsv/protob\006pro"
+  "to3"
   ;
 static const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable*const descriptor_table_gdxsv_2eproto_deps[1] = {
 };
-static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_gdxsv_2eproto_sccs[27] = {
+static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_gdxsv_2eproto_sccs[21] = {
   &scc_info_BattleLogFile_gdxsv_2eproto.base,
   &scc_info_BattleLogRound_gdxsv_2eproto.base,
   &scc_info_BattleLogUser_gdxsv_2eproto.base,
@@ -1115,20 +882,14 @@ static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_gdx
   &scc_info_RelayServer_gdxsv_2eproto.base,
   &scc_info_RemotePeerReport_gdxsv_2eproto.base,
   &scc_info_RenderSettings_gdxsv_2eproto.base,
-  &scc_info_SpectatorInputAck_gdxsv_2eproto.base,
-  &scc_info_SpectatorInputPush_gdxsv_2eproto.base,
-  &scc_info_SpectatorRoundEvent_gdxsv_2eproto.base,
-  &scc_info_SpectatorRoundResult_gdxsv_2eproto.base,
-  &scc_info_SpectatorSubscribeChallenge_gdxsv_2eproto.base,
-  &scc_info_SpectatorSubscribeRequest_gdxsv_2eproto.base,
   &scc_info_TimingStats_gdxsv_2eproto.base,
 };
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_gdxsv_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_gdxsv_2eproto = {
-  false, false, descriptor_table_protodef_gdxsv_2eproto, "gdxsv.proto", 5862,
-  &descriptor_table_gdxsv_2eproto_once, descriptor_table_gdxsv_2eproto_sccs, descriptor_table_gdxsv_2eproto_deps, 27, 0,
+  false, false, descriptor_table_protodef_gdxsv_2eproto, "gdxsv.proto", 4723,
+  &descriptor_table_gdxsv_2eproto_once, descriptor_table_gdxsv_2eproto_sccs, descriptor_table_gdxsv_2eproto_deps, 21, 0,
   schemas, file_default_instances, TableStruct_gdxsv_2eproto::offsets,
-  file_level_metadata_gdxsv_2eproto, 27, file_level_enum_descriptors_gdxsv_2eproto, file_level_service_descriptors_gdxsv_2eproto,
+  file_level_metadata_gdxsv_2eproto, 21, file_level_enum_descriptors_gdxsv_2eproto, file_level_service_descriptors_gdxsv_2eproto,
 };
 
 // Force running AddDescriptors() at dynamic initialization time.
@@ -1147,12 +908,6 @@ bool MessageType_IsValid(int value) {
     case 4:
     case 5:
     case 10:
-    case 20:
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
       return true;
     default:
       return false;
@@ -3972,6 +3727,11 @@ P2PMatching::P2PMatching(const P2PMatching& from)
     rule_bin_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_rule_bin(),
       GetArena());
   }
+  spectator_uplink_token_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_spectator_uplink_token().empty()) {
+    spectator_uplink_token_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_spectator_uplink_token(),
+      GetArena());
+  }
   ::memcpy(&session_id_, &from.session_id_,
     static_cast<size_t>(reinterpret_cast<char*>(&spectator_uplink_) -
     reinterpret_cast<char*>(&session_id_)) + sizeof(spectator_uplink_));
@@ -3982,6 +3742,7 @@ void P2PMatching::SharedCtor() {
   ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_P2PMatching_gdxsv_2eproto.base);
   battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   rule_bin_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  spectator_uplink_token_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   ::memset(&session_id_, 0, static_cast<size_t>(
       reinterpret_cast<char*>(&spectator_uplink_) -
       reinterpret_cast<char*>(&session_id_)) + sizeof(spectator_uplink_));
@@ -3997,6 +3758,7 @@ void P2PMatching::SharedDtor() {
   GOOGLE_DCHECK(GetArena() == nullptr);
   battle_code_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   rule_bin_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  spectator_uplink_token_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 }
 
 void P2PMatching::ArenaDtor(void* object) {
@@ -4025,6 +3787,7 @@ void P2PMatching::Clear() {
   relays_.Clear();
   battle_code_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
   rule_bin_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  spectator_uplink_token_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
   ::memset(&session_id_, 0, static_cast<size_t>(
       reinterpret_cast<char*>(&spectator_uplink_) -
       reinterpret_cast<char*>(&session_id_)) + sizeof(spectator_uplink_));
@@ -4134,6 +3897,15 @@ const char* P2PMatching::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
+      // string spectator_uplink_token = 13;
+      case 13:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 106)) {
+          auto str = _internal_mutable_spectator_uplink_token();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.P2PMatching.spectator_uplink_token"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
       default: {
       handle_unusual:
         if ((tag & 7) == 4 || tag == 0) {
@@ -4238,6 +4010,16 @@ failure:
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteBoolToArray(12, this->_internal_spectator_uplink(), target);
   }
 
+  // string spectator_uplink_token = 13;
+  if (this->spectator_uplink_token().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_spectator_uplink_token().data(), static_cast<int>(this->_internal_spectator_uplink_token().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "proto.P2PMatching.spectator_uplink_token");
+    target = stream->WriteStringMaybeAliased(
+        13, this->_internal_spectator_uplink_token(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -4287,6 +4069,13 @@ size_t P2PMatching::ByteSizeLong() const {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
         this->_internal_rule_bin());
+  }
+
+  // string spectator_uplink_token = 13;
+  if (this->spectator_uplink_token().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_spectator_uplink_token());
   }
 
   // int32 session_id = 2;
@@ -4367,6 +4156,9 @@ void P2PMatching::MergeFrom(const P2PMatching& from) {
   if (from.rule_bin().size() > 0) {
     _internal_set_rule_bin(from._internal_rule_bin());
   }
+  if (from.spectator_uplink_token().size() > 0) {
+    _internal_set_spectator_uplink_token(from._internal_spectator_uplink_token());
+  }
   if (from.session_id() != 0) {
     _internal_set_session_id(from._internal_session_id());
   }
@@ -4413,6 +4205,7 @@ void P2PMatching::InternalSwap(P2PMatching* other) {
   relays_.InternalSwap(&other->relays_);
   battle_code_.Swap(&other->battle_code_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
   rule_bin_.Swap(&other->rule_bin_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  spectator_uplink_token_.Swap(&other->spectator_uplink_token_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
       PROTOBUF_FIELD_OFFSET(P2PMatching, spectator_uplink_)
       + sizeof(P2PMatching::spectator_uplink_)
@@ -6667,2112 +6460,6 @@ void BattleLogRound::InternalSwap(BattleLogRound* other) {
 
 // ===================================================================
 
-void SpectatorInputPush::InitAsDefaultInstance() {
-  ::proto::_SpectatorInputPush_default_instance_._instance.get_mutable()->header_ = const_cast< ::proto::BattleLogFile*>(
-      ::proto::BattleLogFile::internal_default_instance());
-}
-class SpectatorInputPush::_Internal {
- public:
-  static const ::proto::BattleLogFile& header(const SpectatorInputPush* msg);
-};
-
-const ::proto::BattleLogFile&
-SpectatorInputPush::_Internal::header(const SpectatorInputPush* msg) {
-  return *msg->header_;
-}
-SpectatorInputPush::SpectatorInputPush(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  inputs_(arena),
-  start_msg_indexes_(arena),
-  start_msg_randoms_(arena),
-  round_data_(arena),
-  patches_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.SpectatorInputPush)
-}
-SpectatorInputPush::SpectatorInputPush(const SpectatorInputPush& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      inputs_(from.inputs_),
-      start_msg_indexes_(from.start_msg_indexes_),
-      start_msg_randoms_(from.start_msg_randoms_),
-      round_data_(from.round_data_),
-      patches_(from.patches_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_battle_code().empty()) {
-    battle_code_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_battle_code(),
-      GetArena());
-  }
-  close_reason_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_close_reason().empty()) {
-    close_reason_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_close_reason(),
-      GetArena());
-  }
-  if (from._internal_has_header()) {
-    header_ = new ::proto::BattleLogFile(*from.header_);
-  } else {
-    header_ = nullptr;
-  }
-  ::memcpy(&session_id_, &from.session_id_,
-    static_cast<size_t>(reinterpret_cast<char*>(&round_state_version_) -
-    reinterpret_cast<char*>(&session_id_)) + sizeof(round_state_version_));
-  // @@protoc_insertion_point(copy_constructor:proto.SpectatorInputPush)
-}
-
-void SpectatorInputPush::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_SpectatorInputPush_gdxsv_2eproto.base);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  close_reason_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&header_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&round_state_version_) -
-      reinterpret_cast<char*>(&header_)) + sizeof(round_state_version_));
-}
-
-SpectatorInputPush::~SpectatorInputPush() {
-  // @@protoc_insertion_point(destructor:proto.SpectatorInputPush)
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-void SpectatorInputPush::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  battle_code_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  close_reason_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (this != internal_default_instance()) delete header_;
-}
-
-void SpectatorInputPush::ArenaDtor(void* object) {
-  SpectatorInputPush* _this = reinterpret_cast< SpectatorInputPush* >(object);
-  (void)_this;
-}
-void SpectatorInputPush::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void SpectatorInputPush::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const SpectatorInputPush& SpectatorInputPush::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_SpectatorInputPush_gdxsv_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void SpectatorInputPush::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.SpectatorInputPush)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  inputs_.Clear();
-  start_msg_indexes_.Clear();
-  start_msg_randoms_.Clear();
-  round_data_.Clear();
-  patches_.Clear();
-  battle_code_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  close_reason_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  if (GetArena() == nullptr && header_ != nullptr) {
-    delete header_;
-  }
-  header_ = nullptr;
-  ::memset(&session_id_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&round_state_version_) -
-      reinterpret_cast<char*>(&session_id_)) + sizeof(round_state_version_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* SpectatorInputPush::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string battle_code = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_battle_code();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.SpectatorInputPush.battle_code"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 session_id = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
-          session_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 start_frame = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          start_frame_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated fixed64 inputs = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedFixed64Parser(_internal_mutable_inputs(), ptr, ctx);
-          CHK_(ptr);
-        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 33) {
-          _internal_add_inputs(::PROTOBUF_NAMESPACE_ID::internal::UnalignedLoad<::PROTOBUF_NAMESPACE_ID::uint64>(ptr));
-          ptr += sizeof(::PROTOBUF_NAMESPACE_ID::uint64);
-        } else goto handle_unusual;
-        continue;
-      // repeated int32 start_msg_indexes = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt32Parser(_internal_mutable_start_msg_indexes(), ptr, ctx);
-          CHK_(ptr);
-        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 40) {
-          _internal_add_start_msg_indexes(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated uint64 start_msg_randoms = 6;
-      case 6:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 50)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedUInt64Parser(_internal_mutable_start_msg_randoms(), ptr, ctx);
-          CHK_(ptr);
-        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 48) {
-          _internal_add_start_msg_randoms(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated .proto.BattleLogRound round_data = 7;
-      case 7:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 58)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_round_data(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<58>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // string close_reason = 8;
-      case 8:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 66)) {
-          auto str = _internal_mutable_close_reason();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.SpectatorInputPush.close_reason"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 disconnect_user_index = 9;
-      case 9:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 72)) {
-          disconnect_user_index_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // .proto.BattleLogFile header = 10;
-      case 10:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 82)) {
-          ptr = ctx->ParseMessage(_internal_mutable_header(), ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated .proto.GamePatch patches = 11;
-      case 11:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 90)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_patches(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<90>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // int32 patch_start = 12;
-      case 12:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 96)) {
-          patch_start_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 patch_total = 13;
-      case 13:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 104)) {
-          patch_total_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 round_state_version = 14;
-      case 14:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 112)) {
-          round_state_version_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* SpectatorInputPush::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.SpectatorInputPush)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_battle_code().data(), static_cast<int>(this->_internal_battle_code().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.SpectatorInputPush.battle_code");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_battle_code(), target);
-  }
-
-  // int32 session_id = 2;
-  if (this->session_id() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(2, this->_internal_session_id(), target);
-  }
-
-  // int32 start_frame = 3;
-  if (this->start_frame() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(3, this->_internal_start_frame(), target);
-  }
-
-  // repeated fixed64 inputs = 4;
-  if (this->_internal_inputs_size() > 0) {
-    target = stream->WriteFixedPacked(4, _internal_inputs(), target);
-  }
-
-  // repeated int32 start_msg_indexes = 5;
-  {
-    int byte_size = _start_msg_indexes_cached_byte_size_.load(std::memory_order_relaxed);
-    if (byte_size > 0) {
-      target = stream->WriteInt32Packed(
-          5, _internal_start_msg_indexes(), byte_size, target);
-    }
-  }
-
-  // repeated uint64 start_msg_randoms = 6;
-  {
-    int byte_size = _start_msg_randoms_cached_byte_size_.load(std::memory_order_relaxed);
-    if (byte_size > 0) {
-      target = stream->WriteUInt64Packed(
-          6, _internal_start_msg_randoms(), byte_size, target);
-    }
-  }
-
-  // repeated .proto.BattleLogRound round_data = 7;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_round_data_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(7, this->_internal_round_data(i), target, stream);
-  }
-
-  // string close_reason = 8;
-  if (this->close_reason().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_close_reason().data(), static_cast<int>(this->_internal_close_reason().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.SpectatorInputPush.close_reason");
-    target = stream->WriteStringMaybeAliased(
-        8, this->_internal_close_reason(), target);
-  }
-
-  // int32 disconnect_user_index = 9;
-  if (this->disconnect_user_index() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(9, this->_internal_disconnect_user_index(), target);
-  }
-
-  // .proto.BattleLogFile header = 10;
-  if (this->has_header()) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(
-        10, _Internal::header(this), target, stream);
-  }
-
-  // repeated .proto.GamePatch patches = 11;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_patches_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(11, this->_internal_patches(i), target, stream);
-  }
-
-  // int32 patch_start = 12;
-  if (this->patch_start() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(12, this->_internal_patch_start(), target);
-  }
-
-  // int32 patch_total = 13;
-  if (this->patch_total() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(13, this->_internal_patch_total(), target);
-  }
-
-  // int32 round_state_version = 14;
-  if (this->round_state_version() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(14, this->_internal_round_state_version(), target);
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.SpectatorInputPush)
-  return target;
-}
-
-size_t SpectatorInputPush::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.SpectatorInputPush)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // repeated fixed64 inputs = 4;
-  {
-    unsigned int count = static_cast<unsigned int>(this->_internal_inputs_size());
-    size_t data_size = 8UL * count;
-    if (data_size > 0) {
-      total_size += 1 +
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
-    }
-    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
-    _inputs_cached_byte_size_.store(cached_size,
-                                    std::memory_order_relaxed);
-    total_size += data_size;
-  }
-
-  // repeated int32 start_msg_indexes = 5;
-  {
-    size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      Int32Size(this->start_msg_indexes_);
-    if (data_size > 0) {
-      total_size += 1 +
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
-    }
-    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
-    _start_msg_indexes_cached_byte_size_.store(cached_size,
-                                    std::memory_order_relaxed);
-    total_size += data_size;
-  }
-
-  // repeated uint64 start_msg_randoms = 6;
-  {
-    size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      UInt64Size(this->start_msg_randoms_);
-    if (data_size > 0) {
-      total_size += 1 +
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
-    }
-    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
-    _start_msg_randoms_cached_byte_size_.store(cached_size,
-                                    std::memory_order_relaxed);
-    total_size += data_size;
-  }
-
-  // repeated .proto.BattleLogRound round_data = 7;
-  total_size += 1UL * this->_internal_round_data_size();
-  for (const auto& msg : this->round_data_) {
-    total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
-  }
-
-  // repeated .proto.GamePatch patches = 11;
-  total_size += 1UL * this->_internal_patches_size();
-  for (const auto& msg : this->patches_) {
-    total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
-  }
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_battle_code());
-  }
-
-  // string close_reason = 8;
-  if (this->close_reason().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_close_reason());
-  }
-
-  // .proto.BattleLogFile header = 10;
-  if (this->has_header()) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
-        *header_);
-  }
-
-  // int32 session_id = 2;
-  if (this->session_id() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_session_id());
-  }
-
-  // int32 start_frame = 3;
-  if (this->start_frame() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_start_frame());
-  }
-
-  // int32 disconnect_user_index = 9;
-  if (this->disconnect_user_index() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_disconnect_user_index());
-  }
-
-  // int32 patch_start = 12;
-  if (this->patch_start() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_patch_start());
-  }
-
-  // int32 patch_total = 13;
-  if (this->patch_total() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_patch_total());
-  }
-
-  // int32 round_state_version = 14;
-  if (this->round_state_version() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_round_state_version());
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-void SpectatorInputPush::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.SpectatorInputPush)
-  GOOGLE_DCHECK_NE(&from, this);
-  const SpectatorInputPush* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<SpectatorInputPush>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.SpectatorInputPush)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.SpectatorInputPush)
-    MergeFrom(*source);
-  }
-}
-
-void SpectatorInputPush::MergeFrom(const SpectatorInputPush& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.SpectatorInputPush)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  inputs_.MergeFrom(from.inputs_);
-  start_msg_indexes_.MergeFrom(from.start_msg_indexes_);
-  start_msg_randoms_.MergeFrom(from.start_msg_randoms_);
-  round_data_.MergeFrom(from.round_data_);
-  patches_.MergeFrom(from.patches_);
-  if (from.battle_code().size() > 0) {
-    _internal_set_battle_code(from._internal_battle_code());
-  }
-  if (from.close_reason().size() > 0) {
-    _internal_set_close_reason(from._internal_close_reason());
-  }
-  if (from.has_header()) {
-    _internal_mutable_header()->::proto::BattleLogFile::MergeFrom(from._internal_header());
-  }
-  if (from.session_id() != 0) {
-    _internal_set_session_id(from._internal_session_id());
-  }
-  if (from.start_frame() != 0) {
-    _internal_set_start_frame(from._internal_start_frame());
-  }
-  if (from.disconnect_user_index() != 0) {
-    _internal_set_disconnect_user_index(from._internal_disconnect_user_index());
-  }
-  if (from.patch_start() != 0) {
-    _internal_set_patch_start(from._internal_patch_start());
-  }
-  if (from.patch_total() != 0) {
-    _internal_set_patch_total(from._internal_patch_total());
-  }
-  if (from.round_state_version() != 0) {
-    _internal_set_round_state_version(from._internal_round_state_version());
-  }
-}
-
-void SpectatorInputPush::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.SpectatorInputPush)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-void SpectatorInputPush::CopyFrom(const SpectatorInputPush& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.SpectatorInputPush)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool SpectatorInputPush::IsInitialized() const {
-  return true;
-}
-
-void SpectatorInputPush::InternalSwap(SpectatorInputPush* other) {
-  using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  inputs_.InternalSwap(&other->inputs_);
-  start_msg_indexes_.InternalSwap(&other->start_msg_indexes_);
-  start_msg_randoms_.InternalSwap(&other->start_msg_randoms_);
-  round_data_.InternalSwap(&other->round_data_);
-  patches_.InternalSwap(&other->patches_);
-  battle_code_.Swap(&other->battle_code_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  close_reason_.Swap(&other->close_reason_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SpectatorInputPush, round_state_version_)
-      + sizeof(SpectatorInputPush::round_state_version_)
-      - PROTOBUF_FIELD_OFFSET(SpectatorInputPush, header_)>(
-          reinterpret_cast<char*>(&header_),
-          reinterpret_cast<char*>(&other->header_));
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata SpectatorInputPush::GetMetadata() const {
-  return GetMetadataStatic();
-}
-
-
-// ===================================================================
-
-void SpectatorInputAck::InitAsDefaultInstance() {
-}
-class SpectatorInputAck::_Internal {
- public:
-};
-
-SpectatorInputAck::SpectatorInputAck(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  round_event_ack_(arena),
-  round_result_ack_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.SpectatorInputAck)
-}
-SpectatorInputAck::SpectatorInputAck(const SpectatorInputAck& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      round_event_ack_(from.round_event_ack_),
-      round_result_ack_(from.round_result_ack_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_battle_code().empty()) {
-    battle_code_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_battle_code(),
-      GetArena());
-  }
-  ::memcpy(&ack_frame_, &from.ack_frame_,
-    static_cast<size_t>(reinterpret_cast<char*>(&round_ack_) -
-    reinterpret_cast<char*>(&ack_frame_)) + sizeof(round_ack_));
-  // @@protoc_insertion_point(copy_constructor:proto.SpectatorInputAck)
-}
-
-void SpectatorInputAck::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_SpectatorInputAck_gdxsv_2eproto.base);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&ack_frame_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&round_ack_) -
-      reinterpret_cast<char*>(&ack_frame_)) + sizeof(round_ack_));
-}
-
-SpectatorInputAck::~SpectatorInputAck() {
-  // @@protoc_insertion_point(destructor:proto.SpectatorInputAck)
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-void SpectatorInputAck::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  battle_code_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void SpectatorInputAck::ArenaDtor(void* object) {
-  SpectatorInputAck* _this = reinterpret_cast< SpectatorInputAck* >(object);
-  (void)_this;
-}
-void SpectatorInputAck::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void SpectatorInputAck::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const SpectatorInputAck& SpectatorInputAck::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_SpectatorInputAck_gdxsv_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void SpectatorInputAck::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.SpectatorInputAck)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  round_event_ack_.Clear();
-  round_result_ack_.Clear();
-  battle_code_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::memset(&ack_frame_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&round_ack_) -
-      reinterpret_cast<char*>(&ack_frame_)) + sizeof(round_ack_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* SpectatorInputAck::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string battle_code = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_battle_code();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.SpectatorInputAck.battle_code"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 ack_frame = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
-          ack_frame_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 patch_ack = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          patch_ack_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 round_ack = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 32)) {
-          round_ack_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated int32 round_event_ack = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt32Parser(_internal_mutable_round_event_ack(), ptr, ctx);
-          CHK_(ptr);
-        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 40) {
-          _internal_add_round_event_ack(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated int32 round_result_ack = 6;
-      case 6:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 50)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt32Parser(_internal_mutable_round_result_ack(), ptr, ctx);
-          CHK_(ptr);
-        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 48) {
-          _internal_add_round_result_ack(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* SpectatorInputAck::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.SpectatorInputAck)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_battle_code().data(), static_cast<int>(this->_internal_battle_code().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.SpectatorInputAck.battle_code");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_battle_code(), target);
-  }
-
-  // int32 ack_frame = 2;
-  if (this->ack_frame() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(2, this->_internal_ack_frame(), target);
-  }
-
-  // int32 patch_ack = 3;
-  if (this->patch_ack() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(3, this->_internal_patch_ack(), target);
-  }
-
-  // int32 round_ack = 4;
-  if (this->round_ack() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(4, this->_internal_round_ack(), target);
-  }
-
-  // repeated int32 round_event_ack = 5;
-  {
-    int byte_size = _round_event_ack_cached_byte_size_.load(std::memory_order_relaxed);
-    if (byte_size > 0) {
-      target = stream->WriteInt32Packed(
-          5, _internal_round_event_ack(), byte_size, target);
-    }
-  }
-
-  // repeated int32 round_result_ack = 6;
-  {
-    int byte_size = _round_result_ack_cached_byte_size_.load(std::memory_order_relaxed);
-    if (byte_size > 0) {
-      target = stream->WriteInt32Packed(
-          6, _internal_round_result_ack(), byte_size, target);
-    }
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.SpectatorInputAck)
-  return target;
-}
-
-size_t SpectatorInputAck::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.SpectatorInputAck)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // repeated int32 round_event_ack = 5;
-  {
-    size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      Int32Size(this->round_event_ack_);
-    if (data_size > 0) {
-      total_size += 1 +
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
-    }
-    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
-    _round_event_ack_cached_byte_size_.store(cached_size,
-                                    std::memory_order_relaxed);
-    total_size += data_size;
-  }
-
-  // repeated int32 round_result_ack = 6;
-  {
-    size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      Int32Size(this->round_result_ack_);
-    if (data_size > 0) {
-      total_size += 1 +
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
-    }
-    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
-    _round_result_ack_cached_byte_size_.store(cached_size,
-                                    std::memory_order_relaxed);
-    total_size += data_size;
-  }
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_battle_code());
-  }
-
-  // int32 ack_frame = 2;
-  if (this->ack_frame() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_ack_frame());
-  }
-
-  // int32 patch_ack = 3;
-  if (this->patch_ack() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_patch_ack());
-  }
-
-  // int32 round_ack = 4;
-  if (this->round_ack() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_round_ack());
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-void SpectatorInputAck::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.SpectatorInputAck)
-  GOOGLE_DCHECK_NE(&from, this);
-  const SpectatorInputAck* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<SpectatorInputAck>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.SpectatorInputAck)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.SpectatorInputAck)
-    MergeFrom(*source);
-  }
-}
-
-void SpectatorInputAck::MergeFrom(const SpectatorInputAck& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.SpectatorInputAck)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  round_event_ack_.MergeFrom(from.round_event_ack_);
-  round_result_ack_.MergeFrom(from.round_result_ack_);
-  if (from.battle_code().size() > 0) {
-    _internal_set_battle_code(from._internal_battle_code());
-  }
-  if (from.ack_frame() != 0) {
-    _internal_set_ack_frame(from._internal_ack_frame());
-  }
-  if (from.patch_ack() != 0) {
-    _internal_set_patch_ack(from._internal_patch_ack());
-  }
-  if (from.round_ack() != 0) {
-    _internal_set_round_ack(from._internal_round_ack());
-  }
-}
-
-void SpectatorInputAck::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.SpectatorInputAck)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-void SpectatorInputAck::CopyFrom(const SpectatorInputAck& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.SpectatorInputAck)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool SpectatorInputAck::IsInitialized() const {
-  return true;
-}
-
-void SpectatorInputAck::InternalSwap(SpectatorInputAck* other) {
-  using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  round_event_ack_.InternalSwap(&other->round_event_ack_);
-  round_result_ack_.InternalSwap(&other->round_result_ack_);
-  battle_code_.Swap(&other->battle_code_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SpectatorInputAck, round_ack_)
-      + sizeof(SpectatorInputAck::round_ack_)
-      - PROTOBUF_FIELD_OFFSET(SpectatorInputAck, ack_frame_)>(
-          reinterpret_cast<char*>(&ack_frame_),
-          reinterpret_cast<char*>(&other->ack_frame_));
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata SpectatorInputAck::GetMetadata() const {
-  return GetMetadataStatic();
-}
-
-
-// ===================================================================
-
-void SpectatorSubscribeRequest::InitAsDefaultInstance() {
-}
-class SpectatorSubscribeRequest::_Internal {
- public:
-};
-
-SpectatorSubscribeRequest::SpectatorSubscribeRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.SpectatorSubscribeRequest)
-}
-SpectatorSubscribeRequest::SpectatorSubscribeRequest(const SpectatorSubscribeRequest& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_battle_code().empty()) {
-    battle_code_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_battle_code(),
-      GetArena());
-  }
-  cookie_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_cookie().empty()) {
-    cookie_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_cookie(),
-      GetArena());
-  }
-  from_frame_ = from.from_frame_;
-  // @@protoc_insertion_point(copy_constructor:proto.SpectatorSubscribeRequest)
-}
-
-void SpectatorSubscribeRequest::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_SpectatorSubscribeRequest_gdxsv_2eproto.base);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  cookie_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  from_frame_ = 0;
-}
-
-SpectatorSubscribeRequest::~SpectatorSubscribeRequest() {
-  // @@protoc_insertion_point(destructor:proto.SpectatorSubscribeRequest)
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-void SpectatorSubscribeRequest::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  battle_code_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  cookie_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void SpectatorSubscribeRequest::ArenaDtor(void* object) {
-  SpectatorSubscribeRequest* _this = reinterpret_cast< SpectatorSubscribeRequest* >(object);
-  (void)_this;
-}
-void SpectatorSubscribeRequest::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void SpectatorSubscribeRequest::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const SpectatorSubscribeRequest& SpectatorSubscribeRequest::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_SpectatorSubscribeRequest_gdxsv_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void SpectatorSubscribeRequest::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.SpectatorSubscribeRequest)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  battle_code_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  cookie_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  from_frame_ = 0;
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* SpectatorSubscribeRequest::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string battle_code = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_battle_code();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.SpectatorSubscribeRequest.battle_code"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 from_frame = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          from_frame_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // bytes cookie = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
-          auto str = _internal_mutable_cookie();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* SpectatorSubscribeRequest::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.SpectatorSubscribeRequest)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_battle_code().data(), static_cast<int>(this->_internal_battle_code().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.SpectatorSubscribeRequest.battle_code");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_battle_code(), target);
-  }
-
-  // int32 from_frame = 3;
-  if (this->from_frame() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(3, this->_internal_from_frame(), target);
-  }
-
-  // bytes cookie = 4;
-  if (this->cookie().size() > 0) {
-    target = stream->WriteBytesMaybeAliased(
-        4, this->_internal_cookie(), target);
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.SpectatorSubscribeRequest)
-  return target;
-}
-
-size_t SpectatorSubscribeRequest::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.SpectatorSubscribeRequest)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_battle_code());
-  }
-
-  // bytes cookie = 4;
-  if (this->cookie().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
-        this->_internal_cookie());
-  }
-
-  // int32 from_frame = 3;
-  if (this->from_frame() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_from_frame());
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-void SpectatorSubscribeRequest::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.SpectatorSubscribeRequest)
-  GOOGLE_DCHECK_NE(&from, this);
-  const SpectatorSubscribeRequest* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<SpectatorSubscribeRequest>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.SpectatorSubscribeRequest)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.SpectatorSubscribeRequest)
-    MergeFrom(*source);
-  }
-}
-
-void SpectatorSubscribeRequest::MergeFrom(const SpectatorSubscribeRequest& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.SpectatorSubscribeRequest)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  if (from.battle_code().size() > 0) {
-    _internal_set_battle_code(from._internal_battle_code());
-  }
-  if (from.cookie().size() > 0) {
-    _internal_set_cookie(from._internal_cookie());
-  }
-  if (from.from_frame() != 0) {
-    _internal_set_from_frame(from._internal_from_frame());
-  }
-}
-
-void SpectatorSubscribeRequest::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.SpectatorSubscribeRequest)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-void SpectatorSubscribeRequest::CopyFrom(const SpectatorSubscribeRequest& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.SpectatorSubscribeRequest)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool SpectatorSubscribeRequest::IsInitialized() const {
-  return true;
-}
-
-void SpectatorSubscribeRequest::InternalSwap(SpectatorSubscribeRequest* other) {
-  using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  battle_code_.Swap(&other->battle_code_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  cookie_.Swap(&other->cookie_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  swap(from_frame_, other->from_frame_);
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata SpectatorSubscribeRequest::GetMetadata() const {
-  return GetMetadataStatic();
-}
-
-
-// ===================================================================
-
-void SpectatorSubscribeChallenge::InitAsDefaultInstance() {
-}
-class SpectatorSubscribeChallenge::_Internal {
- public:
-};
-
-SpectatorSubscribeChallenge::SpectatorSubscribeChallenge(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.SpectatorSubscribeChallenge)
-}
-SpectatorSubscribeChallenge::SpectatorSubscribeChallenge(const SpectatorSubscribeChallenge& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_battle_code().empty()) {
-    battle_code_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_battle_code(),
-      GetArena());
-  }
-  cookie_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_cookie().empty()) {
-    cookie_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_cookie(),
-      GetArena());
-  }
-  // @@protoc_insertion_point(copy_constructor:proto.SpectatorSubscribeChallenge)
-}
-
-void SpectatorSubscribeChallenge::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_SpectatorSubscribeChallenge_gdxsv_2eproto.base);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  cookie_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-SpectatorSubscribeChallenge::~SpectatorSubscribeChallenge() {
-  // @@protoc_insertion_point(destructor:proto.SpectatorSubscribeChallenge)
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-void SpectatorSubscribeChallenge::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  battle_code_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  cookie_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void SpectatorSubscribeChallenge::ArenaDtor(void* object) {
-  SpectatorSubscribeChallenge* _this = reinterpret_cast< SpectatorSubscribeChallenge* >(object);
-  (void)_this;
-}
-void SpectatorSubscribeChallenge::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void SpectatorSubscribeChallenge::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const SpectatorSubscribeChallenge& SpectatorSubscribeChallenge::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_SpectatorSubscribeChallenge_gdxsv_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void SpectatorSubscribeChallenge::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.SpectatorSubscribeChallenge)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  battle_code_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  cookie_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* SpectatorSubscribeChallenge::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string battle_code = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_battle_code();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.SpectatorSubscribeChallenge.battle_code"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // bytes cookie = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_cookie();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* SpectatorSubscribeChallenge::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.SpectatorSubscribeChallenge)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_battle_code().data(), static_cast<int>(this->_internal_battle_code().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.SpectatorSubscribeChallenge.battle_code");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_battle_code(), target);
-  }
-
-  // bytes cookie = 2;
-  if (this->cookie().size() > 0) {
-    target = stream->WriteBytesMaybeAliased(
-        2, this->_internal_cookie(), target);
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.SpectatorSubscribeChallenge)
-  return target;
-}
-
-size_t SpectatorSubscribeChallenge::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.SpectatorSubscribeChallenge)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_battle_code());
-  }
-
-  // bytes cookie = 2;
-  if (this->cookie().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
-        this->_internal_cookie());
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-void SpectatorSubscribeChallenge::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.SpectatorSubscribeChallenge)
-  GOOGLE_DCHECK_NE(&from, this);
-  const SpectatorSubscribeChallenge* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<SpectatorSubscribeChallenge>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.SpectatorSubscribeChallenge)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.SpectatorSubscribeChallenge)
-    MergeFrom(*source);
-  }
-}
-
-void SpectatorSubscribeChallenge::MergeFrom(const SpectatorSubscribeChallenge& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.SpectatorSubscribeChallenge)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  if (from.battle_code().size() > 0) {
-    _internal_set_battle_code(from._internal_battle_code());
-  }
-  if (from.cookie().size() > 0) {
-    _internal_set_cookie(from._internal_cookie());
-  }
-}
-
-void SpectatorSubscribeChallenge::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.SpectatorSubscribeChallenge)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-void SpectatorSubscribeChallenge::CopyFrom(const SpectatorSubscribeChallenge& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.SpectatorSubscribeChallenge)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool SpectatorSubscribeChallenge::IsInitialized() const {
-  return true;
-}
-
-void SpectatorSubscribeChallenge::InternalSwap(SpectatorSubscribeChallenge* other) {
-  using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  battle_code_.Swap(&other->battle_code_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  cookie_.Swap(&other->cookie_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata SpectatorSubscribeChallenge::GetMetadata() const {
-  return GetMetadataStatic();
-}
-
-
-// ===================================================================
-
-void SpectatorRoundEvent::InitAsDefaultInstance() {
-}
-class SpectatorRoundEvent::_Internal {
- public:
-};
-
-SpectatorRoundEvent::SpectatorRoundEvent(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.SpectatorRoundEvent)
-}
-SpectatorRoundEvent::SpectatorRoundEvent(const SpectatorRoundEvent& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_battle_code().empty()) {
-    battle_code_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_battle_code(),
-      GetArena());
-  }
-  ::memcpy(&session_id_, &from.session_id_,
-    static_cast<size_t>(reinterpret_cast<char*>(&random_value_) -
-    reinterpret_cast<char*>(&session_id_)) + sizeof(random_value_));
-  // @@protoc_insertion_point(copy_constructor:proto.SpectatorRoundEvent)
-}
-
-void SpectatorRoundEvent::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_SpectatorRoundEvent_gdxsv_2eproto.base);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&session_id_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&random_value_) -
-      reinterpret_cast<char*>(&session_id_)) + sizeof(random_value_));
-}
-
-SpectatorRoundEvent::~SpectatorRoundEvent() {
-  // @@protoc_insertion_point(destructor:proto.SpectatorRoundEvent)
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-void SpectatorRoundEvent::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  battle_code_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void SpectatorRoundEvent::ArenaDtor(void* object) {
-  SpectatorRoundEvent* _this = reinterpret_cast< SpectatorRoundEvent* >(object);
-  (void)_this;
-}
-void SpectatorRoundEvent::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void SpectatorRoundEvent::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const SpectatorRoundEvent& SpectatorRoundEvent::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_SpectatorRoundEvent_gdxsv_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void SpectatorRoundEvent::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.SpectatorRoundEvent)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  battle_code_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::memset(&session_id_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&random_value_) -
-      reinterpret_cast<char*>(&session_id_)) + sizeof(random_value_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* SpectatorRoundEvent::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string battle_code = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_battle_code();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.SpectatorRoundEvent.battle_code"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 session_id = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
-          session_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 frame = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          frame_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // uint64 random_value = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 32)) {
-          random_value_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* SpectatorRoundEvent::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.SpectatorRoundEvent)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_battle_code().data(), static_cast<int>(this->_internal_battle_code().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.SpectatorRoundEvent.battle_code");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_battle_code(), target);
-  }
-
-  // int32 session_id = 2;
-  if (this->session_id() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(2, this->_internal_session_id(), target);
-  }
-
-  // int32 frame = 3;
-  if (this->frame() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(3, this->_internal_frame(), target);
-  }
-
-  // uint64 random_value = 4;
-  if (this->random_value() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt64ToArray(4, this->_internal_random_value(), target);
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.SpectatorRoundEvent)
-  return target;
-}
-
-size_t SpectatorRoundEvent::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.SpectatorRoundEvent)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_battle_code());
-  }
-
-  // int32 session_id = 2;
-  if (this->session_id() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_session_id());
-  }
-
-  // int32 frame = 3;
-  if (this->frame() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_frame());
-  }
-
-  // uint64 random_value = 4;
-  if (this->random_value() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::UInt64Size(
-        this->_internal_random_value());
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-void SpectatorRoundEvent::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.SpectatorRoundEvent)
-  GOOGLE_DCHECK_NE(&from, this);
-  const SpectatorRoundEvent* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<SpectatorRoundEvent>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.SpectatorRoundEvent)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.SpectatorRoundEvent)
-    MergeFrom(*source);
-  }
-}
-
-void SpectatorRoundEvent::MergeFrom(const SpectatorRoundEvent& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.SpectatorRoundEvent)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  if (from.battle_code().size() > 0) {
-    _internal_set_battle_code(from._internal_battle_code());
-  }
-  if (from.session_id() != 0) {
-    _internal_set_session_id(from._internal_session_id());
-  }
-  if (from.frame() != 0) {
-    _internal_set_frame(from._internal_frame());
-  }
-  if (from.random_value() != 0) {
-    _internal_set_random_value(from._internal_random_value());
-  }
-}
-
-void SpectatorRoundEvent::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.SpectatorRoundEvent)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-void SpectatorRoundEvent::CopyFrom(const SpectatorRoundEvent& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.SpectatorRoundEvent)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool SpectatorRoundEvent::IsInitialized() const {
-  return true;
-}
-
-void SpectatorRoundEvent::InternalSwap(SpectatorRoundEvent* other) {
-  using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  battle_code_.Swap(&other->battle_code_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SpectatorRoundEvent, random_value_)
-      + sizeof(SpectatorRoundEvent::random_value_)
-      - PROTOBUF_FIELD_OFFSET(SpectatorRoundEvent, session_id_)>(
-          reinterpret_cast<char*>(&session_id_),
-          reinterpret_cast<char*>(&other->session_id_));
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata SpectatorRoundEvent::GetMetadata() const {
-  return GetMetadataStatic();
-}
-
-
-// ===================================================================
-
-void SpectatorRoundResult::InitAsDefaultInstance() {
-  ::proto::_SpectatorRoundResult_default_instance_._instance.get_mutable()->round_ = const_cast< ::proto::BattleLogRound*>(
-      ::proto::BattleLogRound::internal_default_instance());
-}
-class SpectatorRoundResult::_Internal {
- public:
-  static const ::proto::BattleLogRound& round(const SpectatorRoundResult* msg);
-};
-
-const ::proto::BattleLogRound&
-SpectatorRoundResult::_Internal::round(const SpectatorRoundResult* msg) {
-  return *msg->round_;
-}
-SpectatorRoundResult::SpectatorRoundResult(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.SpectatorRoundResult)
-}
-SpectatorRoundResult::SpectatorRoundResult(const SpectatorRoundResult& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_battle_code().empty()) {
-    battle_code_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_battle_code(),
-      GetArena());
-  }
-  if (from._internal_has_round()) {
-    round_ = new ::proto::BattleLogRound(*from.round_);
-  } else {
-    round_ = nullptr;
-  }
-  ::memcpy(&session_id_, &from.session_id_,
-    static_cast<size_t>(reinterpret_cast<char*>(&round_index_) -
-    reinterpret_cast<char*>(&session_id_)) + sizeof(round_index_));
-  // @@protoc_insertion_point(copy_constructor:proto.SpectatorRoundResult)
-}
-
-void SpectatorRoundResult::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_SpectatorRoundResult_gdxsv_2eproto.base);
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&round_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&round_index_) -
-      reinterpret_cast<char*>(&round_)) + sizeof(round_index_));
-}
-
-SpectatorRoundResult::~SpectatorRoundResult() {
-  // @@protoc_insertion_point(destructor:proto.SpectatorRoundResult)
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-void SpectatorRoundResult::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  battle_code_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (this != internal_default_instance()) delete round_;
-}
-
-void SpectatorRoundResult::ArenaDtor(void* object) {
-  SpectatorRoundResult* _this = reinterpret_cast< SpectatorRoundResult* >(object);
-  (void)_this;
-}
-void SpectatorRoundResult::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void SpectatorRoundResult::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const SpectatorRoundResult& SpectatorRoundResult::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_SpectatorRoundResult_gdxsv_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void SpectatorRoundResult::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.SpectatorRoundResult)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  battle_code_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  if (GetArena() == nullptr && round_ != nullptr) {
-    delete round_;
-  }
-  round_ = nullptr;
-  ::memset(&session_id_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&round_index_) -
-      reinterpret_cast<char*>(&session_id_)) + sizeof(round_index_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* SpectatorRoundResult::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string battle_code = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_battle_code();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.SpectatorRoundResult.battle_code"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 session_id = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
-          session_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 round_index = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          round_index_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // .proto.BattleLogRound round = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
-          ptr = ctx->ParseMessage(_internal_mutable_round(), ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* SpectatorRoundResult::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.SpectatorRoundResult)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_battle_code().data(), static_cast<int>(this->_internal_battle_code().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.SpectatorRoundResult.battle_code");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_battle_code(), target);
-  }
-
-  // int32 session_id = 2;
-  if (this->session_id() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(2, this->_internal_session_id(), target);
-  }
-
-  // int32 round_index = 3;
-  if (this->round_index() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(3, this->_internal_round_index(), target);
-  }
-
-  // .proto.BattleLogRound round = 4;
-  if (this->has_round()) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(
-        4, _Internal::round(this), target, stream);
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.SpectatorRoundResult)
-  return target;
-}
-
-size_t SpectatorRoundResult::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.SpectatorRoundResult)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // string battle_code = 1;
-  if (this->battle_code().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_battle_code());
-  }
-
-  // .proto.BattleLogRound round = 4;
-  if (this->has_round()) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
-        *round_);
-  }
-
-  // int32 session_id = 2;
-  if (this->session_id() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_session_id());
-  }
-
-  // int32 round_index = 3;
-  if (this->round_index() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_round_index());
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-void SpectatorRoundResult::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.SpectatorRoundResult)
-  GOOGLE_DCHECK_NE(&from, this);
-  const SpectatorRoundResult* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<SpectatorRoundResult>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.SpectatorRoundResult)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.SpectatorRoundResult)
-    MergeFrom(*source);
-  }
-}
-
-void SpectatorRoundResult::MergeFrom(const SpectatorRoundResult& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.SpectatorRoundResult)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  if (from.battle_code().size() > 0) {
-    _internal_set_battle_code(from._internal_battle_code());
-  }
-  if (from.has_round()) {
-    _internal_mutable_round()->::proto::BattleLogRound::MergeFrom(from._internal_round());
-  }
-  if (from.session_id() != 0) {
-    _internal_set_session_id(from._internal_session_id());
-  }
-  if (from.round_index() != 0) {
-    _internal_set_round_index(from._internal_round_index());
-  }
-}
-
-void SpectatorRoundResult::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.SpectatorRoundResult)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-void SpectatorRoundResult::CopyFrom(const SpectatorRoundResult& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.SpectatorRoundResult)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool SpectatorRoundResult::IsInitialized() const {
-  return true;
-}
-
-void SpectatorRoundResult::InternalSwap(SpectatorRoundResult* other) {
-  using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  battle_code_.Swap(&other->battle_code_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SpectatorRoundResult, round_index_)
-      + sizeof(SpectatorRoundResult::round_index_)
-      - PROTOBUF_FIELD_OFFSET(SpectatorRoundResult, round_)>(
-          reinterpret_cast<char*>(&round_),
-          reinterpret_cast<char*>(&other->round_));
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata SpectatorRoundResult::GetMetadata() const {
-  return GetMetadataStatic();
-}
-
-
-// ===================================================================
-
 void BattleLogFile::InitAsDefaultInstance() {
 }
 class BattleLogFile::_Internal {
@@ -10957,18 +8644,6 @@ void Packet::InitAsDefaultInstance() {
       ::proto::FinMessage::internal_default_instance());
   ::proto::_Packet_default_instance_._instance.get_mutable()->hello_lbs_data_ = const_cast< ::proto::HelloLbsMessage*>(
       ::proto::HelloLbsMessage::internal_default_instance());
-  ::proto::_Packet_default_instance_._instance.get_mutable()->spectator_input_push_data_ = const_cast< ::proto::SpectatorInputPush*>(
-      ::proto::SpectatorInputPush::internal_default_instance());
-  ::proto::_Packet_default_instance_._instance.get_mutable()->spectator_input_ack_data_ = const_cast< ::proto::SpectatorInputAck*>(
-      ::proto::SpectatorInputAck::internal_default_instance());
-  ::proto::_Packet_default_instance_._instance.get_mutable()->spectator_round_event_data_ = const_cast< ::proto::SpectatorRoundEvent*>(
-      ::proto::SpectatorRoundEvent::internal_default_instance());
-  ::proto::_Packet_default_instance_._instance.get_mutable()->spectator_round_result_data_ = const_cast< ::proto::SpectatorRoundResult*>(
-      ::proto::SpectatorRoundResult::internal_default_instance());
-  ::proto::_Packet_default_instance_._instance.get_mutable()->spectator_subscribe_data_ = const_cast< ::proto::SpectatorSubscribeRequest*>(
-      ::proto::SpectatorSubscribeRequest::internal_default_instance());
-  ::proto::_Packet_default_instance_._instance.get_mutable()->spectator_subscribe_challenge_data_ = const_cast< ::proto::SpectatorSubscribeChallenge*>(
-      ::proto::SpectatorSubscribeChallenge::internal_default_instance());
 }
 class Packet::_Internal {
  public:
@@ -10977,12 +8652,6 @@ class Packet::_Internal {
   static const ::proto::PongMessage& pong_data(const Packet* msg);
   static const ::proto::FinMessage& fin_data(const Packet* msg);
   static const ::proto::HelloLbsMessage& hello_lbs_data(const Packet* msg);
-  static const ::proto::SpectatorInputPush& spectator_input_push_data(const Packet* msg);
-  static const ::proto::SpectatorInputAck& spectator_input_ack_data(const Packet* msg);
-  static const ::proto::SpectatorRoundEvent& spectator_round_event_data(const Packet* msg);
-  static const ::proto::SpectatorRoundResult& spectator_round_result_data(const Packet* msg);
-  static const ::proto::SpectatorSubscribeRequest& spectator_subscribe_data(const Packet* msg);
-  static const ::proto::SpectatorSubscribeChallenge& spectator_subscribe_challenge_data(const Packet* msg);
 };
 
 const ::proto::HelloServerMessage&
@@ -11004,30 +8673,6 @@ Packet::_Internal::fin_data(const Packet* msg) {
 const ::proto::HelloLbsMessage&
 Packet::_Internal::hello_lbs_data(const Packet* msg) {
   return *msg->hello_lbs_data_;
-}
-const ::proto::SpectatorInputPush&
-Packet::_Internal::spectator_input_push_data(const Packet* msg) {
-  return *msg->spectator_input_push_data_;
-}
-const ::proto::SpectatorInputAck&
-Packet::_Internal::spectator_input_ack_data(const Packet* msg) {
-  return *msg->spectator_input_ack_data_;
-}
-const ::proto::SpectatorRoundEvent&
-Packet::_Internal::spectator_round_event_data(const Packet* msg) {
-  return *msg->spectator_round_event_data_;
-}
-const ::proto::SpectatorRoundResult&
-Packet::_Internal::spectator_round_result_data(const Packet* msg) {
-  return *msg->spectator_round_result_data_;
-}
-const ::proto::SpectatorSubscribeRequest&
-Packet::_Internal::spectator_subscribe_data(const Packet* msg) {
-  return *msg->spectator_subscribe_data_;
-}
-const ::proto::SpectatorSubscribeChallenge&
-Packet::_Internal::spectator_subscribe_challenge_data(const Packet* msg) {
-  return *msg->spectator_subscribe_challenge_data_;
 }
 Packet::Packet(::PROTOBUF_NAMESPACE_ID::Arena* arena)
   : ::PROTOBUF_NAMESPACE_ID::Message(arena),
@@ -11070,36 +8715,6 @@ Packet::Packet(const Packet& from)
   } else {
     hello_lbs_data_ = nullptr;
   }
-  if (from._internal_has_spectator_input_push_data()) {
-    spectator_input_push_data_ = new ::proto::SpectatorInputPush(*from.spectator_input_push_data_);
-  } else {
-    spectator_input_push_data_ = nullptr;
-  }
-  if (from._internal_has_spectator_input_ack_data()) {
-    spectator_input_ack_data_ = new ::proto::SpectatorInputAck(*from.spectator_input_ack_data_);
-  } else {
-    spectator_input_ack_data_ = nullptr;
-  }
-  if (from._internal_has_spectator_round_event_data()) {
-    spectator_round_event_data_ = new ::proto::SpectatorRoundEvent(*from.spectator_round_event_data_);
-  } else {
-    spectator_round_event_data_ = nullptr;
-  }
-  if (from._internal_has_spectator_round_result_data()) {
-    spectator_round_result_data_ = new ::proto::SpectatorRoundResult(*from.spectator_round_result_data_);
-  } else {
-    spectator_round_result_data_ = nullptr;
-  }
-  if (from._internal_has_spectator_subscribe_data()) {
-    spectator_subscribe_data_ = new ::proto::SpectatorSubscribeRequest(*from.spectator_subscribe_data_);
-  } else {
-    spectator_subscribe_data_ = nullptr;
-  }
-  if (from._internal_has_spectator_subscribe_challenge_data()) {
-    spectator_subscribe_challenge_data_ = new ::proto::SpectatorSubscribeChallenge(*from.spectator_subscribe_challenge_data_);
-  } else {
-    spectator_subscribe_challenge_data_ = nullptr;
-  }
   ::memcpy(&type_, &from.type_,
     static_cast<size_t>(reinterpret_cast<char*>(&ack_) -
     reinterpret_cast<char*>(&type_)) + sizeof(ack_));
@@ -11128,12 +8743,6 @@ void Packet::SharedDtor() {
   if (this != internal_default_instance()) delete pong_data_;
   if (this != internal_default_instance()) delete fin_data_;
   if (this != internal_default_instance()) delete hello_lbs_data_;
-  if (this != internal_default_instance()) delete spectator_input_push_data_;
-  if (this != internal_default_instance()) delete spectator_input_ack_data_;
-  if (this != internal_default_instance()) delete spectator_round_event_data_;
-  if (this != internal_default_instance()) delete spectator_round_result_data_;
-  if (this != internal_default_instance()) delete spectator_subscribe_data_;
-  if (this != internal_default_instance()) delete spectator_subscribe_challenge_data_;
 }
 
 void Packet::ArenaDtor(void* object) {
@@ -11179,30 +8788,6 @@ void Packet::Clear() {
     delete hello_lbs_data_;
   }
   hello_lbs_data_ = nullptr;
-  if (GetArena() == nullptr && spectator_input_push_data_ != nullptr) {
-    delete spectator_input_push_data_;
-  }
-  spectator_input_push_data_ = nullptr;
-  if (GetArena() == nullptr && spectator_input_ack_data_ != nullptr) {
-    delete spectator_input_ack_data_;
-  }
-  spectator_input_ack_data_ = nullptr;
-  if (GetArena() == nullptr && spectator_round_event_data_ != nullptr) {
-    delete spectator_round_event_data_;
-  }
-  spectator_round_event_data_ = nullptr;
-  if (GetArena() == nullptr && spectator_round_result_data_ != nullptr) {
-    delete spectator_round_result_data_;
-  }
-  spectator_round_result_data_ = nullptr;
-  if (GetArena() == nullptr && spectator_subscribe_data_ != nullptr) {
-    delete spectator_subscribe_data_;
-  }
-  spectator_subscribe_data_ = nullptr;
-  if (GetArena() == nullptr && spectator_subscribe_challenge_data_ != nullptr) {
-    delete spectator_subscribe_challenge_data_;
-  }
-  spectator_subscribe_challenge_data_ = nullptr;
   ::memset(&type_, 0, static_cast<size_t>(
       reinterpret_cast<char*>(&ack_) -
       reinterpret_cast<char*>(&type_)) + sizeof(ack_));
@@ -11292,48 +8877,6 @@ const char* Packet::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::int
       case 15:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 122)) {
           ptr = ctx->ParseMessage(_internal_mutable_hello_lbs_data(), ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // .proto.SpectatorInputPush spectator_input_push_data = 20;
-      case 20:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 162)) {
-          ptr = ctx->ParseMessage(_internal_mutable_spectator_input_push_data(), ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // .proto.SpectatorInputAck spectator_input_ack_data = 21;
-      case 21:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 170)) {
-          ptr = ctx->ParseMessage(_internal_mutable_spectator_input_ack_data(), ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // .proto.SpectatorRoundEvent spectator_round_event_data = 22;
-      case 22:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 178)) {
-          ptr = ctx->ParseMessage(_internal_mutable_spectator_round_event_data(), ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // .proto.SpectatorRoundResult spectator_round_result_data = 23;
-      case 23:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 186)) {
-          ptr = ctx->ParseMessage(_internal_mutable_spectator_round_result_data(), ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // .proto.SpectatorSubscribeRequest spectator_subscribe_data = 24;
-      case 24:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 194)) {
-          ptr = ctx->ParseMessage(_internal_mutable_spectator_subscribe_data(), ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // .proto.SpectatorSubscribeChallenge spectator_subscribe_challenge_data = 25;
-      case 25:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 202)) {
-          ptr = ctx->ParseMessage(_internal_mutable_spectator_subscribe_challenge_data(), ptr);
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
@@ -11442,54 +8985,6 @@ failure:
         15, _Internal::hello_lbs_data(this), target, stream);
   }
 
-  // .proto.SpectatorInputPush spectator_input_push_data = 20;
-  if (this->has_spectator_input_push_data()) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(
-        20, _Internal::spectator_input_push_data(this), target, stream);
-  }
-
-  // .proto.SpectatorInputAck spectator_input_ack_data = 21;
-  if (this->has_spectator_input_ack_data()) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(
-        21, _Internal::spectator_input_ack_data(this), target, stream);
-  }
-
-  // .proto.SpectatorRoundEvent spectator_round_event_data = 22;
-  if (this->has_spectator_round_event_data()) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(
-        22, _Internal::spectator_round_event_data(this), target, stream);
-  }
-
-  // .proto.SpectatorRoundResult spectator_round_result_data = 23;
-  if (this->has_spectator_round_result_data()) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(
-        23, _Internal::spectator_round_result_data(this), target, stream);
-  }
-
-  // .proto.SpectatorSubscribeRequest spectator_subscribe_data = 24;
-  if (this->has_spectator_subscribe_data()) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(
-        24, _Internal::spectator_subscribe_data(this), target, stream);
-  }
-
-  // .proto.SpectatorSubscribeChallenge spectator_subscribe_challenge_data = 25;
-  if (this->has_spectator_subscribe_challenge_data()) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(
-        25, _Internal::spectator_subscribe_challenge_data(this), target, stream);
-  }
-
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -11553,48 +9048,6 @@ size_t Packet::ByteSizeLong() const {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
         *hello_lbs_data_);
-  }
-
-  // .proto.SpectatorInputPush spectator_input_push_data = 20;
-  if (this->has_spectator_input_push_data()) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
-        *spectator_input_push_data_);
-  }
-
-  // .proto.SpectatorInputAck spectator_input_ack_data = 21;
-  if (this->has_spectator_input_ack_data()) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
-        *spectator_input_ack_data_);
-  }
-
-  // .proto.SpectatorRoundEvent spectator_round_event_data = 22;
-  if (this->has_spectator_round_event_data()) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
-        *spectator_round_event_data_);
-  }
-
-  // .proto.SpectatorRoundResult spectator_round_result_data = 23;
-  if (this->has_spectator_round_result_data()) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
-        *spectator_round_result_data_);
-  }
-
-  // .proto.SpectatorSubscribeRequest spectator_subscribe_data = 24;
-  if (this->has_spectator_subscribe_data()) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
-        *spectator_subscribe_data_);
-  }
-
-  // .proto.SpectatorSubscribeChallenge spectator_subscribe_challenge_data = 25;
-  if (this->has_spectator_subscribe_challenge_data()) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(
-        *spectator_subscribe_challenge_data_);
   }
 
   // .proto.MessageType type = 1;
@@ -11666,24 +9119,6 @@ void Packet::MergeFrom(const Packet& from) {
   }
   if (from.has_hello_lbs_data()) {
     _internal_mutable_hello_lbs_data()->::proto::HelloLbsMessage::MergeFrom(from._internal_hello_lbs_data());
-  }
-  if (from.has_spectator_input_push_data()) {
-    _internal_mutable_spectator_input_push_data()->::proto::SpectatorInputPush::MergeFrom(from._internal_spectator_input_push_data());
-  }
-  if (from.has_spectator_input_ack_data()) {
-    _internal_mutable_spectator_input_ack_data()->::proto::SpectatorInputAck::MergeFrom(from._internal_spectator_input_ack_data());
-  }
-  if (from.has_spectator_round_event_data()) {
-    _internal_mutable_spectator_round_event_data()->::proto::SpectatorRoundEvent::MergeFrom(from._internal_spectator_round_event_data());
-  }
-  if (from.has_spectator_round_result_data()) {
-    _internal_mutable_spectator_round_result_data()->::proto::SpectatorRoundResult::MergeFrom(from._internal_spectator_round_result_data());
-  }
-  if (from.has_spectator_subscribe_data()) {
-    _internal_mutable_spectator_subscribe_data()->::proto::SpectatorSubscribeRequest::MergeFrom(from._internal_spectator_subscribe_data());
-  }
-  if (from.has_spectator_subscribe_challenge_data()) {
-    _internal_mutable_spectator_subscribe_challenge_data()->::proto::SpectatorSubscribeChallenge::MergeFrom(from._internal_spectator_subscribe_challenge_data());
   }
   if (from.type() != 0) {
     _internal_set_type(from._internal_type());
@@ -11773,24 +9208,6 @@ template<> PROTOBUF_NOINLINE ::proto::BattleLogUser* Arena::CreateMaybeMessage< 
 }
 template<> PROTOBUF_NOINLINE ::proto::BattleLogRound* Arena::CreateMaybeMessage< ::proto::BattleLogRound >(Arena* arena) {
   return Arena::CreateMessageInternal< ::proto::BattleLogRound >(arena);
-}
-template<> PROTOBUF_NOINLINE ::proto::SpectatorInputPush* Arena::CreateMaybeMessage< ::proto::SpectatorInputPush >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::SpectatorInputPush >(arena);
-}
-template<> PROTOBUF_NOINLINE ::proto::SpectatorInputAck* Arena::CreateMaybeMessage< ::proto::SpectatorInputAck >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::SpectatorInputAck >(arena);
-}
-template<> PROTOBUF_NOINLINE ::proto::SpectatorSubscribeRequest* Arena::CreateMaybeMessage< ::proto::SpectatorSubscribeRequest >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::SpectatorSubscribeRequest >(arena);
-}
-template<> PROTOBUF_NOINLINE ::proto::SpectatorSubscribeChallenge* Arena::CreateMaybeMessage< ::proto::SpectatorSubscribeChallenge >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::SpectatorSubscribeChallenge >(arena);
-}
-template<> PROTOBUF_NOINLINE ::proto::SpectatorRoundEvent* Arena::CreateMaybeMessage< ::proto::SpectatorRoundEvent >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::SpectatorRoundEvent >(arena);
-}
-template<> PROTOBUF_NOINLINE ::proto::SpectatorRoundResult* Arena::CreateMaybeMessage< ::proto::SpectatorRoundResult >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::SpectatorRoundResult >(arena);
 }
 template<> PROTOBUF_NOINLINE ::proto::BattleLogFile* Arena::CreateMaybeMessage< ::proto::BattleLogFile >(Arena* arena) {
   return Arena::CreateMessageInternal< ::proto::BattleLogFile >(arena);

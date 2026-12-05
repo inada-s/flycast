@@ -47,7 +47,7 @@ upstream code and the fork point are in [upstream.md](upstream.md).
 | Feature | How to turn on | Test | Control |
 |---|---|---|---|
 | Rollback battle (`gdxsv_backend_rollback`, `core/network/ggpo.cpp`, `core/deps/ggpo`) | lobby battle | `run_suite.py`: A1 basic, A2 20 rounds (`--long`), B2 windowed; O3: from a local gdxsv P2P lobby, O4: two clients | A1c |
-| Compatibility with older releases | always | `run_suite.py` A3, A4 (`--old-release`, `--older-release`; a release without the desync check cannot join this build's rollback battle); live spectating: S3 (spectator), S4 (uploading peers) on the previous release | A1c (same checks) |
+| Compatibility with older releases | always | `run_suite.py` A3, A4 (`--old-release`, `--older-release`; a release without the desync check cannot join this build's rollback battle) | A1c (same checks) |
 | Desync check (`gdxsv_ggpo_desync.cpp`): every 32 frames each peer hashes every player's position and HP (Disc 2 player work blocks); its inputs carry the hash 16 frames later (past any rollback); a peer whose hash differs from the local one of that frame is logged (`GGPO desync: player N frame F`) and shown once (`Desync detected (NP)`). The input grows from 8 to 12 bytes: builds without the check cannot join the session (GGPO input size) | always (rollback battle, Disc 2) | every `run_suite.py` match: each peer of this build logs `GGPO desync check: compared C, mismatched 0` with C > 0 | A1c: also `desync detected` |
 | Timesync skips replayed in a rollback | always | `run_suite.py` B1 (`GGPO_TEST_LOG=1`, `TEST_FAKE_TIMESYNC=20`) | – |
 | Peer drop, session start timeout, re-battle cancel | always | `run_suite.py` C1, C2, C3 | – |
@@ -92,7 +92,7 @@ does not run extra emulated frames to catch up that sound playback.
 | Feature | How to turn on | Test | Control |
 |---|---|---|---|
 | Uplink: one battle peer streams its confirmed inputs to the lobby | lobby battle | S1 (`live_rig.py`): lobby's recording equals that peer's replay | – |
-| Spectator: download, catch up, follow live | Live tab, or `gdxsv:spectate=CODE` | S1 (`live_rig.py`): each spectator's state per step equals the replay played offline; unit: `GdxsvSpectator.*` | – |
+| Spectator: download, catch up, follow live | Live tab, or `gdxsv:spectate=CODE` | S1 (`live_rig.py`): each spectator's state per step equals the replay played offline; unit: `GdxsvSpectator.*`. Late input: `live_rig.py --impair "--loss 0 --jitter-ms 600"`: no battle freeze longer than the added delay | – |
 | Live auto-next (watch the next live battle) | setting `LiveAutoNext` | S5: `fake_live_lbs.py` with two battles, the spectator moves on to the second and joins it | – |
 
 ## Game and presentation
@@ -125,7 +125,7 @@ does not run extra emulated frames to catch up that sound playback.
 | DirectX 11: at most 1 frame queued for display (default changed from the driver's) | setting `gdxsv:MaxFrameLatency` (0: driver default) | no test | none |
 | Opposite directions cancel (SOCD) for the game | always for the game | J3: SDL virtual gamepad, d-pad bound to the left stick | – |
 | gdxsv defaults on a new config file | first start | C1: the defaults hold after the game start | – |
-| Settings from an older release's `emu.cfg` (gdxsv-1.9.6 layout) | always | C2: flycast and gdxsv values hold after the game start | – |
+| Settings from an older release's `emu.cfg` (gdxsv-1.9.6 layout) | always | C2: flycast and gdxsv values hold after the game start, the login key is kept and not logged | – |
 | Gdx UDP Port out of 1-65535 replaced by a random port | game start, settings screen | C3: 70000 and -5 from `emu.cfg` | – |
 
 ## Releases and tools
