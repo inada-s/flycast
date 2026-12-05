@@ -612,14 +612,6 @@ GGPO_API GGPOErrorCode __cdecl ggpo_get_current_frame(GGPOSession*, int *frame);
 GGPO_API GGPOErrorCode __cdecl ggpo_set_disconnect_without_rollback(GGPOSession*, bool allow);
 
 /*
- * ggpo_set_prediction_input_size -- (gdxsv)
- *
- * Only the first size bytes of an input decide whether a prediction was wrong:
- * a change in the bytes after them alone never causes a rollback.
- */
-GGPO_API GGPOErrorCode __cdecl ggpo_set_prediction_input_size(GGPOSession*, int size);
-
-/*
  * ggpo_add_relay_server --
  *
  * Registers a relay server that peers may route their packets through.

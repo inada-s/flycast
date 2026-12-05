@@ -968,13 +968,15 @@ static bool addLocalInput()
 		if (gdxsv_ggpo_state.useExInput)
 		{
 			inputs.exInput = localExInput;
-			int frame;
-			getCurrentFrame(&frame);
-			gdxsv_ggpo_desync_local_input(frame, (u8 *)&inputs + inputSize - GdxsvGgpoDesync::kFieldSize);
 		}
 		if (gdxsv_enabled()) {
 			if (lt2[0] >= 64) inputs.kcode |= DC_BTN_A | DC_BTN_X;
 			if (rt2[0] >= 64) inputs.kcode |= DC_BTN_A | DC_BTN_Y;
+		}
+		if (gdxsv_ggpo_state.useExInput) {
+			int frame;
+			getCurrentFrame(&frame);
+			gdxsv_ggpo_desync_local_input(frame, (u8 *)&inputs, inputSize);
 		}
 		error = ggpo_add_local_input(ggpoSession, localPlayer, &inputs, inputSize);
 		if (error == GGPO_OK)

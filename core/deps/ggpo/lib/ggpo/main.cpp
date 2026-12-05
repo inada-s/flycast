@@ -276,15 +276,6 @@ GGPOErrorCode ggpo_set_disconnect_without_rollback(
 	return ggpo->SetDisconnectWithoutRollback(allow); // gdxsv: honors allow
 }
 
-// gdxsv: input bytes that never cause a rollback
-GGPOErrorCode ggpo_set_prediction_input_size(GGPOSession *ggpo, int size)
-{
-	if (ggpo == nullptr)
-		return GGPO_ERRORCODE_INVALID_SESSION;
-
-	return ggpo->SetPredictionInputSize(size);
-}
-
 GGPOErrorCode ggpo_add_relay_server(GGPOSession *ggpo, const char *ip, unsigned short port, const char *alt_ip)
 {
 	if (ggpo == nullptr)

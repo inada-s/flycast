@@ -39,7 +39,7 @@ upstream ([flyinghead/flycast](https://github.com/flyinghead/flycast)
 
 | Path | Change |
 |---|---|
-| `core/deps/ggpo/` | relays (peers and relay servers), dual-stack (IPv4 and IPv6) sockets, timesync skips replayed in rollbacks, size checks on received packets; sockets read and relayed packets forwarded on a network thread (`Udp::StartNetThread`, `Peer2PeerBackend::TryForward`), so a rollback does not stop them; quality reports (pings) answered and their replies timed there too (`Peer2PeerBackend::OnReceived`), and with `GGPO_NETWORK_DELAY` set, delayed sends leave when due (`Peer2PeerBackend::PumpSendQueues`, every 1 ms); other received packets queued for the game thread; ICMP errors no longer fail `recvfrom` on Windows (`SIO_UDP_CONNRESET`, `SIO_UDP_NETRESET` off in `CreateSocket`); a received packet whose `OnMsg` threw is dropped, not handled again on every poll (`Udp::OnLoopPoll`); a `GGPOException` on the network thread is logged (`Udp::NetThreadLoop`); `ggpo_set_disconnect_without_rollback` honors `allow`; `ggpo_set_prediction_input_size`: only the first bytes of an input are compared with its prediction (`InputQueue::AddDelayedInputToQueue`), so the desync check field never causes a rollback |
+| `core/deps/ggpo/` | relays (peers and relay servers), dual-stack (IPv4 and IPv6) sockets, timesync skips replayed in rollbacks, size checks on received packets; sockets read and relayed packets forwarded on a network thread (`Udp::StartNetThread`, `Peer2PeerBackend::TryForward`), so a rollback does not stop them; quality reports (pings) answered and their replies timed there too (`Peer2PeerBackend::OnReceived`), and with `GGPO_NETWORK_DELAY` set, delayed sends leave when due (`Peer2PeerBackend::PumpSendQueues`, every 1 ms); other received packets queued for the game thread; ICMP errors no longer fail `recvfrom` on Windows (`SIO_UDP_CONNRESET`, `SIO_UDP_NETRESET` off in `CreateSocket`); a received packet whose `OnMsg` threw is dropped, not handled again on every poll (`Udp::OnLoopPoll`); a `GGPOException` on the network thread is logged (`Udp::NetThreadLoop`); `ggpo_set_disconnect_without_rollback` honors `allow` |
 | `core/deps/implot/` | ImPlot 0.18 WIP (upstream: 0.17) |
 
 ## Changed upstream files
@@ -230,7 +230,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/network/ggpo.cpp` | `nextFrame` | gdxsv rollback battles add the input before the advance and its rollback. |
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state`, `gdxsv_ggpo_wait_prediction_barrier` |
 | `core/network/ggpo.cpp` | `nextFrame` | gdxsv rollback battles added the input before the advance |
-| `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state`, `gdxsv_enabled`, `gdxsv_net_report_on`, `gdxsv_ggpo_desync_local_input`, `GdxsvGgpoDesync` |
+| `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_ggpo_state`, `gdxsv_enabled`, `gdxsv_net_report_on`, `gdxsv_ggpo_desync_local_input` |
 | `core/network/ggpo.cpp` | `nextFrame` | `gdxsv_sleep_us` |
 | `core/network/ggpo.cpp` | `nextFrame` | nextFrame starts the executor |
 | `core/network/ggpo.cpp` | `poll` | rollback check between frames, for the gdxsv session |

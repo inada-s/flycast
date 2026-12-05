@@ -64,7 +64,6 @@ void StartSession(const char* sessionCode, int me, const std::vector<std::string
 	ggpo_set_disconnect_timeout(session, 10000);
 	ggpo_set_disconnect_notify_start(session, 1000);
 	ggpo_set_disconnect_without_rollback(session, true);
-	ggpo_set_prediction_input_size(session, *u.inputSize - GdxsvGgpoDesync::kFieldSize);
 	for (const auto& server : relayServers) {
 		ggpo_add_relay_server(session, server.ip.c_str(), server.port, server.altIp.c_str());
 	}
