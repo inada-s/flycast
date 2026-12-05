@@ -199,7 +199,8 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 		// Local test only: live spectator uplink to a local lobby API,
 		// from the peer StartLocalTest picked.
 		if (const char* lbs = is_local_test_ && matching_.spectator_uplink() ? getenv("TEST_SPECTATOR_API") : nullptr) {
-			spectator_uplink_.Start(lbs, matching_.session_id(), matching_.spectator_uplink_token(), LiveHeader());
+			const char* token = getenv("TEST_SPECTATOR_TOKEN");
+			spectator_uplink_.Start(lbs, matching_.session_id(), token != nullptr ? token : "", LiveHeader());
 		}
 		/*
 		if (matching_.peer_id() == 0) {

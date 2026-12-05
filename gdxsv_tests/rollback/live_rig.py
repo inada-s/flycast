@@ -10,7 +10,7 @@ production. Spectators join with gdxsv:spectate. Every instance runs
 live_det.lua, which logs the battle state once per sim step.
 
 Checks:
-- lbs's recording (<header>.live.pb) is exactly one peer's replay: lbs follows the first uploader.
+- the lobby's copy of the upload (<header>.live.pb) is the uplink peer's replay.
 - each spectator's per-step battle state against that replay played offline.
 
 --header must be a Disc 2 replay of a local test with the same VITAL, so lbs
@@ -33,6 +33,9 @@ from lib.replayfile import Log as load_log  # noqa: E402
 
 LUA = os.path.join(lib.HERE, "live_det.lua")
 LBS_PORT = 9876
+LBS_HTTP_PORT = 9877
+LIVE_API = f"http://127.0.0.1:{LBS_HTTP_PORT}/lbs"
+UPLINK_TOKEN = "rig-uplink-token"
 
 
 def read_det(path):
@@ -53,10 +56,10 @@ def read_det(path):
 def start_lbs(gdxsv_exe, header, log_path):
     env = os.environ.copy()
     env.update({"GDXSV_LOBBY_ADDR": f":{LBS_PORT}", "GDXSV_LOBBY_PUBLIC_ADDR": f"127.0.0.1:{LBS_PORT}",
-                "GDXSV_LOBBY_HTTP_ADDR": "", "GDXSV_BATTLE_ADDR": ":3334", "GDXSV_RELAY_ADDR": ""})
+                "GDXSV_LOBBY_HTTP_ADDR": f":{LBS_HTTP_PORT}", "GDXSV_BATTLE_ADDR": ":3334", "GDXSV_RELAY_ADDR": ""})
     cwd = os.path.dirname(os.path.abspath(log_path))
     out = open(log_path, "w")
-    return subprocess.Popen([gdxsv_exe, "-v=3", f"-spectator_test_session={header}", "lbs"], cwd=cwd, env=env,
+    return subprocess.Popen([gdxsv_exe, "-v=3", f"-live_test_battle=0123456:12345:{UPLINK_TOKEN}", "lbs"], cwd=cwd, env=env,
                             stdout=out, stderr=subprocess.STDOUT)
 
 
@@ -67,6 +70,7 @@ def start_spectator(s, base, index, pov, config, exe):
         "gdxsv:ReplayFourScreen=no",
         "gdxsv:server=127.0.0.1",
         "gdxsv:spectate=0123456",
+        f"gdxsv:LiveApiUrl={LIVE_API}",
         f"gdxsv:ReplayPOV={pov}",
         "log:Verbosity=3",
         "log:LogToFile=1",
@@ -91,6 +95,42 @@ def play_replay(s, base, name, replay, pov, exe, timeout=900):
         inst.kill()
     inst.remove_exe()
     return d
+
+
+def fetch_live(path):
+    """The lobby's copy of the upload: header, then input appends and round snapshots. Returns an
+    object with inputs/start_msg_indexes/start_msg_randoms, or None if missing or malformed."""
+    import struct
+    import types
+    import urllib.request
+    try:
+        data = urllib.request.urlopen(f"{LIVE_API}/live_stream?battle_code=0123456", timeout=30).read()
+    except OSError as e:
+        print("live stream fetch failed:", e)
+        return None
+    with open(path, "wb") as fp:
+        fp.write(data)
+    if data[:8] != b"GDXL\x01\x00\x00\x00":
+        print("live stream: bad magic")
+        return None
+    live = types.SimpleNamespace(inputs=[], start_msg_indexes=[], start_msg_randoms=[], close_reason="")
+    pos, first = 8, True
+    while pos + 4 <= len(data):
+        (n,) = struct.unpack_from("<I", data, pos)
+        with open(path + ".rec", "wb") as fp:
+            fp.write(data[pos + 4:pos + 4 + n])
+        pos += 4 + n
+        rec = load_log(path + ".rec")
+        if first:
+            first = False
+            continue
+        live.inputs += list(rec.inputs)
+        if len(rec.start_msg_indexes) or len(rec.round_data):
+            live.start_msg_indexes = list(rec.start_msg_indexes)
+            live.start_msg_randoms = list(rec.start_msg_randoms)
+        live.close_reason = getattr(rec, "close_reason", "") or live.close_reason
+    print(f"live stream: {len(data)} bytes, close {live.close_reason!r}")
+    return live if pos == len(data) else None
 
 
 def lbs_warnings(log_path):
@@ -180,7 +220,8 @@ def main():
     time.sleep(2)
 
     if not a.no_uplink:
-        env["TEST_SPECTATOR_LBS"] = f"127.0.0.1:{LBS_PORT}"
+        env["TEST_SPECTATOR_API"] = LIVE_API
+        env["TEST_SPECTATOR_TOKEN"] = UPLINK_TOKEN
     specs = []
     plan = [tuple(int(x) for x in p.split(":")) for p in a.spectators.split(",") if p]
     spec_config = [x for x in a.spectator_extra.split() if x != "--config"] if a.spectator_extra else []
@@ -205,25 +246,25 @@ def main():
     finally:
         for _, p in specs:
             p.kill()
+        live = fetch_live(header + ".live.pb")
         lbs.terminate()
 
     uplinks = []
     for p in range(1, lib.N + 1):
         with open(os.path.join(base, f"p{p}", "flycast.log"), encoding="utf-8", errors="replace") as fp:
-            if any("Start GdxsvSpectatorUplink Thread" in line for line in fp):
+            if any("live uplink ended" in line for line in fp):
                 uplinks.append(f"p{p}")
     print(f"uplink started on: {uplinks}")
 
     ok = True
-    live_path = header + ".live.pb"
     peers = []
     for p in range(1, lib.N + 1):
         path = os.path.join(base, f"p{p}", "data", "replays", "0123456.pb")
         if os.path.isfile(path):
             peers.append((f"p{p}", load_log(path)))
     recorded = None
-    if os.path.isfile(live_path) and peers:
-        recorded = compare_inputs(load_log(live_path), peers)
+    if live is not None and peers:
+        recorded = compare_inputs(live, peers)
     else:
         print("missing lbs recording or peer replays")
     ok &= recorded is not None
