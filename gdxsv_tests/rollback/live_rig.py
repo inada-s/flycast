@@ -98,11 +98,13 @@ def play_replay(s, base, name, replay, pov, exe, timeout=900):
 
 
 def fetch_live(path):
-    """The lobby's copy of the upload: header, then input appends and round snapshots. Returns an
-    object with inputs/start_msg_indexes/start_msg_randoms, or None if missing or malformed."""
+    """The lobby's copy of the upload: magic, then one zlib stream of records (type byte, u32 LE
+    length, payload). Returns an object with inputs/start_msg_indexes/start_msg_randoms, or None if
+    missing or malformed."""
     import struct
     import types
     import urllib.request
+    import zlib
     try:
         data = urllib.request.urlopen(f"{LIVE_API}/live_stream?battle_code=0123456", timeout=30).read()
     except OSError as e:
@@ -110,27 +112,32 @@ def fetch_live(path):
         return None
     with open(path, "wb") as fp:
         fp.write(data)
-    if data[:8] != b"GDXL\x01\x00\x00\x00":
+    if data[:4] != b"GDL1":
         print("live stream: bad magic")
         return None
+    try:
+        plain = zlib.decompressobj().decompress(data[4:])
+    except zlib.error as e:
+        print("live stream: bad zlib stream:", e)
+        return None
     live = types.SimpleNamespace(inputs=[], start_msg_indexes=[], start_msg_randoms=[], close_reason="")
-    pos, first = 8, True
-    while pos + 4 <= len(data):
-        (n,) = struct.unpack_from("<I", data, pos)
-        with open(path + ".rec", "wb") as fp:
-            fp.write(data[pos + 4:pos + 4 + n])
-        pos += 4 + n
-        rec = load_log(path + ".rec")
-        if first:
-            first = False
-            continue
-        live.inputs += list(rec.inputs)
-        if len(rec.start_msg_indexes):
+    pos = 0
+    while pos + 5 <= len(plain):
+        kind, n = struct.unpack_from("<BI", plain, pos)
+        body = plain[pos + 5:pos + 5 + n]
+        pos += 5 + n
+        if kind == 2:
+            live.inputs += list(struct.unpack_from(f"<{(n - 4) // 8}Q", body, 4))
+        elif kind == 3:
+            with open(path + ".rec", "wb") as fp:
+                fp.write(body)
+            rec = load_log(path + ".rec")
             live.start_msg_indexes = list(rec.start_msg_indexes)
             live.start_msg_randoms = list(rec.start_msg_randoms)
-        live.close_reason = getattr(rec, "close_reason", "") or live.close_reason
-    print(f"live stream: {len(data)} bytes, close {live.close_reason!r}")
-    return live if pos == len(data) else None
+        elif kind == 4:
+            live.close_reason = body[4:].decode("utf-8", "replace")
+    print(f"live stream: {len(data)} bytes, {len(plain) + 4} before compression, close {live.close_reason!r}")
+    return live if pos == len(plain) else None
 
 
 def lbs_warnings(log_path):

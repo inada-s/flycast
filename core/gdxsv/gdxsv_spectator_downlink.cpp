@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "gdxsv_spectator_downlink.h"
 
+#include <zlib.h>
+
 #include <algorithm>
 #include <chrono>
 
@@ -10,14 +12,14 @@
 #include "types.h"
 
 namespace {
-// The uplink writes at least every 2 s.
-constexpr int kStallMs = 15000;
+// The uplink writes every 333 ms.
+constexpr int kStallMs = 10000;
+// Both caps count inflated bytes: a small download may inflate to much.
 constexpr uint32_t kMaxRecordBytes = 1 << 20;
+constexpr size_t kMaxStreamBytes = 256u << 20;
 // Pause reading when emulation cannot drain the queue; TCP then holds the server back.
 constexpr size_t kMaxPendingRecords = 1024;
-constexpr size_t kMaxStreamBytes = 32 << 20;
 constexpr auto kGiveUp = std::chrono::seconds(30);
-constexpr int kMaxRecordInputs = 60 * 60;
 constexpr int kMaxRounds = 32;
 constexpr int32_t kMaxLogFileVersion = 20261023;
 
@@ -26,11 +28,25 @@ bool HeaderValid(const proto::BattleLogFile &h) {
 		   h.log_file_version() <= kMaxLogFileVersion && h.inputs_size() == 0 && h.close_reason().empty();
 }
 
-bool RecordValid(const proto::BattleLogFile &r) {
-	return r.inputs_size() <= kMaxRecordInputs && r.start_msg_indexes_size() <= kMaxRounds &&
-		   r.start_msg_indexes_size() == r.start_msg_randoms_size() && r.round_data_size() <= kMaxRounds && r.users_size() == 0 &&
-		   r.patches_size() == 0;
+bool RoundsValid(const proto::BattleLogFile &r) {
+	return r.start_msg_indexes_size() <= kMaxRounds && r.start_msg_indexes_size() == r.start_msg_randoms_size() &&
+		   r.round_data_size() <= kMaxRounds && r.inputs_size() == 0 && r.users_size() == 0 && r.patches_size() == 0 &&
+		   r.close_reason().empty();
 }
+
+uint32_t GetU32(const char *p) {
+	uint32_t v = 0;
+	for (int i = 0; i < 4; ++i) v |= static_cast<uint32_t>(static_cast<uint8_t>(p[i])) << (8 * i);
+	return v;
+}
+
+struct Inflater {
+	z_stream z{};
+	bool ok = inflateInit(&z) == Z_OK;
+	~Inflater() {
+		if (ok) inflateEnd(&z);
+	}
+};
 }  // namespace
 
 void GdxsvSpectatorDownlink::Start(const std::string &api_url, const std::string &battle_code) {
@@ -95,49 +111,58 @@ bool GdxsvSpectatorDownlink::DrainInto(proto::BattleLogFile *log_file, bool *bac
 }
 
 void GdxsvSpectatorDownlink::ThreadMain(std::string url) {
+	std::string head;
 	std::string buf;
 	size_t total = 0;
-	bool magic = false;
+	size_t inflated = 0;
 	bool closed = false;
 	bool bad = false;
+	Inflater z;
 	auto last_data = std::chrono::steady_clock::now();
-	auto on_data = [&](const uint8_t *data, size_t size) {
-		last_data = std::chrono::steady_clock::now();
-		total += size;
-		if (kMaxStreamBytes < total) {
-			WARN_LOG(COMMON, "live downlink: stream over %zu bytes", kMaxStreamBytes);
-			bad = true;
-			return false;
-		}
-		buf.append(reinterpret_cast<const char *>(data), size);
+	const auto fail = [&](const char *why) {
+		WARN_LOG(COMMON, "live downlink: %s", why);
+		bad = true;
+		return false;
+	};
+	const auto parse = [&]() {
 		size_t pos = 0;
-		if (!magic) {
-			if (buf.size() < sizeof(kGdxsvLiveMagic)) return true;
-			if (buf.compare(0, sizeof(kGdxsvLiveMagic), kGdxsvLiveMagic, sizeof(kGdxsvLiveMagic)) != 0) {
-				WARN_LOG(COMMON, "live downlink: unknown stream format");
-				bad = true;
-				return false;
-			}
-			magic = true;
-			pos = sizeof(kGdxsvLiveMagic);
-		}
-		while (running_ && !closed && 4 <= buf.size() - pos) {
-			uint32_t len = 0;
-			for (int i = 0; i < 4; ++i) len |= static_cast<uint32_t>(static_cast<uint8_t>(buf[pos + i])) << (8 * i);
-			if (kMaxRecordBytes < len) {
-				WARN_LOG(COMMON, "live downlink: record of %u bytes", len);
-				bad = true;
-				return false;
-			}
-			if (buf.size() - pos - 4 < len) break;
+		while (running_ && !closed && kGdxsvLiveRecordHead <= buf.size() - pos) {
+			const uint8_t type = static_cast<uint8_t>(buf[pos]);
+			const uint32_t len = GetU32(buf.data() + pos + 1);
+			if (kMaxRecordBytes < len) return fail("record too large");
+			if (kMaxStreamBytes - inflated < kGdxsvLiveRecordHead + len) return fail("stream too large");
+			if (buf.size() - pos - kGdxsvLiveRecordHead < len) break;
+			const char *p = buf.data() + pos + kGdxsvLiveRecordHead;
+			inflated += kGdxsvLiveRecordHead + len;
+			pos += kGdxsvLiveRecordHead + len;
+			if (type == kGdxsvLiveKeepAlive) continue;
 			proto::BattleLogFile record;
-			if (!record.ParseFromArray(buf.data() + pos + 4, static_cast<int>(len)) ||
-				!(have_header_ ? RecordValid(record) : HeaderValid(record))) {
-				WARN_LOG(COMMON, "live downlink: bad record");
-				bad = true;
-				return false;
+			if (!have_header_) {
+				if (type != kGdxsvLiveHeader || !record.ParseFromArray(p, static_cast<int>(len)) || !HeaderValid(record))
+					return fail("bad header");
+				std::lock_guard<std::mutex> lock(mtx_);
+				header_ = std::move(record);
+				have_header_ = true;
+				continue;
 			}
-			pos += 4 + len;
+			if (type == kGdxsvLiveInputs) {
+				if (len < 4 || GetU32(p) != kGdxsvLiveFrameBytes || (len - 4) % kGdxsvLiveFrameBytes != 0)
+					return fail("bad inputs");
+				for (size_t i = 4; i < len; i += kGdxsvLiveFrameBytes) {
+					uint64_t input = 0;
+					for (int b = 0; b < 8; ++b) input |= static_cast<uint64_t>(static_cast<uint8_t>(p[i + b])) << (8 * b);
+					record.add_inputs(input);
+				}
+			} else if (type == kGdxsvLiveRounds) {
+				if (!record.ParseFromArray(p, static_cast<int>(len)) || !RoundsValid(record)) return fail("bad rounds");
+			} else if (type == kGdxsvLiveEnd) {
+				if (len < 4) return fail("bad end");
+				record.set_disconnect_user_index(static_cast<int32_t>(GetU32(p)));
+				record.set_close_reason(len == 4 ? std::string("unknown") : std::string(p + 4, len - 4));
+				closed = true;
+			} else {
+				continue;
+			}
 			while (running_) {
 				{
 					std::lock_guard<std::mutex> lock(mtx_);
@@ -146,17 +171,35 @@ void GdxsvSpectatorDownlink::ThreadMain(std::string url) {
 				gdxsv_sleep_us(5000);
 			}
 			std::lock_guard<std::mutex> lock(mtx_);
-			if (!have_header_) {
-				header_ = std::move(record);
-				header_.clear_inputs();
-				header_.clear_close_reason();
-				have_header_ = true;
-			} else {
-				closed = !record.close_reason().empty();
-				pending_.push_back(std::move(record));
-			}
+			pending_.push_back(std::move(record));
 		}
 		buf.erase(0, pos);
+		return true;
+	};
+	auto on_data = [&](const uint8_t *data, size_t size) {
+		last_data = std::chrono::steady_clock::now();
+		total += size;
+		if (head.size() < sizeof(kGdxsvLiveMagic)) {
+			const size_t take = std::min(size, sizeof(kGdxsvLiveMagic) - head.size());
+			head.append(reinterpret_cast<const char *>(data), take);
+			data += take;
+			size -= take;
+			if (head.size() < sizeof(kGdxsvLiveMagic)) return true;
+			if (head.compare(0, head.size(), kGdxsvLiveMagic, sizeof(kGdxsvLiveMagic)) != 0) return fail("unknown stream format");
+			if (!z.ok) return fail("inflateInit failed");
+		}
+		z.z.next_in = const_cast<Bytef *>(data);
+		z.z.avail_in = static_cast<uInt>(size);
+		char out[16384];
+		for (;;) {
+			z.z.next_out = reinterpret_cast<Bytef *>(out);
+			z.z.avail_out = sizeof(out);
+			const int rc = inflate(&z.z, Z_NO_FLUSH);
+			if (rc != Z_OK && rc != Z_BUF_ERROR && rc != Z_STREAM_END) return fail("bad zlib stream");
+			buf.append(out, sizeof(out) - z.z.avail_out);
+			if (!parse()) return false;
+			if (rc == Z_STREAM_END || z.z.avail_out != 0) break;
+		}
 		return running_ && !closed;
 	};
 	int status = 0;

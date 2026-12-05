@@ -13,11 +13,23 @@
 #include "gdxsv_http_stream.h"
 
 // Uploads the battle for live spectators as one streamed POST to the lobby's
-// live_stream API. The body is kGdxsvLiveMagic, then a sequence of records, each a u32 little-endian
-// length and a BattleLogFile: the first holds the header (disk, users, rule,
-// patches), later ones the inputs that follow, the round starts and results
-// whenever they change (all of them), and the close reason in the last.
-constexpr char kGdxsvLiveMagic[8] = {'G', 'D', 'X', 'L', 1, 0, 0, 0};
+// live_stream API. The body is kGdxsvLiveMagic, then one zlib stream, flushed
+// every tick, of records: a type byte, a u32 little-endian payload length, the
+// payload.
+constexpr char kGdxsvLiveMagic[4] = {'G', 'D', 'L', '1'};
+enum : uint8_t {
+	kGdxsvLiveKeepAlive = 0,
+	// A BattleLogFile with the disk, users, rule and patches.
+	kGdxsvLiveHeader = 1,
+	// A u32 little-endian frame size (8), then whole frames: packed inputs, u64 little-endian.
+	kGdxsvLiveInputs = 2,
+	// A BattleLogFile with all round starts and results so far; replaces the one before.
+	kGdxsvLiveRounds = 3,
+	// An i32 little-endian disconnected user index (-1: none), then the close reason.
+	kGdxsvLiveEnd = 4,
+};
+constexpr size_t kGdxsvLiveRecordHead = 5;
+constexpr uint32_t kGdxsvLiveFrameBytes = 8;
 
 class GdxsvSpectatorUplink {
    public:
@@ -44,6 +56,8 @@ class GdxsvSpectatorUplink {
 		bool rounds_changed = false;
 		std::string close_reason;
 		int32_t disconnect_user_index = -1;
+		size_t plain_bytes = 0;
+		size_t wire_bytes = 0;
 	};
 
 	bool NextBody(std::string *out);
