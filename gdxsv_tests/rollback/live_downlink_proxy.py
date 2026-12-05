@@ -1,6 +1,6 @@
 """Downlink impairment for live_rig.py --impair: listens on 127.0.0.2 and forwards to the
-lobby on 127.0.0.1. Lobby TCP passes through; lobby->spectator UDP datagrams and HTTP
-stream bytes are delayed by base + U(0, jitter) ms. A 'loss' drops a datagram, or holds a
+lobby on 127.0.0.1. Lobby TCP passes through; lobby->spectator HTTP
+stream bytes are delayed by base + U(0, jitter) ms. A 'loss' holds a
 stream chunk (and everything after it) for hold ms, as a TCP retransmit would.
 Spectator->lobby traffic is not impaired."""
 import argparse
@@ -20,7 +20,7 @@ ap.add_argument("--hold-ms", type=float, default=250)
 ap.add_argument("--seed", type=int, default=1)
 
 def max_delay_ms(a):
-    """The longest extra delay one byte or datagram can get."""
+    """The longest extra delay one byte can get."""
     return a.base_ms + a.jitter_ms + (a.hold_ms if 0 < a.loss else 0)
 
 
@@ -28,7 +28,7 @@ def serve(a):
     LISTEN, UP = "127.0.0.2", "127.0.0.1"
     rng = random.Random(a.seed)
     lock = threading.Lock()
-    stats = {"udp_in": 0, "udp_drop": 0, "tcp_chunks": 0, "tcp_hold": 0}
+    stats = {"tcp_chunks": 0, "tcp_hold": 0}
 
 
     def delay():
@@ -97,43 +97,8 @@ def serve(a):
             threading.Thread(target=pipe, args=(c, u, False), daemon=True).start()
             threading.Thread(target=pipe, args=(u, c, impaired), daemon=True).start()
 
-
-    def udp(port):
-        ls = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        ls.bind((LISTEN, port))
-        ups = {}
-
-        def back(u, client):
-            while True:
-                try:
-                    b = u.recv(65536)
-                except OSError:
-                    return
-                with lock:
-                    stats["udp_in"] += 1
-                    if rng.random() < a.loss:
-                        stats["udp_drop"] += 1
-                        continue
-                    d = delay()
-                sched.put(time.perf_counter() + d, lambda b=b: ls.sendto(b, client))
-
-        while True:
-            try:
-                b, client = ls.recvfrom(65536)
-            except OSError:
-                continue
-            u = ups.get(client)
-            if u is None:
-                u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                u.connect((UP, port))
-                ups[client] = u
-                threading.Thread(target=back, args=(u, client), daemon=True).start()
-            u.send(b)
-
-
     threading.Thread(target=tcp, args=(a.lobby_port, False), daemon=True).start()
     threading.Thread(target=tcp, args=(a.http_port, True), daemon=True).start()
-    threading.Thread(target=udp, args=(a.lobby_port,), daemon=True).start()
     print("proxy up", vars(a), flush=True)
     while True:
         time.sleep(10)
