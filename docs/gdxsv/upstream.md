@@ -118,6 +118,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/cfg/option.cpp` |  | XInput and DirectInput switches |
 | `core/cfg/option.h` |  | core/gdxsv/gdxsv_emu_hooks.h |
 | `core/cfg/option.h` |  | options the fork fixes |
+| `core/cfg/option.h` | `Option::isOverridden` | the battle settings pin restores the overridden state after a battle |
 | `core/cfg/option.h` |  | an option, not a constant |
 | `core/cfg/option.h` |  | fixed frame rate limiter |
 | `core/cfg/option.h` |  | XInput and DirectInput switches |

@@ -10,12 +10,18 @@ class GdxsvBattleSettings {
 	bool Pending(bool in_battle) const;
 
    private:
+	template <typename T>
+	struct Saved {
+		T value{};
+		bool overridden = false;
+	};
+
 	bool Pin();
 	void Restore();
 
 	bool active_ = false;
-	bool dynarec_ = true;
-	int sh4_clock_ = 200;
-	bool dsp_ = false;
-	int skip_frame_ = 0;
+	Saved<bool> dynarec_;
+	Saved<int> sh4_clock_;
+	Saved<bool> dsp_;
+	Saved<int> skip_frame_;
 };
