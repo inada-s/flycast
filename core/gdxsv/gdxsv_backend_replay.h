@@ -12,13 +12,6 @@
 #include "mcs_message.h"
 #include "types.h"
 
-// LBS's lobby port, shared by TCP lobby traffic and the spectator UDP
-// channel (see serveUDP in lbs.go). A normal client never needs it spelled
-// out: the game itself supplies the port via gdx_rpc's SOCK_OPEN request
-// (see Gdxsv::HandleRPC), and only the host comes from config. A spectator
-// never runs that lobby-connect flow, so it has nothing to read it from.
-constexpr int kGdxsvLbsPort = 9876;
-
 // Mock network implementation to replay local battle log
 class GdxsvBackendReplay {
    friend class GdxsvReplayInputTest;
@@ -42,10 +35,8 @@ class GdxsvBackendReplay {
 	bool StartFile(const char* path, int pov);
 	bool StartBuffer(const std::vector<u8>& buf, int pov);
 
-	// Starts Live Spectate: subscribes to LBS's spectator UDP channel,
-	// bootstraps from the header it sends, and then plays back like a normal
-	// buffer replay - except it holds at the live edge for more data instead
-	// of stopping when it catches up.
+	// Live spectating: reads the battle as it is streamed (gdxsv:LiveApiUrl) and plays it like a buffer
+	// replay, holding at the live edge for more input instead of stopping.
 	bool StartLive(const std::string& host, const std::string& battle_code, int pov);
 	// 4-player Live Spectate guest: plays the battle the host relays through
 	// the session instead of talking to LBS.
@@ -340,6 +331,8 @@ class GdxsvBackendReplay {
 	u32 next_frames_ = 0;
 	u32 deliver_last_frame_ = 0xffffffffu;
 	int deliver_this_frame_ = 0;
+	// Live: key_msg_count_ of a game input request that found no input or hit the intake cap; -1 if none.
+	int live_unanswered_frame_ = -1;
 
 	// Local multi-instance sync, which holds several spectators on one machine
 	// to the same frame. Inactive unless gdxsv:SpectateSyncGroup is set.

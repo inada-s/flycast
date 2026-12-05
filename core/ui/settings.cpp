@@ -123,8 +123,10 @@ static void gui_settings_advanced()
         ImGui::SameLine();
         ShowHelpMarker(T("Log debug information to flycast.log"));
 #ifdef SENTRY_UPLOAD
+        // gdxsv: what a gdxsv crash report contains
         OptionCheckbox(T("Automatically Report Crashes"), config::UploadCrashLogs,
-        		T("Automatically upload crash reports to sentry.io to help in troubleshooting. No personal information is included."));
+        		T("Automatically upload crash reports to sentry.io to help in troubleshooting. A report contains the crash dump, "
+        		  "the last log lines, your settings without the login key, your gdxsv user ID and a hashed ID of this computer."));
 #endif
     }
 

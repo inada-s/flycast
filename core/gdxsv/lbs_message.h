@@ -196,18 +196,30 @@ struct LbsMessage {
 	}
 
 	u8 Read8() {
+		if (int(body.size()) - reading < 1) {
+			reading = int(body.size());
+			return 0;
+		}
 		u8 v = body[reading];
 		reading++;
 		return v;
 	}
 
 	u16 Read16() {
+		if (int(body.size()) - reading < 2) {
+			reading = int(body.size());
+			return 0;
+		}
 		u16 v = u16(body[reading]) << 8 | u16(body[reading + 1]);
 		reading += 2;
 		return v;
 	}
 
 	u32 Read32() {
+		if (int(body.size()) - reading < 4) {
+			reading = int(body.size());
+			return 0;
+		}
 		u32 v = u32(body[reading]) << 24 | u32(body[reading + 1]) << 16 | u32(body[reading + 2]) << 8 | body[reading + 3];
 		reading += 4;
 		return v;
