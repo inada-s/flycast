@@ -196,7 +196,6 @@ std::string url_origin(const std::string& url) {
 	return url.substr(0, url.find('/', scheme_end + 3));
 }
 
-// A replay URL from the replay list: the replay bucket, or the replay API's own server.
 bool replay_url_allowed(const std::string& url) {
 	static const std::string kReplayBucket = "https://storage.googleapis.com/gdxsv/replays/";
 	if (url.find("..") != std::string::npos || url.find('\\') != std::string::npos) return false;
@@ -422,7 +421,7 @@ void gdxsv_replay_draw_info(const std::string& battle_code, const std::string& g
 			button_label += four_screen							? "###replay-four-screen"
 							: pov_mode == GdxsvPovMode::GodsEye ? "###replay-gods-eye"
 																: "###replay-single-screen";
-			ImGui::BeginDisabled(!playable || !disabled_hint.empty() || pending_replay_start.has_value());
+			ImGui::BeginDisabled(!playable || !disabled_hint.empty() || gdxsv_replay_fetch_busy());
 			if (ImGui::ButtonEx(button_label.c_str(), button_size))
 				gdxsv_start_replay(replay_dst, pov, four_screen, pov_mode);
 			ImGui::EndDisabled();
@@ -2035,6 +2034,7 @@ static bool start_live_battle(const std::string& battle_code, int pov, bool four
 }
 
 void gdxsv_start_live_spectate(const std::string& battle_code, int pov, bool four_screen, GdxsvPovMode pov_mode) {
+	if (gdxsv_replay_fetch_busy()) return;
 	live_autoplay_stop();
 	if (start_live_battle(battle_code, pov, four_screen)) {
 		// A battle the viewer picks opens in the POV mode picked, after the slot-99 load that can apply the command line's;
@@ -2161,7 +2161,7 @@ static bool finish_replay_start() {
 		cancel_return_state();
 	} else {
 		// Report video-sharing failures without loading a single-screen replay.
-		std::vector<uint8_t> hosted_replay = fetched.replay;
+		std::vector<uint8_t> hosted_replay = std::move(fetched.replay);
 		std::string video_error;
 		if (four_screen && gdxsv_multi_pov_begin_host_session(replay_file, hosted_replay, &video_error)) {
 			dc_loadstate(99);
@@ -2197,11 +2197,15 @@ static bool finish_replay_start() {
 }
 
 void gdxsv_replay_start_tick() {
-	if (!pending_replay_start) return;
+	if (!pending_replay_start) {
+		GdxsvReplayFetchResult dropped;
+		gdxsv_replay_fetch_take(dropped);
+		return;
+	}
 	if (pending_replay_start->from_test) {
 		if (finish_replay_start() && gui_state == GuiState::Closed) emu.start();
 	} else if (gui_state != GuiState::GdxsvReplay) {
-		gdxsv_replay_fetch_cancel();
+		gdxsv_replay_fetch_drop();
 		pending_replay_start.reset();
 	}
 }

@@ -37,7 +37,7 @@ void gdxsv_end_replay(std::string error = {}, bool user_exit = false);
 // game is online, the replay whose path it holds ("four_screen <path>": on four screens) starts as
 // from the menu and the replay browser, or is refused where the menu would not open or the button is
 // disabled.
+void gdxsv_test_start_replay_tick();
 // Finishes or drops a replay start whose downloads ran on the worker. UI thread.
 void gdxsv_replay_start_tick();
-void gdxsv_test_start_replay_tick();
 void gdxsv_replay_select_dialog();

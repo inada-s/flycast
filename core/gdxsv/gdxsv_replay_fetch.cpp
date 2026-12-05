@@ -59,11 +59,14 @@ bool gdxsv_replay_fetch_busy() { return fetch.worker.joinable(); }
 
 bool gdxsv_replay_fetch_take(GdxsvReplayFetchResult& out) {
 	if (!fetch.worker.joinable() || !fetch.done) return false;
+	const bool dropped = fetch.cancel;
 	join();
-	out = std::move(fetch.result);
+	if (!dropped) out = std::move(fetch.result);
 	fetch.result = {};
-	return true;
+	return !dropped;
 }
+
+void gdxsv_replay_fetch_drop() { fetch.cancel = true; }
 
 void gdxsv_replay_fetch_cancel() {
 	fetch.cancel = true;
