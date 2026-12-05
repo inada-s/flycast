@@ -25,7 +25,7 @@ python gdxsv_tests/rollback/run_suite.py --rom ... --jobs 3                  # c
 - Output goes to `gdxsv_tests/rollback/out/<case>/p1..p4/` (on Windows: `flycast.log`, `data/hashlog.txt`;
   the layout per OS is in `gdxsv_tests/lib/emu.py`). Copied executables (Windows) are deleted after each
   match. `out/summary.json` holds the results.
-- The whole default set takes about 36 minutes. Windowed cases (B2, C1, C3) open four emulator
+- The whole default set takes about 38 minutes. Windowed cases (B2, C1, C3) open four emulator
   windows, and audio is muted. C1 is Windows only.
 - The exit code is 1 if any case fails. `INCONCLUSIVE` means the situation a case looks for did not
   happen in that run (for example, no rollback crossed a timesync skip). Rerun it.
@@ -53,6 +53,8 @@ A failed ROM load still exits with code 0, so the suite checks the logs, not the
 | C1 | Peer drops mid-battle | windowed, stat OSD on; peer 4 killed 10 s into the battle, `Process.Responding` of the others sampled for 40 s | no sample not responding; peers 1-3 close the session |
 | C2 | GGPO session start times out | peer 4 killed 5 s into the ping test; 3 runs | peers 1-3 log `StartNetwork timeout` and close, no crash |
 | C3 | Re-battle cancel ends the match | `RAND_MASK=06F6`, `MAXREBATTLE=3`, `GGPO_TEST_LOG=1`; headless and windowed | all peers enter scene 4/3 on the same frame and are in CloseWait at 4/4; common checks |
+| C4 | A peer stalls but keeps sending | `GGPO_TEST_STALL_FRAME=1200` on peer 4 | peers 1-3 log `prediction barrier not reached`, then stop with `GGPO error`; no other error |
+| C5 | A state fails to load | `GGPO_TEST_LOAD_FAIL=1` on peer 1 | peer 1 logs `load_game_state failed`, then stops with `GGPO error` (the process keeps running); no other error |
 | D1 | Malformed packets | ~45 s of `fuzz.py` during the battle (oversized AppData/Input, truncated, unknown types, bogus relays), `GGPO_TEST_LOG=1` | a peer logs `RBKTEST malformed drop` (relayed malformed AppData); common checks |
 | D2 | Relay in use | `TEST_RELAY=single` | p1 picks the relay (`Relay:1`), p2 forwards, common checks |
 | D3 | Relay loop | `TEST_RELAY=loop` | peers 1 and 2 cut the loop (a few `relay drop-return-to-sender` lines, not a flood), no crash; session start times out as expected |
@@ -84,6 +86,8 @@ These do nothing unless set.
 | `TEST_GGPO_DELAY` | Fixed input delay in frames instead of one derived from the ping test, so a large `GGPO_NETWORK_DELAY` means deep prediction rather than more delay | local test |
 | `TEST_FAKE_TIMESYNC` | Peer 0 takes a timesync skip every K frames (K = value), as a peer whose clock runs fast does. Peers on one machine rarely get them | local test |
 | `GGPO_TEST_NO_REBATTLE_CANCEL` | The re-battle-cancel scene does not close the match | local test |
+| `GGPO_TEST_STALL_FRAME=<frame>` | From that frame on, the peer keeps pumping GGPO (it still sends) but does not advance | gdxsv GGPO session |
+| `GGPO_TEST_LOAD_FAIL` | The first rollback state load fails | any GGPO session |
 | `TEST_SPECTATOR_API`, `TEST_SPECTATOR_TOKEN` | The uplink peer streams its confirmed inputs over HTTP to this lobby API URL with this upload token (a local `gdxsv lbs` started with `-live_test_battle=<battle code>:<session id>:<token>`) | local test |
 | `TEST_SPECTATOR_UPLINK` | Which peer streams (peer number, default 1), or `all` for every peer | local test |
 | `TEST_UPLINK_ROUND_DELAY` | Sends round starts N frames late, so spectators reach StartMsg before the round's start index | local test |

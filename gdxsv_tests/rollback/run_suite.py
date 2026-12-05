@@ -244,6 +244,33 @@ def c3_rebattle_cancel(s: Settings) -> Result:
     return verdict(bad, notes)
 
 
+def _stopped(p: lib.Peer, sign: str) -> List[str]:
+    """The session ended on sign with the GGPO error stop, the process still running."""
+    stop = "Flycast has stopped: GGPO error"
+    at = p.log.find(sign)
+    if at < 0:
+        return [f"p{p.index}: no '{sign}'"]
+    bad = [] if stop in p.log[at:] else [f"p{p.index}: no '{stop}' after '{sign}'"]
+    return bad + [f"p{p.index}: {e.strip()}" for e in p.errors if stop not in e][:3]
+
+
+def c4_peer_stall(s: Settings) -> Result:
+    m = lib.run_match(s, "C4", [s.exe] * 4, DELAYS, timeout=90, stall_sec=600,
+                      env={"GGPO_TEST_LOG": "1"}, peer_env={4: {"GGPO_TEST_STALL_FRAME": "1200"}})
+    if "RBKTEST stall" not in m.peers[3].log:
+        return INCONCLUSIVE, ["p4 never stalled"]
+    bad = []
+    for p in m.peers[:3]:
+        bad += _stopped(p, "prediction barrier not reached")
+    return verdict(bad, [summary(m)])
+
+
+def c5_load_fail(s: Settings) -> Result:
+    m = lib.run_match(s, "C5", [s.exe] * 4, DELAYS, timeout=45, stall_sec=600,
+                      env={"GGPO_TEST_LOG": "1"}, peer_env={1: {"GGPO_TEST_LOAD_FAIL": "1"}})
+    return verdict(_stopped(m.peers[0], "load_game_state failed"), [summary(m)])
+
+
 # --- D. Network robustness ---------------------------------------------------
 
 def d1_fuzz(s: Settings) -> Result:
@@ -523,6 +550,8 @@ CASES: Dict[str, Tuple[str, Callable[[Settings], Result], int, bool]] = {
     "C1": ("peer drops mid-battle, windows stay responsive", c1_peer_drop, 3, False),
     "C2": ("GGPO session start times out, x3", c2_start_timeout, 3, False),
     "C3": ("re-battle cancel ends the match (4/3 -> 4/4)", c3_rebattle_cancel, 3, False),
+    "C4": ("peer stalls but keeps sending: the others end the session", c4_peer_stall, 2, False),
+    "C5": ("a state that fails to load ends the session", c5_load_fail, 1, False),
     "D1": ("malformed packet fuzzing during a match", d1_fuzz, 1, False),
     "D2": ("relay path in use", d2_relay, 1, False),
     "D3": ("relay loop is cut", d3_relay_loop, 2, False),
