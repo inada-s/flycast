@@ -17,6 +17,7 @@ Option<int> GdxMinDelay("MinDelay", 2, "gdxsv");
 Option<float> GdxRollbackBudget("RollbackBudget", 1.f, "gdxsv");
 Option<bool> GdxSaveReplay("SaveReplay", true, "gdxsv");
 Option<bool> GdxUploadReplay("UploadReplay", true, "gdxsv");
+Option<bool, false> GdxCrashReportAsked("CrashReportAsked", false, "gdxsv");
 Option<std::string, false> GdxReplayPath("ReplayPath", "", "gdxsv");
 Option<bool> GdxSkipRenderingHack("SkipRenderingHack", true, "gdxsv");
 Option<bool> GdxSlowIdleLoopHack("SlowIdleLoopHack", true, "gdxsv");

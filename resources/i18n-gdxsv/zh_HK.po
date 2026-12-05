@@ -229,6 +229,21 @@ msgstr "儲存網絡對戰嘅重播檔案到重播資料夾。"
 msgid "Upload Replay"
 msgstr "上載 Replay"
 
+msgid "Crash report"
+msgstr "當機報告"
+
+msgid "Flycast stopped unexpectedly last time. Send a crash report to help fix it?"
+msgstr "Flycast 上次意外終止。要傳送當機報告協助修正嗎？"
+
+msgid "A report contains the crash dump, the last log lines, your settings, your gdxsv user ID and a hashed ID of this computer. It is sent to sentry.io. Your answer is kept for later crashes; change it with Automatically Report Crashes in the Advanced settings."
+msgstr "報告包含當機傾印、最後的記錄、你的設定、你的 gdxsv 用戶 ID 及這部電腦經雜湊處理的 ID，會傳送到 sentry.io。你的選擇會用於之後的當機；可在進階設定的「Automatically Report Crashes」更改。"
+
+msgid "Send"
+msgstr "傳送"
+
+msgid "Don't Send"
+msgstr "不傳送"
+
 msgid "Automatically upload the replay file after save"
 msgstr "上載網絡對戰嘅重播檔案。"
 

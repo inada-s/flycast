@@ -263,6 +263,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/oslib/oslib.cpp` | `os_UpdateInputState` | include `gdxsv/gdxsv_emu_hooks.h` |
 | `core/oslib/oslib.cpp` | `registerCrash` | `gdxsv_crash_append_log` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_is_multi_pov_guest` |
+| `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_crash_upload_deferred`: the dumps wait for the main-menu question |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_crash_append_tag` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `emu.cfg` attached as the copy `gdxsv_crash_config_copy` writes, removed after the upload |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | no `http::term()`: it ran on its own thread at start and closed the shared WinINet handle under the boxart scraper, which never initializes again |
