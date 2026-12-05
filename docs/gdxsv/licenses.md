@@ -1,6 +1,6 @@
 # Licenses of bundled code
 
-The release executables are linked statically: every library below ships inside them.
+The Windows executable is linked statically: every library below ships inside it. The macOS app and the Linux AppImage also carry the shared libraries listed in their sections.
 Flycast itself: GPL-2.0-or-later ([LICENSE](../../LICENSE), source headers).
 
 Windows list: object files and link libraries of the `flycast` target in a MinGW
@@ -69,6 +69,7 @@ macOS and Linux build the same in-tree sources; what they add is listed below fr
 
 | Component | Source | License |
 |---|---|---|
+| Syphon | `core/deps/Syphon`, static (text: `License.txt`) | BSD-3-Clause |
 | MoltenVK | `libMoltenVK.dylib` in `Contents/Frameworks` (`MOLTENVK_DYLIB`) | Apache-2.0 |
 | LLVM OpenMP runtime | `shell/apple/libomp.rb`, static | Apache-2.0 WITH LLVM-exception |
 | libpng | `shell/apple/libpng-flycast.rb`, static, found by FreeType's optional PNG support | libpng-2.0 |
