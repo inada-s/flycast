@@ -118,6 +118,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/cfg/option.cpp` |  | XInput and DirectInput switches |
 | `core/cfg/option.h` |  | core/gdxsv/gdxsv_emu_hooks.h |
 | `core/cfg/option.h` |  | options the fork fixes |
+| `core/cfg/option.h` | `Option::isOverridden` | the battle settings pin restores the overridden state after a battle |
 | `core/cfg/option.h` |  | an option, not a constant |
 | `core/cfg/option.h` |  | fixed frame rate limiter |
 | `core/cfg/option.h` |  | XInput and DirectInput switches |
@@ -196,6 +197,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/log/LogManager.cpp` |  | include `gdxsv/gdxsv_multi_pov.h` |
 | `core/log/LogManager.cpp` | `LogManager::UpdateConfig` | `gdxsv_multi_pov_log_file_name` |
 | `core/lua/lua.cpp` | `luaRegister` | these stop the emulator, so they run on the UI thread. |
+| `core/lua/lua.cpp` | `writeMemory`, `CONFIG_ACCESSORS`, `memory.write*` | no setting change and no guest memory write while `gdxsv_is_lobby_battle()` |
 | `core/network/ggpo.cpp` |  | pages restored by load_game_state |
 | `core/network/ggpo.cpp` |  | skip frames, rollback seek and extra input of the gdxsv session |
 | `core/network/ggpo.cpp` | `getLocalInput` | `gdxsv_enabled` |

@@ -35,6 +35,7 @@ class GdxsvBackendRollback {
 	void OnNextFrame();
 	void OnVBlank();
 	bool StartLocalTest(const char *param);
+	bool IsLocalTest() const { return is_local_test_; }
 	void Prepare(const proto::P2PMatching &matching, int port);
 	void Open();
 	void Close();

@@ -98,6 +98,8 @@ bool Gdxsv::InBattlePlay() const {
 		   kBannerFrames <= gdxsv_ReadMem32(battle_frame) && gdxsv_ReadMem8(win_team) == 0;
 }
 
+bool Gdxsv::InLobbyBattle() const { return InGame() && !(netmode_ == NetMode::McsRollback && rollback_net_.IsLocalTest()); }
+
 bool Gdxsv::IsOnline() const {
 	return enabled_ &&
 		   (netmode_ == NetMode::McsUdp || netmode_ == NetMode::McsRollback || netmode_ == NetMode::Lbs || lbs_net_.IsConnected());
@@ -150,6 +152,7 @@ void Gdxsv::Reset(bool loading_state) {
 	udp_net_.Reset();
 	rollback_net_.Reset();
 	replay_net_.Reset();
+	battle_settings_.Reset();
 	netmode_ = NetMode::Offline;
 	http::init();
 	settings.gdxsv.disk = 0;
@@ -441,9 +444,9 @@ void Gdxsv::HookVBlank() {
 		rollback_net_.OnVBlank();
 	}
 	// With neither GGPO nor a replay, the SH4 runs on across frames (threaded rendering), so HookNextFrame only
-	// runs when something stops it. Stop it for a widescreen change: the patch then goes in between SH4 runs, as on
-	// every frame otherwise.
-	if (!ggpo::active() && netmode_ != NetMode::Replay && WidescreenPatchChanged()) {
+	// runs when something stops it. Stop it for a widescreen change or a battle settings pin: they then go in between
+	// SH4 runs, as on every frame otherwise.
+	if (!ggpo::active() && netmode_ != NetMode::Replay && (WidescreenPatchChanged() || battle_settings_.Pending(InGame()))) {
 		emu.getSh4Executor()->Stop();
 	}
 }
@@ -464,6 +467,7 @@ void Gdxsv::HookNextFrame() {
 	if (netmode_ == NetMode::Replay) {
 		gdxsv.replay_net_.OnNextFrame();
 	}
+	battle_settings_.Update(InGame());
 	gdxsv_camera_next_frame(disk_, netmode_ == NetMode::Replay, replay_net_.Ended());
 	// A seek in OnNextFrame can restore the stock sound descriptor.
 	WriteWarningSoundVolume();

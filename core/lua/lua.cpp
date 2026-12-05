@@ -32,6 +32,7 @@
 #include "hw/maple/maple_if.h"
 #include "stdclass.h"
 #include "imgui.h"
+#include "gdxsv/gdxsv_emu_hooks.h"
 
 namespace lua
 {
@@ -109,6 +110,13 @@ void overlay()
 }
 
 template<typename T>
+static void writeMemory(u32 address, T data)
+{
+	if (!gdxsv_is_lobby_battle())
+		addrspace::writet<T>(address, data);
+}
+
+template<typename T>
 static LuaRef readMemoryTable(u32 address, int count, lua_State* L)
 {
 	LuaRef t(L);
@@ -131,7 +139,8 @@ static T get ## Config() {			\
 template<typename T>				\
 static void set ## Config(T v)		\
 {									\
-	config::Config.set(v);			\
+	if (!gdxsv_is_lobby_battle())	\
+		config::Config.set(v);		\
 }
 
 // General
@@ -587,10 +596,11 @@ static void luaRegister(lua_State *L)
 				.addFunction("readTable16", readMemoryTable<u16>)
 				.addFunction("readTable32", readMemoryTable<u32>)
 				.addFunction("readTable64", readMemoryTable<u64>)
-				.addFunction("write8", addrspace::writet<u8>)
-				.addFunction("write16", addrspace::writet<u16>)
-				.addFunction("write32", addrspace::writet<u32>)
-				.addFunction("write64", addrspace::writet<u64>)
+				// gdxsv: no guest memory writes while an online battle runs
+				.addFunction("write8", writeMemory<u8>)
+				.addFunction("write16", writeMemory<u16>)
+				.addFunction("write32", writeMemory<u32>)
+				.addFunction("write64", writeMemory<u64>)
 			.endNamespace()
 
 			.beginNamespace("input")
