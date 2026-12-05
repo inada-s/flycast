@@ -1,7 +1,7 @@
 """Malformed GGPO packets for the D1 case.
 
 Every packet carries CONST_MAGIC so it gets past the first check. SyncReply is
-left out: a random reply matching a peer's 16-bit sync nonce would be a
+left out: a random reply matching a peer's sync nonce would be a
 spoofing test, not a malformed-packet test. A peer drops a packet addressed
 to it that fails the length check (`RBKTEST malformed drop` with
 GGPO_TEST_LOG=1). The fuzzer is no player of the battle, so no peer forwards

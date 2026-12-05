@@ -91,7 +91,7 @@ public:
    void SendAppData(const void *data, int len, bool spectators);
    void SendUnmanagedMsg(UdpMsg* msg, int len, const sockaddr_storage &from);
    bool IsPeerAddress(const sockaddr_storage &addr) const { return SameAddress(_peer_addr, addr); }
-   bool IsDirectPeer(const sockaddr_storage &addr) const { return _udp && !_relay && SameAddress(_peer_addr, addr); } // gdxsv
+   bool IsDirectPeer(const sockaddr_storage &addr); // gdxsv
    void UseRelayServer(const sockaddr_storage &server, int index);
    static bool SameAddress(const sockaddr_storage &a, const sockaddr_storage &b);
   
@@ -195,7 +195,7 @@ protected:
    int            _stats_start_time;
    int            _recv_packet_loss;
    std::atomic<int> _send_packet_loss; // gdxsv: atomic, see above
-   std::atomic<uint32> _pings_sent[2]; // gdxsv: the last two QualityReport pings, a QualityReply must return one
+   std::atomic<uint32> _pings_sent[2]; // gdxsv
 
    /*
     * The state machine
