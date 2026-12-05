@@ -35,7 +35,7 @@ class GdxsvHttpStream {
 	void *handle_ = nullptr;
 };
 
-#if !((defined(_WIN32) && !defined(TARGET_UWP)) || (defined(__linux__) && !defined(__ANDROID__)))
+#if !(defined(__APPLE__) || (defined(_WIN32) && !defined(TARGET_UWP)) || (defined(__linux__) && !defined(__ANDROID__)))
 inline int GdxsvHttpStream::Post(const std::string &, const BodyFn &, int) { return 0; }
 #endif
 #if !(defined(__APPLE__) || (defined(_WIN32) && !defined(TARGET_UWP)) || (defined(__linux__) && !defined(__ANDROID__)))
