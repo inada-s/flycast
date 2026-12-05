@@ -125,7 +125,7 @@ def fetch_live(path):
             first = False
             continue
         live.inputs += list(rec.inputs)
-        if len(rec.start_msg_indexes) or len(rec.round_data):
+        if len(rec.start_msg_indexes):
             live.start_msg_indexes = list(rec.start_msg_indexes)
             live.start_msg_randoms = list(rec.start_msg_randoms)
         live.close_reason = getattr(rec, "close_reason", "") or live.close_reason

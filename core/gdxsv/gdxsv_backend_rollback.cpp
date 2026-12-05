@@ -519,8 +519,10 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 		// RBK_SAVE_REPLAY=1 keeps the match as a local replay. Saved after the
 		// friend save scene, as a lobby battle is; the rest of the countdown
 		// leaves the writer thread time to finish before the process exits.
-		if (local_test_save_.exchange(false) && getenv("RBK_SAVE_REPLAY"))
-			SaveReplay();
+		if (local_test_save_.exchange(false)) {
+			if (getenv("RBK_SAVE_REPLAY")) SaveReplay();
+			spectator_uplink_.Stop(report_.close_reason(), report_.disconnected_peer_id());
+		}
 		if (local_test_exit_.exchange(false)) {
 			// The exit status is how a test harness learns whether the match
 			// ran to its end or broke off. A normal battle closes with

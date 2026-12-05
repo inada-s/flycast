@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "gdxsv_spectator_downlink.h"
 
+#include <algorithm>
 #include <chrono>
 
 #include "gdxsv/gdxsv_sleep.h"
@@ -15,6 +16,7 @@ constexpr uint32_t kMaxRecordBytes = 1 << 20;
 // Pause reading when emulation cannot drain the queue; TCP then holds the server back.
 constexpr size_t kMaxPendingRecords = 1024;
 constexpr size_t kMaxStreamBytes = 32 << 20;
+constexpr auto kGiveUp = std::chrono::seconds(30);
 constexpr int kMaxRecordInputs = 60 * 60;
 constexpr int kMaxRounds = 32;
 constexpr int32_t kMaxLogFileVersion = 20261023;
@@ -97,10 +99,14 @@ void GdxsvSpectatorDownlink::ThreadMain(std::string url) {
 	size_t total = 0;
 	bool magic = false;
 	bool closed = false;
+	bool bad = false;
+	auto last_data = std::chrono::steady_clock::now();
 	auto on_data = [&](const uint8_t *data, size_t size) {
+		last_data = std::chrono::steady_clock::now();
 		total += size;
 		if (kMaxStreamBytes < total) {
 			WARN_LOG(COMMON, "live downlink: stream over %zu bytes", kMaxStreamBytes);
+			bad = true;
 			return false;
 		}
 		buf.append(reinterpret_cast<const char *>(data), size);
@@ -109,6 +115,7 @@ void GdxsvSpectatorDownlink::ThreadMain(std::string url) {
 			if (buf.size() < sizeof(kGdxsvLiveMagic)) return true;
 			if (buf.compare(0, sizeof(kGdxsvLiveMagic), kGdxsvLiveMagic, sizeof(kGdxsvLiveMagic)) != 0) {
 				WARN_LOG(COMMON, "live downlink: unknown stream format");
+				bad = true;
 				return false;
 			}
 			magic = true;
@@ -119,6 +126,7 @@ void GdxsvSpectatorDownlink::ThreadMain(std::string url) {
 			for (int i = 0; i < 4; ++i) len |= static_cast<uint32_t>(static_cast<uint8_t>(buf[pos + i])) << (8 * i);
 			if (kMaxRecordBytes < len) {
 				WARN_LOG(COMMON, "live downlink: record of %u bytes", len);
+				bad = true;
 				return false;
 			}
 			if (buf.size() - pos - 4 < len) break;
@@ -126,6 +134,7 @@ void GdxsvSpectatorDownlink::ThreadMain(std::string url) {
 			if (!record.ParseFromArray(buf.data() + pos + 4, static_cast<int>(len)) ||
 				!(have_header_ ? RecordValid(record) : HeaderValid(record))) {
 				WARN_LOG(COMMON, "live downlink: bad record");
+				bad = true;
 				return false;
 			}
 			pos += 4 + len;
@@ -150,7 +159,20 @@ void GdxsvSpectatorDownlink::ThreadMain(std::string url) {
 		buf.erase(0, pos);
 		return running_ && !closed;
 	};
-	const int status = stream_.Get(url, on_data, kStallMs);
+	int status = 0;
+	while (running_ && !closed && !bad) {
+		size_t skip = total;
+		status = stream_.Get(
+			url,
+			[&](const uint8_t *data, size_t size) {
+				const size_t n = std::min(skip, size);
+				skip -= n;
+				return size == n || on_data(data + n, size - n);
+			},
+			kStallMs);
+		if (!running_ || closed || bad || kGiveUp < std::chrono::steady_clock::now() - last_data) break;
+		gdxsv_sleep_us(1000000);
+	}
 	NOTICE_LOG(COMMON, "live downlink ended: status=%d closed=%d", status, closed);
 	if (!closed) {
 		proto::BattleLogFile end;
