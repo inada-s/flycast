@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 gdxsv contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// Replay files and the header and round records of the live stream. Owned by
+// flycast: the server stores replays and relays the live stream without
+// parsing them. Field numbers are those of released replay files; never reuse
+// a removed one.
+//
+// Regenerate with protoc 3.13 from core/gdxsv, with the gdxsv repository's
+// gdxsv/gdxsv/proto on the import path for gdxsv.proto:
+//   protoc --proto_path=. --proto_path=<gdxsv>/gdxsv/proto --cpp_out=. gdxsv_replay.proto
+
+syntax = "proto3";
+
+package proto;
+
+import "gdxsv.proto";
+
+message BattleLogUser {
+  string user_id = 1;
+  string user_name = 2;
+  string pilot_name = 3;
+  bytes game_param = 4;
+  int32 battle_count = 5;
+  int32 win_count = 6;
+  int32 lose_count = 7;
+  int32 grade = 8;
+  int32 team = 9;
+  string platform = 10;
+  bytes user_name_sjis = 11;
+  int32 pos = 12;
+}
+
+message BattleLogRound {
+  int32 win_team = 1;
+  repeated int32 used_ms = 2;
+}
+
+message BattleLogFile {
+  string game_disk = 5;
+  string gdxsv_version_deprecated = 2;
+  string battle_code = 3;
+  int32 log_file_version = 4;
+  repeated GamePatch patches = 7;
+
+  bytes rule_bin = 10;
+  repeated BattleLogUser users = 11;
+  // MCS battles: the relayed messages. Only files the server recorded have them.
+  repeated BattleMessage battle_data = 12;
+  repeated fixed64 inputs = 15;
+  repeated int32 start_msg_indexes = 16;
+  repeated uint64 start_msg_randoms = 17;
+  repeated BattleLogRound round_data = 18;
+
+  int64 start_at = 20;
+  int64 end_at = 21;
+  string close_reason = 24;
+  int32 disconnect_user_index = 25;
+}
