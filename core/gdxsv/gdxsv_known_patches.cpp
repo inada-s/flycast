@@ -14,8 +14,6 @@ struct GdxsvKnownPatchCode {
 
 struct GdxsvKnownPatch {
 	const char* disk;
-	const char* name;
-	bool write_once;
 	const GdxsvKnownPatchCode* codes;
 	int code_count;
 };
@@ -23,8 +21,7 @@ struct GdxsvKnownPatch {
 #include "gdxsv_known_patches.inc"
 
 bool Matches(const GdxsvKnownPatch& known, const proto::GamePatch& patch) {
-	if (patch.game_disk() != known.disk || patch.name() != known.name || patch.write_once() != known.write_once ||
-		patch.codes_size() != known.code_count) {
+	if (patch.game_disk() != known.disk || patch.codes_size() != known.code_count) {
 		return false;
 	}
 	for (int i = 0; i < known.code_count; ++i) {

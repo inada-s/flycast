@@ -4,6 +4,6 @@
 
 #include "gdxsv.pb.h"
 
-// Removes every patch that is not in the client's table (gdxsv_known_patches.inc): same disc, name,
-// write_once and codes; the others keep their order.
+// Removes every patch whose disc and codes are not in the client's table (gdxsv_known_patches.inc);
+// the others keep their order.
 void gdxsv_drop_unknown_patches(google::protobuf::RepeatedPtrField<proto::GamePatch>* patches);
