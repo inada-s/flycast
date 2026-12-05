@@ -8,6 +8,7 @@
 > | [docs/gdxsv/features.md](docs/gdxsv/features.md) | every added feature, how to turn it on, its tests |
 > | [docs/gdxsv/options.md](docs/gdxsv/options.md) | every added setting, command-line key and environment variable |
 > | [docs/gdxsv/upstream.md](docs/gdxsv/upstream.md) | the fork point, added code, changed upstream files and why |
+> | [docs/gdxsv/licenses.md](docs/gdxsv/licenses.md) | licenses of the libraries and assets in the release builds |
 
 [![Android CI](https://github.com/flyinghead/flycast/actions/workflows/android.yml/badge.svg)](https://github.com/flyinghead/flycast/actions/workflows/android.yml)
 [![C/C++ CI](https://github.com/flyinghead/flycast/actions/workflows/c-cpp.yml/badge.svg)](https://github.com/flyinghead/flycast/actions/workflows/c-cpp.yml)
