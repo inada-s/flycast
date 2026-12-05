@@ -707,7 +707,9 @@ Peer2PeerBackend::TryForward(sockaddr_storage &from, UdpMsg *msg, int len)
          int i = msg->hdr.relay_to_endpoint;
          // Only relay real message types; the receiver validates the payload itself.
          const bool valid_type = UdpMsg::SyncRequest <= msg->hdr.org_type && msg->hdr.org_type <= UdpMsg::AppData;
-         if (i < _num_players && valid_type) {
+         const int sender = msg->hdr.remote_endpoint;
+         const bool valid_sender = sender < _num_players && sender != i && _endpoints[sender].IsDirectPeer(from); // gdxsv
+         if (i < _num_players && valid_type && valid_sender) {
             Log("Relay msg %d->%d->%d type:%d seq:%d", msg->hdr.remote_endpoint, _local_player_queue, msg->hdr.relay_to_endpoint, msg->hdr.org_type, msg->hdr.sequence_number);
             msg->hdr.type = msg->hdr.org_type;
             msg->hdr.org_type = UdpMsg::Invalid;

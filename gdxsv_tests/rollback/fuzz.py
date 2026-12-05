@@ -1,11 +1,11 @@
 """Malformed GGPO packets for the D1 case.
 
 Every packet carries CONST_MAGIC so it gets past the first check. SyncReply is
-left out: a random reply matching a peer's 16-bit sync nonce would be a
-spoofing test, not a malformed-packet test. A peer ignores packets from
-addresses that are not its peers, so only relays reach the message checks:
-a peer forwards a relayed malformed AppData (kind 5), and the receiver drops
-it on its length check (`RBKTEST malformed drop` with GGPO_TEST_LOG=1).
+left out: a random reply matching a peer's sync nonce would be a
+spoofing test, not a malformed-packet test. A peer drops a packet addressed
+to it that fails the length check (`RBKTEST malformed drop` with
+GGPO_TEST_LOG=1). The fuzzer is no player of the battle, so no peer forwards
+its relays (kinds 4 and 5; `RBKTEST relay forward` would show one).
 """
 import os
 import random
