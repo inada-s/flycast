@@ -196,13 +196,10 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 	static auto session_start_time = std::chrono::high_resolution_clock::now();
 	if (state_ == State::StartGGPOSession) {
 		NOTICE_LOG(COMMON, "StartGGPOSession");
-		// Local test only: live spectator uplink (ip:port) to a local lbs started with -spectator_test_session,
+		// Local test only: live spectator uplink to a local lobby API,
 		// from the peer StartLocalTest picked.
-		if (const char* lbs = is_local_test_ && matching_.spectator_uplink() ? getenv("TEST_SPECTATOR_LBS") : nullptr) {
-			const std::string addr(lbs);
-			const auto colon = addr.rfind(':');
-			spectator_uplink_.Start(addr.substr(0, colon), atoi(addr.substr(colon + 1).c_str()), matching_.battle_code(),
-									matching_.session_id(), false);
+		if (const char* lbs = is_local_test_ && matching_.spectator_uplink() ? getenv("TEST_SPECTATOR_API") : nullptr) {
+			spectator_uplink_.Start(lbs, matching_.session_id(), matching_.spectator_uplink_token(), LiveHeader());
 		}
 		/*
 		if (matching_.peer_id() == 0) {
@@ -770,8 +767,8 @@ void GdxsvBackendRollback::Prepare(const proto::P2PMatching& matching, int port)
 	ping_pong_.Start(matching.session_id(), matching.peer_id(), port, matching.ping_test_duration());
 	// lbs asks one participant, the nearest, to stream inputs for live spectators.
 	if (matching.spectator_uplink()) {
-		spectator_uplink_.Start(gdxsv.lbs_net_.RemoteHost(), gdxsv.lbs_net_.RemotePort(), matching.battle_code(),
-								 matching.session_id(), matching.is_training_game());
+		spectator_uplink_.Start(config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs"), matching.session_id(),
+								matching.spectator_uplink_token(), LiveHeader());
 	}
 
 	report_.Clear();
@@ -814,9 +811,7 @@ void GdxsvBackendRollback::Close() {
 	osd_network_stat_ = false;
 	error_fast_return_ = false;
 	SaveReplay();
-	// Finish ACK-tracked round/input retries before returning to the lobby,
-	// where P2PMatchingReport tells LBS to close the spectator recording.
-	spectator_uplink_.Stop(true);
+	spectator_uplink_.Stop(report_.close_reason(), report_.disconnected_peer_id());
 	gdxsv.key_display_.enabled(false);
 	state_ = State::Closed;
 	EventManager::event(Event::GGPOGameEnd);
@@ -939,7 +934,7 @@ void GdxsvBackendRollback::FlushConfirmedToSpectatorUplink() {
 
 	while (spectator_flushed_inputs_ < static_cast<int32_t>(input_logs_.size()) &&
 		   input_logs_[spectator_flushed_inputs_].first <= confirmed_frame) {
-		spectator_uplink_.PushInput(spectator_flushed_inputs_, input_logs_[spectator_flushed_inputs_].second);
+		spectator_uplink_.PushInput(input_logs_[spectator_flushed_inputs_].second);
 		++spectator_flushed_inputs_;
 	}
 
@@ -957,8 +952,7 @@ void GdxsvBackendRollback::FlushConfirmedToSpectatorUplink() {
 		if (it->first <= confirmed_frame) {
 			const int32_t round_index = it->second;
 			const auto& round = round_data_[round_index];
-			spectator_uplink_.PushRoundResult(round_index, round.win_team(),
-											   std::vector<int32_t>(round.used_ms().begin(), round.used_ms().end()));
+			spectator_uplink_.PushRoundResult(round_index, round);
 			it = pending_spectator_round_results_.erase(it);
 		} else {
 			++it;
@@ -1426,6 +1420,18 @@ void GdxsvBackendRollback::UpdateRemotePeerLoss() {
 		remote.set_recv_loss(stats.network.recv_packet_loss);
 		remote.set_send_loss(stats.network.send_packet_loss);
 	}
+}
+
+proto::BattleLogFile GdxsvBackendRollback::LiveHeader() const {
+	proto::BattleLogFile log;
+	log.set_game_disk(gdxsv.Disk() == 1 ? "dc1" : "dc2");
+	log.set_battle_code(matching_.battle_code());
+	log.set_log_file_version(20261023);
+	log.mutable_patches()->CopyFrom(gdxsv.patch_list_.patches());
+	log.set_rule_bin(matching_.rule_bin());
+	log.mutable_users()->CopyFrom(matching_.users());
+	log.set_start_at(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count());
+	return log;
 }
 
 void GdxsvBackendRollback::SaveReplay() const {
