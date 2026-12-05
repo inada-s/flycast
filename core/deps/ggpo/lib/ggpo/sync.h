@@ -59,6 +59,7 @@ public:
    int GetFrameCount() { return _framecount; }
    bool InRollback() { return _rollingback; }
    int GetPredictedFrames(int queue) { return _framecount - _last_confirmed_frame; }
+   int GetInputQueueRoom(int queue) { return INPUT_QUEUE_LENGTH - _input_queues[queue].GetLength(); } // gdxsv
 
    bool GetEvent(Event &e);
 

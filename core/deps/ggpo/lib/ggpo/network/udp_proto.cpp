@@ -9,6 +9,7 @@
 
 #include "../ggpo_types.h"
 #include "bitvector.h"
+#include "input_queue.h" // gdxsv
 #include <random> // gdxsv
 
 static const int UDP_HEADER_SIZE = 28;     /* Size of IP + UDP headers */
@@ -75,6 +76,8 @@ UdpProtocol::UdpProtocol() :
    _malformed_drops = 0;
    _pings_sent[0] = 0; // gdxsv
    _pings_sent[1] = 0; // gdxsv
+   _input_queue_room = INPUT_QUEUE_LENGTH; // gdxsv
+   _local_connect_status = NULL; // gdxsv
 }
 
 UdpProtocol::~UdpProtocol()
@@ -569,6 +572,11 @@ void
 UdpProtocol::QueueEvent(const UdpProtocol::Event &evt)
 {
    LogEvent("Queuing event", evt);
+   // gdxsv: a full queue throws; OnInput stops before it fills, so only a flood of other events is dropped.
+   if (_event_queue.size() >= EVENT_QUEUE_SIZE - 1) {
+      Log("udpproto%d | event queue full, dropping event %d", _queue, evt.type);
+      return;
+   }
    _event_queue.push(evt);
 }
 
@@ -735,16 +743,27 @@ UdpProtocol::OnInput(UdpMsg *msg, int len)
          return false;
       }
    }
-   // gdxsv: drop what the ASSERTs below would throw on. A packet holds at most one frame per bit.
+   // gdxsv: drop what the ASSERTs below would throw on. The remote input queue fills every frame before
+   // the first one and throws past its length.
    bool frames_valid = true;
    if (msg->u.input.num_bits) {
       const int start_frame = (int)msg->u.input.start_frame;
-      frames_valid = 0 <= start_frame && start_frame <= INT_MAX - MAX_COMPRESSED_BITS
-         && (_last_received_input.frame < 0 || start_frame <= _last_received_input.frame + 1);
+      frames_valid = 0 <= start_frame && (_last_received_input.frame < 0
+         ? start_frame < INPUT_QUEUE_LENGTH
+         : start_frame <= _last_received_input.frame + 1);
    }
    if (!msg->u.input.disconnect_requested) {
+      // gdxsv: a frame further ahead of every known frame than an input queue holds is forged; kept by the
+      // MAX below, it would make every later real packet look like going back.
+      int newest_known_frame = -1;
+      for (unsigned i = 0; _local_connect_status && i < UDP_MSG_MAX_PLAYERS; i++) {
+         newest_known_frame = MAX(newest_known_frame, (int)_local_connect_status[i].last_frame);
+      }
       for (unsigned i = 0; i < ARRAY_SIZE(_peer_connect_status); i++) {
          const UdpMsg::connect_status &remote = msg->u.input.peer_connect_status[i];
+         if (remote.last_frame > newest_known_frame + INPUT_QUEUE_LENGTH) {
+            frames_valid = false;
+         }
          if (!_peer_connect_status[i].disconnected && !remote.disconnected
                && remote.last_frame < _peer_connect_status[i].last_frame) {
             frames_valid = false;
@@ -795,6 +814,10 @@ UdpProtocol::OnInput(UdpMsg *msg, int len)
           */
          ASSERT(currentFrame <= (_last_received_input.frame + 1));
          bool useInputs = currentFrame == _last_received_input.frame + 1;
+         // gdxsv: room for the disconnect and resume events of this packet; the frames left are sent again.
+         if (useInputs && (_event_queue.size() >= EVENT_QUEUE_SIZE - 1 - 2 || (int)_event_queue.size() >= _input_queue_room)) {
+            break;
+         }
 
          while (BitVector_ReadBit(bits, &offset)) {
             int on = BitVector_ReadBit(bits, &offset);
