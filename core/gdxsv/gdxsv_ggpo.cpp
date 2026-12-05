@@ -38,13 +38,15 @@ void StartSession(const char* sessionCode, int me, const std::vector<std::string
 	s.inputBeforeAdvance = true;
 	s.testLog = getenv("GGPO_TEST_LOG") != nullptr;
 	s.testNoSkipReplay = getenv("GGPO_TEST_NO_SKIP_REPLAY") != nullptr;
+	gdxsv_ggpo_desync_reset(me);
 	memset(s.playerHandles, 0, sizeof(s.playerHandles));
 	s.disconnectFlags = 0;
 	s.inputBlockCount.fill(0);
 	s.useExInput = true;
 	ggpo::setExInput(0);
 	*u.analogAxes = 2;
-	*u.inputSize = sizeof(kcode[0]) + sizeof(u16) + *u.analogAxes;	// kcode, exInput, analog axes
+	// kcode, exInput, analog axes, desync check
+	*u.inputSize = sizeof(kcode[0]) + sizeof(u16) + *u.analogAxes + GdxsvGgpoDesync::kFieldSize;
 	NOTICE_LOG(NETWORK, "inputSize:%d", *u.inputSize);
 
 	*u.localPlayerNum = me;
@@ -62,6 +64,7 @@ void StartSession(const char* sessionCode, int me, const std::vector<std::string
 	ggpo_set_disconnect_timeout(session, 10000);
 	ggpo_set_disconnect_notify_start(session, 1000);
 	ggpo_set_disconnect_without_rollback(session, true);
+	ggpo_set_prediction_input_size(session, *u.inputSize - GdxsvGgpoDesync::kFieldSize);
 	for (const auto& server : relayServers) {
 		ggpo_add_relay_server(session, server.ip.c_str(), server.port, server.altIp.c_str());
 	}

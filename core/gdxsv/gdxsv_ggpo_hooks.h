@@ -61,6 +61,27 @@ struct GdxsvGgpoState {
 	bool inputBeforeAdvance;  // gdxsv rollback battle: the local input is added before ggpo_advance_frame
 };
 extern GdxsvGgpoState gdxsv_ggpo_state;
+// The last kFieldSize bytes of every gdxsv rollback input carry a hash of a sampled frame's player state.
+struct GdxsvGgpoDesync {
+	static constexpr int kFieldSize = 4;
+	struct Sample {
+		int frame;
+		u16 hash;
+	};
+	std::array<Sample, 16> samples;
+	std::array<u32, 4> received;
+	std::array<u32, 4> checked;
+	int localPlayer;
+	int compared;
+	int mismatched;
+	bool notified;
+};
+extern GdxsvGgpoDesync gdxsv_ggpo_desync;
+void gdxsv_ggpo_desync_reset(int localPlayer);
+void gdxsv_ggpo_desync_saved(int frame);
+void gdxsv_ggpo_desync_local_input(int frame, u8* field);
+void gdxsv_ggpo_desync_remote_input(int player, const u8* field);
+void gdxsv_ggpo_desync_session_stop();
 
 struct GGPOSession;
 // Upstream state of core/network/ggpo.cpp that gdxsv_ggpo.cpp starts a session with.

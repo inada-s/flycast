@@ -46,6 +46,7 @@ public:
 
    void SetLastConfirmedFrame(int frame);
    void SetFrameDelay(int queue, int delay);
+   void SetPredictionInputSize(int size); // gdxsv
    int GetFrameDelay(int queue);
    bool AddLocalInput(int queue, GameInput &input);
    void AddRemoteInput(int queue, GameInput &input);

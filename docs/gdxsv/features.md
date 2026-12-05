@@ -47,7 +47,8 @@ upstream code and the fork point are in [upstream.md](upstream.md).
 | Feature | How to turn on | Test | Control |
 |---|---|---|---|
 | Rollback battle (`gdxsv_backend_rollback`, `core/network/ggpo.cpp`, `core/deps/ggpo`) | lobby battle | `run_suite.py`: A1 basic, A2 20 rounds (`--long`), B2 windowed; O3: from a local gdxsv P2P lobby, O4: two clients | A1c |
-| Compatibility with older releases | always | `run_suite.py` A3, A4 (`--old-release`, `--older-release`) | A1c (same checks) |
+| Compatibility with older releases | always | `run_suite.py` A3, A4 (`--old-release`, `--older-release`; a release without the desync check cannot join this build's rollback battle) | A1c (same checks) |
+| Desync check (`gdxsv_ggpo_desync.cpp`): every 32 frames each peer hashes every player's position and HP (Disc 2 player work blocks); its inputs carry the hash 16 frames later (past any rollback); a peer whose hash differs from the local one of that frame is logged (`GGPO desync: player N frame F`) and shown once (`Desync detected (NP)`). The input grows from 8 to 12 bytes: builds without the check cannot join the session (GGPO input size) | always (rollback battle, Disc 2) | every `run_suite.py` match: each peer of this build logs `GGPO desync check: compared C, mismatched 0` with C > 0 | A1c: also `desync detected` |
 | Timesync skips replayed in a rollback | always | `run_suite.py` B1 (`GGPO_TEST_LOG=1`, `TEST_FAKE_TIMESYNC=20`) | – |
 | Peer drop, session start timeout, re-battle cancel | always | `run_suite.py` C1, C2, C3 | – |
 | Malformed packets dropped | always | `run_suite.py` D1 (`fuzz.py`) | – |

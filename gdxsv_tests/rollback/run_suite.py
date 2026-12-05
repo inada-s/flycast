@@ -50,6 +50,13 @@ def common(m: Match, peers=None, slack: Optional[int] = None) -> List[str]:
         bad.append("last frames differ: " + " ".join(f"p{p.index}={p.last_frame}" for p in peers))
     if len({tuple(p.win_teams) for p in peers}) > 1 or not peers[0].win_teams:
         bad.append("round winners differ or missing: " + " ".join(f"p{p.index}={p.win_teams}" for p in peers))
+    # A released build without the desync check logs no line.
+    for p in peers:
+        for compared, mismatched in p.desync_checks:
+            if mismatched:
+                bad.append(f"desync detected: p{p.index} {mismatched} of {compared} samples")
+            elif not compared:
+                bad.append(f"p{p.index}: no desync sample compared")
     return bad
 
 
@@ -82,7 +89,10 @@ def control(bad: List[str], notes: List[str], signs) -> Result:
 
 def a1_control(s: Settings) -> Result:
     m = lib.run_match(s, "A1c", [s.exe] * 4, DELAYS, lua={2: DESYNC})
-    return control(common(m), [summary(m)], DESYNC_SIGNS)
+    bad = common(m)
+    results = [control(bad, [], DESYNC_SIGNS), control(bad, [], ("desync detected",))]
+    notes = [n for _, r in results for n in r] + [summary(m)]
+    return (PASS, notes) if all(r == PASS for r, _ in results) else (FAIL, notes)
 
 
 def a2_long(s: Settings) -> Result:
