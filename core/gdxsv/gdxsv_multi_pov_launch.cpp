@@ -50,9 +50,14 @@ static bool ReadLocalFile(const std::string& path, std::vector<uint8_t>& out) {
 	std::fseek(fp, 0, SEEK_END);
 	const long size = std::ftell(fp);
 	std::fseek(fp, 0, SEEK_SET);
-	if (size <= 0 || kGdxsvDownloadMaxSize < static_cast<size_t>(size)) {
+	if (size <= 0) {
 		std::fclose(fp);
 		WARN_LOG(COMMON, "multi-pov: empty replay %s", path.c_str());
+		return false;
+	}
+	if (kGdxsvDownloadMaxSize < static_cast<size_t>(size)) {
+		std::fclose(fp);
+		WARN_LOG(COMMON, "multi-pov: replay file over %zu bytes: %s", kGdxsvDownloadMaxSize, path.c_str());
 		return false;
 	}
 	out.resize(static_cast<size_t>(size));

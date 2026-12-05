@@ -13,13 +13,6 @@
 #include "oslib/http_client.h"
 #include "types.h"
 
-// Largest replay file or server response read: the client download cap, several times a
-// full battle's replay.
-constexpr size_t kGdxsvDownloadMaxSize = 30 * 1024 * 1024;
-inline const http::Limits kGdxsvDownloadLimits{kGdxsvDownloadMaxSize};
-
-bool gdxsv_read_replay_file(const char* path, proto::BattleLogFile& out);
-
 // Mock network implementation to replay local battle log
 class GdxsvBackendReplay {
    friend class GdxsvReplayInputTest;
@@ -375,3 +368,8 @@ class GdxsvBackendReplay {
 	u16 takeover_target_input_ = 0;
 	std::deque<u16> takeover_input_buf_;
 };
+
+constexpr size_t kGdxsvDownloadMaxSize = 30 * 1024 * 1024;
+inline const http::Limits kGdxsvDownloadLimits{kGdxsvDownloadMaxSize};
+
+bool gdxsv_read_replay_file(const char* path, proto::BattleLogFile& out);
