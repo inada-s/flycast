@@ -112,7 +112,6 @@ static constexpr size_t MaxSumsSize = 64 * 1024;
 
 namespace {
 
-// Lines of `sha256sum` output: "<64 hex> <space or *><name>".
 std::string find_sha256(const std::vector<u8>& sums, const std::string& file_name) {
 	const std::string text(sums.begin(), sums.end());
 	size_t pos = 0;
@@ -148,8 +147,10 @@ std::vector<std::string> split_path(const std::string& path) {
 
 bool is_safe_entry_name(const std::string& name) {
 	if (name.empty() || name.front() == '/' || name.find('\\') != std::string::npos || name.find(':') != std::string::npos) return false;
-	for (const auto& part : split_path(name)) {
-		if (part == "..") return false;
+	const auto parts = split_path(name);
+	for (size_t i = 0; i < parts.size(); i++) {
+		// Empty and "." parts would skew the symlink depth count.
+		if (parts[i] == ".." || parts[i] == "." || (parts[i].empty() && i + 1 != parts.size())) return false;
 	}
 	return true;
 }
