@@ -108,14 +108,14 @@ def online_port_test_failed(ctx):
                   detail=c)
 
 
-def tls_login(ctx, tag: str, pinned: bool):
+def tls_login(ctx, tag: str, pinned: bool, port: int = servers.LOBBY_TLS_PORT):
     tls = servers.lobby_tls_key(os.path.join(ctx.out, tag + "_key"))
     if tls is None:
         raise Skip("no openssl command")
     cert, key, pin = tls
     if not pinned:
         pin = "%064x" % (int(pin, 16) ^ 1)
-    cfg = [f"gdxsv:LobbyTlsPin={pin}", f"gdxsv:LobbyTlsPort={servers.LOBBY_TLS_PORT}"]
+    cfg = [f"gdxsv:LobbyTlsPin={pin}", f"gdxsv:LobbyTlsPort={port}"]
     probes, lbs, reqs = session(ctx, tag, [(tag, LOGIN_KEY, {}, {"config": cfg})], tls=(cert, key))
     return probes[0], lbs, reqs
 
@@ -134,6 +134,17 @@ def online_login_tls_wrong_key(ctx):
     return result([{"what": "probe ran", "ok": c[0]["ok"]},
                    {"what": "client reached the TLS port", "ok": "a new tls connection open" in lbs},
                    {"what": "no lobby message", "ok": "Direction: ClientToServer" not in lbs}], detail=c)
+
+
+@case("O12", "lobby connection over TLS at a 300 ms round trip (local gdxsv lbs behind a delaying proxy)")
+def online_login_tls_slow(ctx):
+    proxy = servers.DelayProxy(servers.LOBBY_TLS_PORT, 0.15)
+    try:
+        p, lbs, reqs = tls_login(ctx, "O12", pinned=True, port=proxy.port)
+    finally:
+        proxy.close()
+    c = checks(p, lbs, reqs)
+    return result(c[:4] + [{"what": "lobby connection came over TLS", "ok": "a new tls connection open" in lbs}])
 
 
 def platform_info(lbs: str) -> dict:

@@ -1,5 +1,8 @@
 #include "gdxsv_backend_tcp.h"
 
+#include <algorithm>
+#include <cctype>
+
 #include "gdx_rpc.h"
 #include "gdxsv.h"
 #include "libs.h"
@@ -23,6 +26,12 @@ const char *const kDefaultLobbyPins[] = {
 	"0000000000000000000000000000000000000000000000000000000000000000",
 };
 
+bool isDefaultLobby(const std::string &host) {
+	const std::string name = kDefaultLobbyHost;
+	return host.size() == name.size() &&
+		   std::equal(host.begin(), host.end(), name.begin(), [](char a, char b) { return std::tolower((u8)a) == b; });
+}
+
 struct LobbyTls {
 	std::vector<GdxsvTlsPin> pins;
 	int port = 0;
@@ -37,7 +46,7 @@ LobbyTls lobbyTlsFor(const std::string &host) {
 			tls.pins.push_back(pin);
 		else
 			WARN_LOG(COMMON, "LobbyTlsPin: not 64 hex digits");
-	} else if (host == kDefaultLobbyHost) {
+	} else if (isDefaultLobby(host)) {
 		for (const char *hex : kDefaultLobbyPins) {
 			GdxsvTlsPin pin{};
 			if (gdxsv_tls_parse_pin(hex, pin)) tls.pins.push_back(pin);

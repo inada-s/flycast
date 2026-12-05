@@ -5,6 +5,7 @@ interface (gdxsv uses only the port of GDXSV_LOBBY_ADDR); clients are pointed at
 import hashlib
 import http.server
 import os
+import queue
 import re
 import shutil
 import socket
@@ -223,3 +224,51 @@ def lobby_tls_key(dir: str) -> Optional[tuple]:
                     "-subj", "/CN=127.0.0.1"], env=dict(os.environ, MSYS2_ARG_CONV_EXCL="*"), **run)
     der = subprocess.run([openssl, "pkey", "-in", key, "-pubout", "-outform", "DER"], **run).stdout
     return cert, key, hashlib.sha256(der).hexdigest()
+
+
+class DelayProxy:
+    """Forwards 127.0.0.1:<self.port> to 127.0.0.1:target; every chunk waits `delay` seconds per direction."""
+
+    def __init__(self, target: int, delay: float):
+        self.target, self.delay = target, delay
+        self.sock = socket.create_server(("127.0.0.1", 0))
+        self.port = self.sock.getsockname()[1]
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    def close(self) -> None:
+        self.sock.close()
+
+    def _accept(self) -> None:
+        while True:
+            try:
+                client, _ = self.sock.accept()
+                server = socket.create_connection(("127.0.0.1", self.target))
+            except OSError:
+                return
+            for src, dst in ((client, server), (server, client)):
+                q = queue.Queue()
+                threading.Thread(target=self._read, args=(src, q), daemon=True).start()
+                threading.Thread(target=self._write, args=(dst, q), daemon=True).start()
+
+    def _read(self, src: socket.socket, q: queue.Queue) -> None:
+        while True:
+            try:
+                data = src.recv(65536)
+            except OSError:
+                data = b""
+            q.put((time.monotonic() + self.delay, data))
+            if not data:
+                return
+
+    @staticmethod
+    def _write(dst: socket.socket, q: queue.Queue) -> None:
+        while True:
+            due, data = q.get()
+            time.sleep(max(0.0, due - time.monotonic()))
+            try:
+                if not data:
+                    dst.shutdown(socket.SHUT_WR)
+                    return
+                dst.sendall(data)
+            except OSError:
+                return

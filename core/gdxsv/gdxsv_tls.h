@@ -22,9 +22,9 @@ class GdxsvTlsSession {
 	GdxsvTlsSession();
 	~GdxsvTlsSession();
 
-	// Blocking: the socket must still be blocking.
+	// Leaves the socket non-blocking.
 	bool Handshake(sock_t sock, const std::string& host, const std::vector<GdxsvTlsPin>& pins, int timeout_ms);
-	// Non-blocking after the socket is: 0 = nothing yet, -1 = closed or failed.
+	// 0 = nothing yet, -1 = closed or failed.
 	int Recv(char* buf, int len);
 	int Send(const char* buf, int len);
 	bool Pending(sock_t sock) const;

@@ -17,7 +17,7 @@ Upstream options it changes are in [upstream.md](upstream.md).
 
 | Key | Default | Effect |
 |---|---|---|
-| `server` | `zdxsv.net` | lobby server host |
+| `server` | `lbs.gdxsv.net` | lobby server host |
 | `loginkey` | empty | lobby account key; generated when empty |
 | `language` | -1 | translation patch: 0 Japanese, 1 Cantonese, 2 English, 3 off |
 | `TextureResolution2D` | -1 | texture pack 2D layer (menus, briefing, HUD, translated images): 1 `<channel>-2d-1x.json` (only the language images, at the original size), 2 `<channel>-2d-2x.json`, 4 `<channel>-2d-4x.json`; -1 takes 2 from a released build's `UseTexturePack=yes`, else 1 |

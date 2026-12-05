@@ -134,14 +134,15 @@ bool GdxsvTlsSession::Handshake(sock_t sock, const std::string& host, const std:
 	}
 	mbedtls_ssl_set_bio(&s.ssl, &s, Impl::BioSend, Impl::BioRecv, nullptr);
 
-	set_recv_timeout(sock, 200);
-	set_send_timeout(sock, 200);
+	set_non_blocking(sock);
 	const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
 	while ((ret = mbedtls_ssl_handshake(&s.ssl)) != 0) {
-		if ((ret != MBEDTLS_ERR_SSL_WANT_READ && ret != MBEDTLS_ERR_SSL_WANT_WRITE) || deadline < std::chrono::steady_clock::now()) {
+		const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
+		if ((ret != MBEDTLS_ERR_SSL_WANT_READ && ret != MBEDTLS_ERR_SSL_WANT_WRITE) || left <= 0) {
 			WARN_LOG(COMMON, "TLS: handshake failed %d", ret);
 			return false;
 		}
+		waitSocket(sock, ret == MBEDTLS_ERR_SSL_WANT_WRITE, (int)left);
 	}
 	if (!s.PeerKeyPinned(pins)) {
 		WARN_LOG(COMMON, "TLS: server key is not pinned");
