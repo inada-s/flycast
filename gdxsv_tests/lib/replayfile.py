@@ -154,9 +154,11 @@ def truncate_inputs(src: str, dst: str, keep: int) -> None:
         f.write(out)
 
 
-def game_patch(disk: str, name: str, codes: List[Tuple[int, int, int, int]]) -> bytes:
+def game_patch(disk: str, name: str, codes: List[Tuple[int, int, int, int]], write_once: bool = False) -> bytes:
     """A GamePatch message; codes are (size in bits, address, original, changed)."""
     out = put(1, disk) + put(2, name)
+    if write_once:
+        out += put(4, 1)
     for size, addr, orig, changed in codes:
         out += put(10, put(1, size) + put(2, addr) + put(3, orig) + put(4, changed))
     return out

@@ -18,6 +18,7 @@
 #include "gdxsv_config.h"
 #include "gdxsv_emu_hooks.h"
 #include "gdxsv_ggpo_hooks.h"
+#include "gdxsv_known_patches.h"
 #include "gdxsv_net_report.h"
 #include "gdxsv_press_sweep.h"
 #include "gdxsv_replay_util.h"
@@ -588,6 +589,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		// The recording's online patches, as lbsGamePatch applies them. Older recordings were played with cost 300
 		// forced to 295 by the emulator itself (GdxsvBackendReplay::ApplyPatch).
 		gdxsv.RestoreOnlinePatch();
+		gdxsv_drop_unknown_patches(replay_input_.mutable_patches());
 		for (const auto& patch : replay_input_.patches()) {
 			*gdxsv.patch_list_.add_patches() = patch;
 		}

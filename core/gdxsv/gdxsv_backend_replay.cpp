@@ -27,6 +27,7 @@
 #include "gdxsv.h"
 #include "gdxsv_camera.h"
 #include "gdxsv_emu_hooks.h"
+#include "gdxsv_known_patches.h"
 #include "gdxsv_translation.h"
 #include "gdxsv_replay_util.h"
 #include "gdxsv_round_counters.h"
@@ -2201,6 +2202,7 @@ u32 GdxsvBackendReplay::OnSockPoll() {
 }
 
 bool GdxsvBackendReplay::Start() {
+	gdxsv_drop_unknown_patches(log_file_.mutable_patches());
 	// Inputs pack 16 bits per player into a u64, and the game has at most 4 players.
 	if (4 < log_file_.users_size()) {
 		NOTICE_LOG(COMMON, "Replay has %d players, at most 4 are supported", log_file_.users_size());
