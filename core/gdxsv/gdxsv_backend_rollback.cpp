@@ -154,8 +154,8 @@ void GdxsvBackendRollback::Reset() {
 	battle_end_frame_ = -1;
 	disconnect_frame_ = 0;
 	replay_end_frame_ = -1;
-	test_log_ = getenv("GGPO_TEST_LOG") != nullptr;
-	test_no_cancel_ = getenv("GGPO_TEST_NO_REBATTLE_CANCEL") != nullptr;
+	test_log_ = gdxsv_test_env("GGPO_TEST_LOG") != nullptr;
+	test_no_cancel_ = gdxsv_test_env("GGPO_TEST_NO_REBATTLE_CANCEL") != nullptr;
 	last_scene_ = -1;
 	{
 		std::lock_guard<std::mutex> lock(net_stat_mutex_);

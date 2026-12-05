@@ -9,6 +9,7 @@
 #include "cfg/cfg.h"
 #include "oslib/http_client.h"
 #include "gdxsv/gdxsv_sleep.h"
+#include "gdxsv_emu_hooks.h"
 #include "gdxsv.h"
 #include "gdxsv_https_latency.h"
 #include "juice_helper.h"
@@ -907,7 +908,7 @@ void UdpPingPong::Start(uint32_t session_id, uint8_t peer_id, int port, int dura
 	}
 	running_ = true;
 	int network_delay = 0;
-	const auto delay_option = std::getenv("GGPO_NETWORK_DELAY");
+	const auto delay_option = gdxsv_test_env("GGPO_NETWORK_DELAY");
 	if (delay_option != nullptr) {
 		network_delay = atoi(delay_option);
 		NOTICE_LOG(COMMON, "GGPO_NETWORK_DELAY is %d", network_delay);
