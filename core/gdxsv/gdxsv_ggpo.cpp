@@ -38,7 +38,7 @@ void StartSession(const char* sessionCode, int me, const std::vector<std::string
 	s.inputBeforeAdvance = true;
 	s.testLog = getenv("GGPO_TEST_LOG") != nullptr;
 	s.testNoSkipReplay = getenv("GGPO_TEST_NO_SKIP_REPLAY") != nullptr;
-	gdxsv_ggpo_desync_reset();
+	gdxsv_ggpo_desync_reset(me);
 	memset(s.playerHandles, 0, sizeof(s.playerHandles));
 	s.disconnectFlags = 0;
 	s.inputBlockCount.fill(0);

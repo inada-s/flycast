@@ -37,7 +37,7 @@ u16 HashPlayers() {
 	return (u16)XXH3_64bits(buf, sizeof(buf));
 }
 constexpr int kSampleInterval = 32;
-// A frame is sent once no rollback can save it again: GGPO keeps MAX_PREDICTION_FRAMES + 2 states.
+// Beyond GGPO's rollback window (MAX_PREDICTION_FRAMES): a sample this old is final.
 constexpr int kFinalAfter = 16;
 constexpr u32 kValid = 0x80000000u;
 constexpr int kTagBits = 15;
@@ -65,10 +65,11 @@ void Compare(GdxsvGgpoDesync& d, int player, u32 received) {
 }
 }  // namespace
 
-void gdxsv_ggpo_desync_reset() {
+void gdxsv_ggpo_desync_reset(int localPlayer) {
 	GdxsvGgpoDesync& d = gdxsv_ggpo_desync;
 	d = GdxsvGgpoDesync{};
 	for (auto& s : d.samples) s.frame = -1;
+	d.localPlayer = localPlayer;
 }
 
 void gdxsv_ggpo_desync_saved(int frame) {
@@ -104,7 +105,7 @@ void gdxsv_ggpo_desync_local_input(int frame, u8* field) {
 
 void gdxsv_ggpo_desync_remote_input(int player, const u8* field) {
 	GdxsvGgpoDesync& d = gdxsv_ggpo_desync;
-	if (player < 0 || (int)d.received.size() <= player) return;
+	if (player < 0 || (int)d.received.size() <= player || player == d.localPlayer) return;
 	u32 value;
 	memcpy(&value, field, sizeof(value));
 	if (value & kValid) d.received[player] = value;
