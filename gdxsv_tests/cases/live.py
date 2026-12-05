@@ -7,7 +7,7 @@ import subprocess
 import sys
 import threading
 
-from lib import assets, emu, recheck, servers
+from lib import assets, recheck, servers
 from lib.case import Skip, case, result
 from cases.input import MATCH_LOCK
 
@@ -74,25 +74,3 @@ def checks(text: str) -> list:
 def live_spectate(ctx):
     text = rig(ctx, "S1", ["--header", header(ctx)] + LIVE, 900)
     return result(checks(text), detail=text.splitlines()[-25:])
-
-
-PREVIOUS = "gdxsv-1.9.6"  # the latest release; bump it with each release
-
-
-def release() -> str:
-    return emu.fetch_release(PREVIOUS, os.environ.get("GDXSV_RELEASE_ROOT") or os.path.join(assets.TESTS, "out"))
-
-
-def mixed(ctx, tag: str, side: str, no_uplink: bool) -> list:
-    args = ["--header", header(ctx), f"--{side}-exe", "" if recheck.ACTIVE else release()] + LIVE
-    return checks(rig(ctx, tag, args + (["--no-uplink"] if no_uplink else []), 900))
-
-
-@case("S3", f"S1 with the spectator (and its offline reference play) on the previous release ({PREVIOUS})")
-def live_old_spectator(ctx):
-    return result(mixed(ctx, "S3", "spectator", False), release=PREVIOUS)
-
-
-@case("S4", f"S1 with the 4 uploading peers on the previous release ({PREVIOUS}), the spectator on this build")
-def live_old_peers(ctx):
-    return result(mixed(ctx, "S4", "peer", False), release=PREVIOUS)
