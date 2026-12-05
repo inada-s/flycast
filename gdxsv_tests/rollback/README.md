@@ -137,7 +137,7 @@ wrong then. Add `TEST_UPLINK_ROUND_DELAY=180` to make spectators wait at StartMs
 ## Live autoplay
 
 lbs never closes a `-spectator_test_session`, so moving on from one battle to the next needs
-`fake_live_lbs.py`: it serves a replay over lbs's spectator UDP channel as a series of live battles
+`fake_live_lbs.py`: it serves a replay as lbs's `/live_stream` (the uplink's stream format) as a series of live battles
 in real time, closes each at its end, and answers `/status` for the Live tab.
 
 ```
