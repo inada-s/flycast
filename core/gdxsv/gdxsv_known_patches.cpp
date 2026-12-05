@@ -45,14 +45,17 @@ bool Known(const proto::GamePatch& patch) {
 }
 }  // namespace
 
-int gdxsv_drop_unknown_patches(google::protobuf::RepeatedPtrField<proto::GamePatch>* patches) {
-	int dropped = 0;
-	for (int i = patches->size() - 1; 0 <= i; --i) {
-		if (Known(patches->Get(i))) continue;
-		WARN_LOG(COMMON, "game patch %s (%s, %d codes) is not in this client's table, not applied", patches->Get(i).name().c_str(),
-				 patches->Get(i).game_disk().c_str(), patches->Get(i).codes_size());
-		patches->DeleteSubrange(i, 1);
-		++dropped;
+void gdxsv_drop_unknown_patches(google::protobuf::RepeatedPtrField<proto::GamePatch>* patches) {
+	int kept = 0;
+	for (int i = 0; i < patches->size(); ++i) {
+		const auto& patch = patches->Get(i);
+		if (!Known(patch)) {
+			WARN_LOG(COMMON, "game patch %s (%s, %d codes) is not in this client's table, not applied", patch.name().c_str(),
+					 patch.game_disk().c_str(), patch.codes_size());
+			continue;
+		}
+		if (i != kept) patches->SwapElements(i, kept);
+		++kept;
 	}
-	return dropped;
+	patches->DeleteSubrange(kept, patches->size() - kept);
 }
