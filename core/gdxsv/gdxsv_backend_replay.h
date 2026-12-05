@@ -15,13 +15,6 @@
 // The newest replay format this build writes and plays.
 constexpr int kGdxsvLogFileVersion = 20261023;
 
-// LBS's lobby port, shared by TCP lobby traffic and the spectator UDP
-// channel (see serveUDP in lbs.go). A normal client never needs it spelled
-// out: the game itself supplies the port via gdx_rpc's SOCK_OPEN request
-// (see Gdxsv::HandleRPC), and only the host comes from config. A spectator
-// never runs that lobby-connect flow, so it has nothing to read it from.
-constexpr int kGdxsvLbsPort = 9876;
-
 // Mock network implementation to replay local battle log
 class GdxsvBackendReplay {
    friend class GdxsvReplayInputTest;
@@ -46,10 +39,8 @@ class GdxsvBackendReplay {
 	bool StartFile(const char* path, int pov);
 	bool StartBuffer(const std::vector<u8>& buf, int pov);
 
-	// Starts Live Spectate: subscribes to LBS's spectator UDP channel,
-	// bootstraps from the header it sends, and then plays back like a normal
-	// buffer replay - except it holds at the live edge for more data instead
-	// of stopping when it catches up.
+	// Live spectating: reads the battle as it is streamed (gdxsv:LiveApiUrl) and plays it like a buffer
+	// replay, holding at the live edge for more input instead of stopping.
 	bool StartLive(const std::string& host, const std::string& battle_code, int pov);
 	// 4-player Live Spectate guest: plays the battle the host relays through
 	// the session instead of talking to LBS.

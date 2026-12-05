@@ -47,7 +47,7 @@ upstream code and the fork point are in [upstream.md](upstream.md).
 | Feature | How to turn on | Test | Control |
 |---|---|---|---|
 | Rollback battle (`gdxsv_backend_rollback`, `core/network/ggpo.cpp`, `core/deps/ggpo`) | lobby battle | `run_suite.py`: A1 basic, A2 20 rounds (`--long`), B2 windowed; O3: from a local gdxsv P2P lobby, O4: two clients | A1c |
-| Compatibility with older releases | always | `run_suite.py` A3, A4 (`--old-release`, `--older-release`); live spectating: S3 (spectator), S4 (uploading peers) on the previous release | A1c (same checks) |
+| Compatibility with older releases | always | `run_suite.py` A3, A4 (`--old-release`, `--older-release`) | A1c (same checks) |
 | Timesync skips replayed in a rollback | always | `run_suite.py` B1 (`GGPO_TEST_LOG=1`, `TEST_FAKE_TIMESYNC=20`) | – |
 | Peer drop, session start timeout, re-battle cancel | always | `run_suite.py` C1, C2, C3 | – |
 | Malformed packets dropped | always | `run_suite.py` D1 (`fuzz.py`) | – |
@@ -127,7 +127,7 @@ does not run extra emulated frames to catch up that sound playback.
 | DirectX 11: at most 1 frame queued for display (default changed from the driver's) | setting `gdxsv:MaxFrameLatency` (0: driver default) | no test | none |
 | Opposite directions cancel (SOCD) for the game | always for the game | J3: SDL virtual gamepad, d-pad bound to the left stick | – |
 | gdxsv defaults on a new config file | first start | C1: the defaults hold after the game start | – |
-| Settings from an older release's `emu.cfg` (gdxsv-1.9.6 layout) | always | C2: flycast and gdxsv values hold after the game start | – |
+| Settings from an older release's `emu.cfg` (gdxsv-1.9.6 layout) | always | C2: flycast and gdxsv values hold after the game start, the login key is kept and not logged | – |
 | Gdx UDP Port out of 1-65535 replaced by a random port | game start, settings screen | C3: 70000 and -5 from `emu.cfg` | – |
 
 ## Releases and tools

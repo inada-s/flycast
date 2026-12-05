@@ -16,10 +16,11 @@ import argparse
 import datetime
 import json
 import os
-import socket
+import struct
 import sys
 import threading
 import time
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -28,12 +29,10 @@ sys.path.insert(0, os.path.dirname(HERE))
 from lib import replayfile as rf  # noqa: E402
 
 FPS = 59.94
-MAX_PUSH_FRAMES = 128
-SUBSCRIBER_TIMEOUT = 10.0
-RESEND_INTERVAL = 0.1
 
-# Packet.type and Packet's message fields (gdxsv.proto MessageType)
-PUSH, ACK, SUBSCRIBE = 20, 21, 24
+# The live stream (gdxsv_spectator_uplink.h): magic, then one zlib stream of records.
+MAGIC = b"GDL1"
+KEEPALIVE, HEADER, INPUTS, ROUNDS, END = 0, 1, 2, 3, 4
 # BattleLogFile fields left out of the live header: sent as the battle goes. The header keeps
 # the replay's battle_code: the game is given it (lbs's answer) and it changes the play.
 STREAMED = {7, 15, 16, 17, 18, 24, 25}
@@ -98,110 +97,45 @@ class Battle:
         return sum(1 for i in self.starts if i <= avail)
 
 
-class Subscriber:
-    def __init__(self, addr, battle, from_frame):
-        self.addr = addr
-        self.battle = battle
-        self.ack_frame = from_frame
-        self.patch_ack = 0
-        self.round_ack = 0
-        self.last_seen = time.time()
-        self.last_sent_frame = -1
-        # Unacked data is resent on its own timer, apart from new inputs
-        # streaming out every frame.
-        self.last_resend = 0.0
+TICK = 0.333
 
 
-def push_packet(battle, body):
-    """Packet{type, spectator_input_push_data{battle_code, body}}; body: SpectatorInputPush fields."""
-    return rf.put(1, PUSH) + rf.put(PUSH, rf.put(1, battle.code) + body)
+def record(kind, body):
+    return struct.pack("<BI", kind, len(body)) + body
 
 
-def send_updates(sock, sub, now):
-    b = sub.battle
-    avail = b.available(now)
-    pushes = []
-    resend = RESEND_INTERVAL <= now - sub.last_resend
+def live_stream(b, wfile):
+    """Writes battle b as the uplink would, from its first byte, in real time, until it closes."""
+    z = zlib.compressobj()
 
-    patch_total = rf.put(13, len(b.log.patches))
-    if sub.ack_frame == 0 and sub.patch_ack == 0 and resend:
-        pushes.append(push_packet(b, rf.put(10, b.header) + patch_total))
-    if sub.patch_ack < len(b.log.patches) and resend:
-        for i in range(sub.patch_ack, len(b.log.patches)):
-            pushes.append(push_packet(b, rf.put(11, b.log.patches[i]) + rf.put(12, i) + patch_total))
+    def send(plain, head=b""):
+        data = head + z.compress(plain) + z.flush(zlib.Z_SYNC_FLUSH)
+        wfile.write(b"%x\r\n%s\r\n" % (len(data), data))
+        wfile.flush()
 
-    rounds = b.rounds(avail)
-    final = b.closed(now) and avail == b.total
-    # A round's result is known once the next round starts, or at the close.
-    results = rounds if final else max(0, rounds - 1)
-    version = rounds * 2 + (1 if final else 0)
-    if sub.round_ack < version and resend:
-        pushes.append(push_packet(b, rf.put_packed(5, b.starts[:rounds]) +
-                                  rf.put_packed(6, b.log.start_msg_randoms[:rounds]) +
-                                  b"".join(rf.put(7, r) for r in b.log.round_data[:results]) + rf.put(14, version)))
-
-    frame = sub.ack_frame
-    if frame < avail and (resend or sub.last_sent_frame < avail):
-        if not resend:
-            frame = max(frame, sub.last_sent_frame)
-        while frame < avail and len(pushes) < 16:
-            n = min(MAX_PUSH_FRAMES, avail - frame)
-            pushes.append(push_packet(b, rf.put(3, frame) + rf.put_packed(4, b.log.inputs[frame:frame + n], fixed64=True)))
-            frame += n
-        sub.last_sent_frame = frame
-
-    if final and resend:
-        pushes.append(push_packet(b, rf.put(3, b.total) + rf.put(8, b.log.close_reason or "game_end") + rf.put(14, version)))
-
-    for pkt in pushes:
-        sock.sendto(pkt, sub.addr)
-    if resend:
-        sub.last_resend = now
-
-
-def udp_loop(sock, battles, subs, lock):
-    by_code = {b.code: b for b in battles}
-    sock.settimeout(0.005)
+    send(record(HEADER, b.header + b"".join(rf.put(7, p) for p in b.log.patches)), MAGIC)
+    sent, version = 0, 0
     while True:
-        try:
-            data, addr = sock.recvfrom(65536)
-        except socket.timeout:
-            data = None
-        except ConnectionResetError:
-            data = None
         now = time.time()
-        with lock:
-            if data:
-                try:
-                    pkt = {n: v for n, w, v in rf.fields(data)}
-                    msg = {n: v for n, w, v in rf.fields(pkt.get(pkt.get(1, 0), b""))}
-                except (ValueError, IndexError, TypeError):
-                    pkt, msg = {}, {}
-                code = msg.get(1, b"").decode("utf-8", "replace") if isinstance(msg.get(1), bytes) else ""
-                # SpectatorSubscribeRequest{battle_code 1, from_frame 3},
-                # SpectatorInputAck{battle_code 1, ack_frame 2, patch_ack 3, round_ack 4}
-                if pkt.get(1) == SUBSCRIBE:
-                    b = by_code.get(code)
-                    if b is not None and b.start_at <= now:
-                        key = (addr, b.code)
-                        if key not in subs:
-                            subs[key] = Subscriber(addr, b, msg.get(3, 0))
-                            print(f"{time.strftime('%H:%M:%S')} subscribe {b.code} from {addr}", flush=True)
-                        subs[key].last_seen = now
-                elif pkt.get(1) == ACK:
-                    s = subs.get((addr, code))
-                    if s is not None:
-                        s.ack_frame = max(s.ack_frame, msg.get(2, 0))
-                        s.patch_ack = max(s.patch_ack, msg.get(3, 0))
-                        s.round_ack = max(s.round_ack, msg.get(4, 0))
-                        s.last_seen = now
-            for key in list(subs):
-                s = subs[key]
-                if SUBSCRIBER_TIMEOUT < now - s.last_seen:
-                    print(f"{time.strftime('%H:%M:%S')} drop {s.battle.code} {s.addr}", flush=True)
-                    del subs[key]
-                    continue
-                send_updates(sock, s, now)
+        avail = b.available(now)
+        out = b""
+        if sent < avail:
+            out += record(INPUTS, struct.pack(f"<I{avail - sent}Q", 8, *b.log.inputs[sent:avail]))
+            sent = avail
+        rounds = b.rounds(avail)
+        final = b.closed(now) and avail == b.total
+        # A round's result is known once the next round starts, or at the close.
+        results = rounds if final else max(0, rounds - 1)
+        if version < rounds * 2 + (1 if final else 0):
+            version = rounds * 2 + (1 if final else 0)
+            out += record(ROUNDS, rf.put_packed(16, b.starts[:rounds]) + rf.put_packed(17, b.log.start_msg_randoms[:rounds]) +
+                          b"".join(rf.put(18, r) for r in b.log.round_data[:results]))
+        if final:
+            out += record(END, struct.pack("<i", -1) + (b.log.close_reason or "game_end").encode())
+        send(out or record(KEEPALIVE, b""))
+        if final:
+            return
+        time.sleep(TICK)
 
 
 def make_handler(battles, subs, lock, disk):
@@ -218,13 +152,39 @@ def make_handler(battles, subs, lock, disk):
             self.end_headers()
             self.wfile.write(body)
 
+        protocol_version = "HTTP/1.1"
+
+        def stream(self, code, now):
+            b = next((b for b in battles if b.code == code and b.start_at <= now), None)
+            if b is None:
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            with lock:
+                subs[code] = subs.get(code, 0) + 1
+            print(f"{time.strftime('%H:%M:%S')} stream {code}", flush=True)
+            try:
+                live_stream(b, self.wfile)
+                self.wfile.write(b"0\r\n\r\n")
+            except OSError:
+                pass
+            finally:
+                with lock:
+                    subs[code] -= 1
+            self.close_connection = True
+
         def do_GET(self):
             url = urlparse(self.path)
             now = time.time()
+            if url.path.endswith("/live_stream"):
+                self.stream(parse_qs(url.query).get("battle_code", [""])[0], now)
+                return
             with lock:
                 if url.path.endswith("/spectators"):
                     code = parse_qs(url.query).get("battle_code", [""])[0]
-                    self.reply({"spectators": sum(1 for s in subs.values() if s.battle.code == code)})
+                    self.reply({"spectators": subs.get(code, 0)})
                     return
                 if not url.path.endswith("/status"):
                     self.send_error(404)
@@ -236,7 +196,7 @@ def make_handler(battles, subs, lock, disk):
                     started = datetime.datetime.fromtimestamp(b.start_at, datetime.timezone.utc).isoformat()
                     games.append({"battle_code": b.code, "disk": disk, "state": "created", "lobby_id": 2,
                                   "live_spectate": True,
-                                  "spectators": sum(1 for s in subs.values() if s.battle.code == b.code),
+                                  "spectators": subs.get(b.code, 0),
                                   "updated_at": started})
                     for u in b.log.users:
                         users.append({"battle_code": b.code, "user_id": u["user_id"], "name": u["user_name"],
@@ -256,7 +216,6 @@ def main():
     ap.add_argument("--first", type=float, default=0.0, help="seconds until the first battle starts")
     ap.add_argument("--gap", type=float, default=20.0, help="seconds between a battle's end and the next start")
     ap.add_argument("--overlap", type=float, default=-1, help="start the next battle this many seconds after the previous one started")
-    ap.add_argument("--udp-port", type=int, default=9876)
     ap.add_argument("--http-port", type=int, default=3390)
     ap.add_argument("--no-round-results", action="store_true", help="send no round results (round_data)")
     a = ap.parse_args()
@@ -275,11 +234,8 @@ def main():
         t = b.start_at + a.overlap if 0 <= a.overlap else b.end_at + a.gap
 
     subs, lock = {}, threading.Lock()
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.bind(("0.0.0.0", a.udp_port))
-    threading.Thread(target=udp_loop, args=(sock, battles, subs, lock), daemon=True).start()
     server = ThreadingHTTPServer(("127.0.0.1", a.http_port), make_handler(battles, subs, lock, logs[0].game_disk))
-    print(f"udp :{a.udp_port}, http://127.0.0.1:{a.http_port}/status", flush=True)
+    print(f"http://127.0.0.1:{a.http_port}/status, /live_stream", flush=True)
     server.serve_forever()
 
 
