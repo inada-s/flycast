@@ -643,7 +643,7 @@ constexpr int kSyncTrimMaxUs = 6000;
 constexpr int kLiveAtEdgeEnterMargin = 60;
 constexpr int kLiveCatchUpFastSeekMargin = 270;
 // An exact full final packet, or a round transition, may have no short tail.
-// Silence is a bounded startup fallback, not proof of the server's live edge.
+// Silence is a bounded startup fallback, not proof of the stream's live edge.
 constexpr auto kLiveInitialQuietWait = std::chrono::seconds(1);
 
 constexpr int kSyncSubFrames = 1024;  // ~17s of stall before it could overflow
@@ -1428,8 +1428,8 @@ void GdxsvBackendReplay::OnNextFrameInternal() {
 			if (initial_catch_up) PublishUiState();
 			while (skipped_frame < skip_frames) {
 				if (initial_catch_up) {
-					// No SH4 frames run while waiting: explicitly drain/ACK the UDP
-					// worker and process UI requests so pause/exit can still cancel.
+					// No SH4 frames run while waiting: explicitly drain the live stream
+					// and process UI requests so pause/exit can still cancel.
 					CheckLiveUpdate();
 					ProcessUiCommands();
 					if (need_cancel() || !live_initial_catchup_ || !live_following_ || !live_mode_)
@@ -1828,15 +1828,12 @@ bool GdxsvBackendReplay::StartBuffer(const std::vector<u8>& buf, int pov) {
 }
 
 bool GdxsvBackendReplay::StartLive(const std::string& host, const std::string& battle_code, int pov) {
-	// Bootstrap over UDP, not HTTP - LBS's HTTP port isn't reachable from
-	// outside the server host. Subscribing from frame 0 makes LBS send the
-	// header first, then stream the whole match through the same
-	// resend-until-acked path that keeps us live afterwards.
-	live_downlink_.Start(host, kGdxsvLbsPort, battle_code, /*from_frame=*/0);
+	const std::string api_url = config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs");
+	live_downlink_.Start(api_url, battle_code);
 
-	constexpr int kBootstrapTimeoutMs = 10000;
+	constexpr int kBootstrapTimeoutMs = 15000;
 	if (!live_downlink_.WaitForBootstrap(&log_file_, kBootstrapTimeoutMs)) {
-		NOTICE_LOG(COMMON, "StartLive: bootstrap from %s did not complete within %dms", host.c_str(), kBootstrapTimeoutMs);
+		NOTICE_LOG(COMMON, "StartLive: bootstrap from %s did not complete within %dms", api_url.c_str(), kBootstrapTimeoutMs);
 		live_downlink_.Stop();
 		return false;
 	}
@@ -2033,7 +2030,6 @@ void GdxsvBackendReplay::CheckLiveUpdate() {
 	} else {
 		const bool backlog_before = live_initial_catchup_ && live_initial_backlog_;
 		const bool applied = live_downlink_.DrainInto(&log_file_, live_initial_catchup_ ? &live_initial_backlog_ : nullptr);
-		live_downlink_.ReportAcked(log_file_.inputs_size(), live_initial_catchup_);
 		const bool backlog = live_initial_catchup_ && live_initial_backlog_;
 		if (live_feeding_ && (applied || backlog != backlog_before)) gdxsv_multi_pov_feed_publish(log_file_, backlog);
 	}
