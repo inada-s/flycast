@@ -2,9 +2,12 @@
 SQLite) and a fake HTTP server for the startup network checks. The lobby binds its ports on every
 interface (gdxsv uses only the port of GDXSV_LOBBY_ADDR); clients are pointed at 127.0.0.1."""
 
+import hashlib
 import http.server
 import os
+import queue
 import re
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -19,6 +22,7 @@ LOBBY_PORT = 9876  # the client's lobby port is fixed (kGdxsvLbsPort)
 BATTLE_PORT = 9877
 LOBBY_LOCK = threading.Lock()  # run.py --jobs runs cases in threads
 LOBBY_HTTP_PORT = 3380
+LOBBY_TLS_PORT = 9886
 
 
 def server_exe() -> Optional[str]:
@@ -40,6 +44,7 @@ class Lobby:
         self.log_path = os.path.join(self.dir, "lbs.log")
         self.proc: Optional[subprocess.Popen] = None
         self._lock = None
+        self.tls: Optional[tuple] = None  # (cert, key): also serve the lobby over TLS on LOBBY_TLS_PORT
 
     def env(self) -> dict:
         e = os.environ.copy()
@@ -48,6 +53,9 @@ class Lobby:
                  GDXSV_BATTLE_ADDR=f"127.0.0.1:{BATTLE_PORT}", GDXSV_BATTLE_PUBLIC_ADDR=f"127.0.0.1:{BATTLE_PORT}",
                  GDXSV_LOBBY_HTTP_ADDR=f"127.0.0.1:{LOBBY_HTTP_PORT}",
                  GDXSV_GCP_PROJECT_ID="", GDXSV_MCSFUNC_KEY="", GDXSV_MCSFUNC_URL="", GDXSV_LOBBY_WEBHOOK_URL="")
+        if self.tls:
+            e.update(GDXSV_LOBBY_TLS_ADDR=f"127.0.0.1:{LOBBY_TLS_PORT}", GDXSV_LOBBY_TLS_CERT=self.tls[0],
+                     GDXSV_LOBBY_TLS_KEY=self.tls[1])
         return e
 
     def init(self, users: List[tuple]) -> None:
@@ -200,3 +208,67 @@ def add_training_lobby(db: str, no: int = 2, force_start: bool = True, mcs_regio
               (no, f"e2e{no}", int(force_start), mcs_region))
     c.commit()
     c.close()
+
+
+def lobby_tls_key(dir: str) -> Optional[tuple]:
+    """A P-256 key and a self-signed certificate for the lobby's TLS port: (cert, key, pin), the pin
+    being the SHA-256 of the public key (gdxsv:LobbyTlsPin). None without the openssl command."""
+    openssl = shutil.which("openssl")
+    if openssl is None:
+        return None
+    os.makedirs(dir, exist_ok=True)
+    key, cert = os.path.join(dir, "lobby-tls.key"), os.path.join(dir, "lobby-tls.crt")
+    run = dict(check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    subprocess.run([openssl, "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", key], **run)
+    subprocess.run([openssl, "req", "-new", "-x509", "-key", key, "-out", cert, "-days", "2",
+                    "-subj", "/CN=127.0.0.1"], env=dict(os.environ, MSYS2_ARG_CONV_EXCL="*"), **run)
+    der = subprocess.run([openssl, "pkey", "-in", key, "-pubout", "-outform", "DER"], **run).stdout
+    return cert, key, hashlib.sha256(der).hexdigest()
+
+
+class DelayProxy:
+    """Forwards 127.0.0.1:<self.port> to 127.0.0.1:target; every chunk waits `delay` seconds per direction."""
+
+    def __init__(self, target: int, delay: float):
+        self.target, self.delay = target, delay
+        self.sock = socket.create_server(("127.0.0.1", 0))
+        self.port = self.sock.getsockname()[1]
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    def close(self) -> None:
+        self.sock.close()
+
+    def _accept(self) -> None:
+        while True:
+            try:
+                client, _ = self.sock.accept()
+                server = socket.create_connection(("127.0.0.1", self.target))
+            except OSError:
+                return
+            for src, dst in ((client, server), (server, client)):
+                q = queue.Queue()
+                threading.Thread(target=self._read, args=(src, q), daemon=True).start()
+                threading.Thread(target=self._write, args=(dst, q), daemon=True).start()
+
+    def _read(self, src: socket.socket, q: queue.Queue) -> None:
+        while True:
+            try:
+                data = src.recv(65536)
+            except OSError:
+                data = b""
+            q.put((time.monotonic() + self.delay, data))
+            if not data:
+                return
+
+    @staticmethod
+    def _write(dst: socket.socket, q: queue.Queue) -> None:
+        while True:
+            due, data = q.get()
+            time.sleep(max(0.0, due - time.monotonic()))
+            try:
+                if not data:
+                    dst.shutdown(socket.SHUT_WR)
+                    return
+                dst.sendall(data)
+            except OSError:
+                return

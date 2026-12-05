@@ -30,6 +30,7 @@ upstream code and the fork point are in [upstream.md](upstream.md).
 |---|---|---|---|
 | Network patch: an SH4 payload (`gdxsv_patch/`) replaces the game's modem stack; the game talks to the host through `gdx_rpc` | always for the game | O5: installed after the state load, the login runs through it | – |
 | Lobby connection over TCP (`gdxsv_backend_tcp`) | setting `server` (default `zdxsv.net`) | O1: login and plaza on a local `gdxsv lbs` | – |
+| Lobby connection over TLS (`gdxsv_tls`): the default server always, on its TLS port; its key must match a built-in SHA-256 pin, no plain text fallback; other servers plain unless `gdxsv:LobbyTlsPin` is set | always for the default server | O9: login and plaza over TLS on a local `gdxsv lbs` (pin of a test key); O10: a key off the pin reaches the TLS port, no lobby message; O12: O9 through a proxy that delays each direction 150 ms | – |
 | Login key, generated on first use | setting `loginkey` | O1: the lobby finds the account by the key | – |
 | Platform info to the lobby (build, OS, CPU, machine id, wireless or not, local and public IPs, UDP port, UPnP and port test results) | always | O1: received by the lobby (CPU, payload `patch_id`, public IP, port test result) | – |
 | Wireless warning popup and VPN warning toast (connection medium) | main menu; `gdxsv:ConnectionMedium` overrides the detected adapter | M1: Wireless logs the popup, `VPN: e2e` the toast with the adapter | – |

@@ -17,7 +17,7 @@ Upstream options it changes are in [upstream.md](upstream.md).
 
 | Key | Default | Effect |
 |---|---|---|
-| `server` | `zdxsv.net` | lobby server host |
+| `server` | `lbs.gdxsv.net` | lobby server host |
 | `loginkey` | empty | lobby account key; generated when empty |
 | `language` | -1 | translation patch: 0 Japanese, 1 Cantonese, 2 English, 3 off |
 | `TextureResolution2D` | -1 | texture pack 2D layer (menus, briefing, HUD, translated images): 1 `<channel>-2d-1x.json` (only the language images, at the original size), 2 `<channel>-2d-2x.json`, 4 `<channel>-2d-4x.json`; -1 takes 2 from a released build's `UseTexturePack=yes`, else 1 |
@@ -77,6 +77,8 @@ Upstream options it changes are in [upstream.md](upstream.md).
 | `ConnectionMedium` | empty (detected) | `Wired`, `Wireless`, `VPN: <name>`: used instead of the detected adapter (warnings, lobby report) |
 | `UdpTestUrl` | gdxsv cloud function | P2P test: asked to send a UDP packet to this client's public address |
 | `PublicIpUrl` | empty (ipify, seeip) | returns this client's public IP as text; replaces the IPv4 and IPv6 lists |
+| `LobbyTlsPin` | empty | 64 hex digits: the lobby is reached over TLS (any server) and its key must have this SHA-256; replaces the built-in pin of the default server |
+| `LobbyTlsPort` | 9886 | TCP port of the lobby's TLS listener |
 | `LatencyHost` | empty (Cloud Storage regional endpoints, `storage.REGION.rep.googleapis.com`) | `host[:port]` every region's HTTPS latency test uses instead |
 | `UpdateCheckUrl` | GitHub latest release | release JSON the startup update check reads |
 | `LiveBufferFrames` | 30 | spectating: frames kept behind the live edge (10 to 3600) |

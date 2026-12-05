@@ -1,8 +1,12 @@
 #include "gdxsv_backend_tcp.h"
 
+#include <algorithm>
+#include <cctype>
+
 #include "gdx_rpc.h"
 #include "gdxsv.h"
 #include "libs.h"
+#include "cfg/option.h"
 
 void GdxsvBackendTcp::Reset() {
 	tcp_client_.Close();
@@ -13,12 +17,64 @@ void GdxsvBackendTcp::Reset() {
 	lbs_sent_observer_ = nullptr;
 }
 
+namespace {
+
+const char *const kDefaultLobbyHost = "lbs.gdxsv.net";
+constexpr int kLobbyTlsPort = 9886;
+// SHA-256 of the default lobby's public key (infra/lbs/gen-lobby-tls-key.sh in gdxsv).
+const char *const kDefaultLobbyPins[] = {
+	"0000000000000000000000000000000000000000000000000000000000000000",
+};
+
+bool isDefaultLobby(const std::string &host) {
+	const std::string name = kDefaultLobbyHost;
+	return host.size() == name.size() &&
+		   std::equal(host.begin(), host.end(), name.begin(), [](char a, char b) { return std::tolower((u8)a) == b; });
+}
+
+struct LobbyTls {
+	std::vector<GdxsvTlsPin> pins;
+	int port = 0;
+};
+
+LobbyTls lobbyTlsFor(const std::string &host) {
+	LobbyTls tls;
+	const std::string pin_option = config::loadStr("gdxsv", "LobbyTlsPin", "");
+	if (!pin_option.empty()) {
+		GdxsvTlsPin pin{};
+		if (gdxsv_tls_parse_pin(pin_option, pin))
+			tls.pins.push_back(pin);
+		else
+			WARN_LOG(COMMON, "LobbyTlsPin: not 64 hex digits");
+	} else if (isDefaultLobby(host)) {
+		for (const char *hex : kDefaultLobbyPins) {
+			GdxsvTlsPin pin{};
+			if (gdxsv_tls_parse_pin(hex, pin)) tls.pins.push_back(pin);
+		}
+	} else {
+		return tls;
+	}
+	tls.port = config::loadInt("gdxsv", "LobbyTlsPort", kLobbyTlsPort);
+	return tls;
+}
+
+}  // namespace
+
 bool GdxsvBackendTcp::Connect(const std::string &host, u16 port) {
-	bool ok = tcp_client_.Connect(host.c_str(), port);
+	const LobbyTls tls = lobbyTlsFor(host);
+	const bool use_tls = tls.port != 0;
+	const int connect_port = use_tls ? tls.port : port;
+	bool ok = tcp_client_.Connect(host.c_str(), connect_port);
 	if (!ok) {
-		WARN_LOG(COMMON, "Failed to connect with TCP %s:%d\n", host.c_str(), port);
+		WARN_LOG(COMMON, "Failed to connect with TCP %s:%d\n", host.c_str(), connect_port);
 		return false;
 	}
+	if (use_tls && (tls.pins.empty() || !tcp_client_.StartTls(tls.pins))) {
+		WARN_LOG(COMMON, "Lobby TLS failed %s:%d", host.c_str(), connect_port);
+		tcp_client_.Close();
+		return false;
+	}
+	lobby_port_ = port;
 
 	tcp_client_.SetNonBlocking();
 	rx_msg_reader_.Clear();
@@ -37,7 +93,7 @@ const std::string &GdxsvBackendTcp::LocalIP() const { return tcp_client_.local_i
 
 const std::string &GdxsvBackendTcp::RemoteHost() const { return tcp_client_.host(); }
 
-const int GdxsvBackendTcp::RemotePort() const { return tcp_client_.port(); }
+const int GdxsvBackendTcp::RemotePort() const { return lobby_port_; }
 
 u32 GdxsvBackendTcp::OnSockRead(u32 addr, u32 size) {
 	int n = std::min<u32>(recv_buf_.size(), size);
