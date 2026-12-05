@@ -202,7 +202,7 @@ static void SpawnGuests(const std::string& session_id) {
 bool gdxsv_multi_pov_begin_host_session(const std::string& replay_source, std::vector<uint8_t>& replay_out, std::string* video_error) {
 	g_spawned_guests = 0;
 
-	if (!FourScreenWindowAvailable(video_error) || !LoadReplaySource(replay_source, replay_out) || !IsFourPlayerBattle(replay_out)) {
+	if (!FourScreenWindowAvailable(video_error) || (replay_out.empty() && !LoadReplaySource(replay_source, replay_out)) || !IsFourPlayerBattle(replay_out)) {
 		gdxsv_multi_pov_close();
 		return false;
 	}

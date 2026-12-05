@@ -135,6 +135,7 @@ bool gdxsv_multi_pov_take_four_screen_request();
 // guests. `replay_out` holds the bytes for the host's own playback. False
 // when the session cannot be set up or the battle is not four players.
 // Video checks run before loading; `video_error` receives their failure reason.
+// A non-empty `replay_out` is the replay already loaded from `replay_source`.
 bool gdxsv_multi_pov_begin_host_session(const std::string& replay_source, std::vector<uint8_t>& replay_out,
 									  std::string* video_error = nullptr);
 
