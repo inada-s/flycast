@@ -106,6 +106,9 @@ struct ReplayEntry {
 };
 
 constexpr size_t kLocalReplayPageSize = 100;
+constexpr size_t kLocalReplayMaxUsers = 4;
+constexpr int kLocalReplayMaxRounds = 4096;
+constexpr size_t kLocalReplayMaxEntryBytes = 4096;
 struct LocalReplayPage {
 	std::vector<ReplayEntry> entries;
 	size_t page = 0;
@@ -686,18 +689,22 @@ LocalReplayPage read_local_replays(const std::string& replay_dir, size_t request
 		if (flycast::stat(entry.replay_url.c_str(), &info) == 0)
 			entry.start_unix = info.st_mtime;
 		proto::BattleLogFile log;
-		FILE* fp = nowide::fopen(entry.replay_url.c_str(), "rb");
-		entry.readable = fp != nullptr && log.ParseFromFileDescriptor(fileno(fp));
-		if (fp != nullptr)
-			std::fclose(fp);
+		entry.readable = gdxsv_read_replay_file(entry.replay_url.c_str(), log) &&
+						 log.round_data_size() <= kLocalReplayMaxRounds;
 		if (entry.readable) {
-			entry.disk = log.game_disk();
-			entry.battle_code = log.battle_code();
-			entry.users.assign(log.users().begin(), log.users().end());
+			entry.disk = log.game_disk().substr(0, kLocalReplayMaxEntryBytes);
+			if (log.battle_code().size() <= kLocalReplayMaxEntryBytes)
+				entry.battle_code = log.battle_code();
+			for (const auto& user : log.users()) {
+				if (entry.users.size() == kLocalReplayMaxUsers)
+					break;
+				if (user.ByteSizeLong() <= kLocalReplayMaxEntryBytes)
+					entry.users.push_back(user);
+			}
 			if (log.start_at() != 0)
 				entry.start_unix = log.start_at();
 			entry.end_unix = log.end_at();
-			entry.close_reason = log.close_reason();
+			entry.close_reason = log.close_reason().substr(0, kLocalReplayMaxEntryBytes);
 			entry.round = log.start_msg_indexes_size();
 			entry.user_used_ms_list.resize(entry.users.size());
 			for (int i = 0; i < log.round_data_size(); ++i) {
