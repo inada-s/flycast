@@ -106,6 +106,7 @@ static const std::string DefaultFlycastName =
 		"";
 #endif
 
+static const std::string ReleaseAppImageName = "flycast-gdxsv-x86_64.AppImage";
 static const std::string ReleaseSumsFileName = "SHA256SUMS.txt";
 static const std::string ReleaseDownloadPrefix = "https://github.com/inada-s/flycast/releases/download/";
 static constexpr size_t MaxSumsSize = 64 * 1024;
@@ -172,6 +173,43 @@ bool is_symlink_target_inside(const std::string& link_name, const std::string& t
 	return true;
 }
 
+#if defined(__unix__) && !defined(__APPLE__) && !defined(__ANDROID__)
+// Set by the AppImage runtime to the .AppImage file; /proc/self/exe points into its read-only mount.
+std::string appimage_path() {
+	const char* path = std::getenv("APPIMAGE");
+	if (path == nullptr || *path == '\0' || !file_exists(path)) return "";
+	return path;
+}
+
+bool install_appimage(const std::string& source_path, const std::string& appimage) {
+	const auto new_path = appimage + ".new";
+	const auto backup_path = appimage + ".backup";
+	nowide::remove(new_path.c_str());
+	if (!gdxsv_rename_file(source_path, new_path)) {
+		ERROR_LOG(COMMON, "failed to move the new AppImage to %s", new_path.c_str());
+		return false;
+	}
+	struct stat st;
+	if (stat(appimage.c_str(), &st) != 0 || chmod(new_path.c_str(), st.st_mode & 07777) != 0) {
+		ERROR_LOG(COMMON, "failed to copy the permissions of %s", appimage.c_str());
+		nowide::remove(new_path.c_str());
+		return false;
+	}
+	nowide::remove(backup_path.c_str());
+	if (nowide::rename(appimage.c_str(), backup_path.c_str()) != 0) {
+		ERROR_LOG(COMMON, "failed to rename %s", appimage.c_str());
+		nowide::remove(new_path.c_str());
+		return false;
+	}
+	if (nowide::rename(new_path.c_str(), appimage.c_str()) != 0) {
+		ERROR_LOG(COMMON, "failed to rename %s", new_path.c_str());
+		nowide::rename(backup_path.c_str(), appimage.c_str());
+		return false;
+	}
+	return true;
+}
+#endif
+
 }  // namespace
 
 void GdxsvUpdate::Reset() {
@@ -204,6 +242,9 @@ void GdxsvUpdate::FetchLatestVersionInfo() {
 	if (fetch_latest_version_future_.valid()) {
 		return;
 	}
+#if defined(__unix__) && !defined(__APPLE__) && !defined(__ANDROID__)
+	if (const auto appimage = appimage_path(); !appimage.empty()) nowide::remove((appimage + ".backup").c_str());
+#endif
 
 	const auto future_fn = [this]() -> LatestVersionInfo {
 		LatestVersionInfo latest{};
@@ -232,6 +273,8 @@ bool GdxsvUpdate::IsSupportSelfUpdate() {
 	return true;
 #elif defined(__APPLE__) && !defined(TARGET_IPHONE)
 	return true;
+#elif defined(__unix__) && !defined(__APPLE__) && !defined(__ANDROID__)
+	return !ReleaseFileName.empty() && !appimage_path().empty();
 #else
 	return false;
 #endif
@@ -372,7 +415,11 @@ std::shared_future<bool> GdxsvUpdate::StartSelfUpdate() {
 	verify(future_is_ready(fetch_latest_version_future_));
 
 	auto update_fn = [this]() -> bool {
+#if defined(__unix__) && !defined(__APPLE__) && !defined(__ANDROID__)
+		auto executable_path = appimage_path();
+#else
 		auto executable_path = GetExecutablePath();
+#endif
 		if (!file_exists(executable_path)) {
 			ERROR_LOG(COMMON, "GetExecutablePath failure: %s", executable_path.c_str());
 			return false;
@@ -467,6 +514,8 @@ std::shared_future<bool> GdxsvUpdate::StartSelfUpdate() {
 
 #if defined(__APPLE__) && !defined(TARGET_IPHONE)
 		return InstallMacUpdate(tmp_dir + "/" + DefaultFlycastName, executable_path);
+#elif defined(__unix__) && !defined(__APPLE__) && !defined(__ANDROID__)
+		return install_appimage(tmp_dir + "/" + ReleaseAppImageName, executable_path);
 #else
 		const auto executable_dir = executable_path.substr(0, get_last_slash_pos(executable_path));
 		const auto new_version_path = executable_dir + "/" + GetFlycastFileNameWithVersion(latest.version);
