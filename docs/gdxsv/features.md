@@ -40,6 +40,7 @@ upstream code and the fork point are in [upstream.md](upstream.md).
 | Relay through peers and relay servers, relay RTTs passed on between peers, and through the relay servers to a peer missing a direct RTT either way | lobby battle info | `run_suite.py` D2 to D9 (D4 to D9: local `gdxsv relay`); unit: `GdxsvPingPongTest.*` | – |
 | Rollback battle sockets read, relayed packets forwarded and pings answered on a network thread, also during a rollback | always (rollback battle) | `run_suite.py` A1 to D8 (inputs and hashes agree; D2 to D8 relay through it); no test of the read gap during a rollback | – |
 | Battle without GGPO over UDP (`gdxsv_backend_udp`) | battle info without rollback | O2: one player, local battle server | – |
+| Emulation settings pinned for an online battle: `Sh4Clock` 200, `DSPEnabled` off, `SkipFrame` 0, `DynarecEnabled` as at the battle start; a change during the battle is set back at the next frame, the values before the battle come back after it. In a lobby battle (not a local `rbk_test` session), Lua scripts change no setting and write no guest memory | always (online battle) | none | – |
 | Network status OSD | in battle (setting `network:Stats`) | G1: the stats panel in a window grab (golden label mask) | G1c |
 
 ## Rollback netcode (GGPO)

@@ -163,6 +163,8 @@ public:
 		overridden = true;
 		value = v;
 	}
+	// gdxsv: the battle settings pin restores the overridden state after a battle
+	bool isOverridden() const { return overridden; }
 	bool isReadOnly() const {
 		return overridden && !settings.hasPerGameConfig();
 	}
