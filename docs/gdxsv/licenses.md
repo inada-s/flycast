@@ -35,9 +35,9 @@ macOS and Linux build the same in-tree sources; what they add is listed below fr
 | libzip | `libzip` | BSD-3-Clause | `LICENSE` |
 | LuaBridge | `luabridge` | MIT | file headers |
 | md5 | `md5` | not stated | none |
-| MiniUPnPc | `miniupnpc` | BSD-3-Clause | `LICENSE` |
+| MiniUPnPc | `miniupnpc` | BSD-3-Clause | none (`LICENSE` holds only the link `../LICENSE`) |
 | Boost.Nowide | `nowide` | BSL-1.0 | `LICENSE` |
-| picoTCP | `picotcp` | GPL-2.0-or-later | `COPYING` |
+| picoTCP | `picotcp` | GPL-2.0 or GPL-3.0 | `COPYING`, `LICENSE.GPLv2`, `LICENSE.GPLv3` |
 | Protocol Buffers 3.13.0 | `protobuf-3.13.0` | BSD-3-Clause | `LICENSE` |
 | rcheevos | `rcheevos` | MIT | `LICENSE` |
 | SDL2 (Windows: MSYS2 package) | `SDL` | Zlib | `LICENSE.txt` |
@@ -85,4 +85,4 @@ Their licenses are in `/usr/share/doc/<package>/copyright` on the build machine.
 - The release zips hold only the executable or app: no license texts are shipped.
 - xBRZ is GPL-3.0, so the builds are distributed under GPL-3.0. Allowed: Flycast's own source headers say
   "version 2 or later".
-- No license text in the tree: Dear ImGui, GGPO, Roboto, Font Awesome. None stated: cdipsr, md5.
+- No license text in the tree: Dear ImGui, GGPO, MiniUPnPc, Roboto, Font Awesome. None stated: cdipsr, md5.
