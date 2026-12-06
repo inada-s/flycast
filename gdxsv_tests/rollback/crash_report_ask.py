@@ -17,6 +17,16 @@ import time
 
 PORT = 18765
 
+SECRET_KEY = "E2ECRASH01"
+SECRET_PATH = r"C:\Users\crashtest\roms"
+
+
+def settings_ok(body):
+    """A minidump upload whose emu.cfg copy keeps the settings but not the login key or folder paths."""
+    return (b"upload_file_minidump" in body and b"UploadCrashLogs" in body
+            and SECRET_KEY.encode() not in body and b"crashtest" not in body)
+
+
 # name: (UploadCrashLogs, gdxsv:CrashReportAsked, uploads expected, dump kept)
 CASES = {
     "not_asked": ("yes", "no", 0, True),
@@ -38,7 +48,7 @@ def main():
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_POST(self):
             body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-            uploads.append(b"upload_file_minidump" in body)
+            uploads.append(body)
             self.send_response(200)
             self.end_headers()
 
@@ -57,7 +67,8 @@ def main():
         exe = os.path.join(d, "flycast.exe")
         shutil.copy(args.exe, exe)
         with open(os.path.join(d, "emu.cfg"), "w") as f:
-            f.write(f"[config]\nUploadCrashLogs = {upload}\n\n[gdxsv]\nCrashReportAsked = {asked}\n"
+            f.write(f"[config]\nUploadCrashLogs = {upload}\nDreamcast.ContentPath = {SECRET_PATH}\n\n"
+                    f"[gdxsv]\nCrashReportAsked = {asked}\nloginkey = {SECRET_KEY}\n"
                     "LiveApiUrl = http://127.0.0.1:1\nReplayApiUrl = http://127.0.0.1:1\n")
         dump = os.path.join(tmp, "test.dmp")
         with open(dump, "wb") as f:
@@ -74,7 +85,7 @@ def main():
         proc.wait()
         got_uploads = len(uploads) - before
         kept = os.path.exists(dump)
-        ok = got_uploads == want_uploads and kept == want_kept and all(uploads[before:])
+        ok = got_uploads == want_uploads and kept == want_kept and all(map(settings_ok, uploads[before:]))
         failed += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {name}: uploads {got_uploads} (want {want_uploads}), dump kept {kept} (want {want_kept})")
 

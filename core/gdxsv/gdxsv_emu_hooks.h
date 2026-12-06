@@ -113,6 +113,9 @@ void gdxsv_crash_append_log(FILE* f);
 
 void gdxsv_crash_append_tag(const std::string& logfile, std::vector<http::PostField>& post_fields);
 
+// Writes emu.cfg to path without the login key and without values that are absolute paths.
+bool gdxsv_crash_config_copy(const std::string& path);
+
 bool gdxsv_is_using_memwatch();
 
 // Headless test mode (gdxsv:headless=yes): no window, no graphics API, the

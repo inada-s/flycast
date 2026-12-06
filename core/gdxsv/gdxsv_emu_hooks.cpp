@@ -571,6 +571,47 @@ void gdxsv_crash_append_log(FILE* f) {
 	}
 }
 
+namespace {
+std::string trim_blank(const std::string& s) {
+	const auto begin = s.find_first_not_of(" \t\r");
+	if (begin == std::string::npos) return "";
+	return s.substr(begin, s.find_last_not_of(" \t\r") - begin + 1);
+}
+
+bool has_absolute_path(const std::string& value) {
+	std::stringstream items(value);
+	for (std::string item; std::getline(items, item, ';');) {
+		item = trim_blank(item);
+		if (item.empty()) continue;
+		if (item[0] == '/' || item[0] == '\\' || item[0] == '~') return true;
+		if (2 < item.size() && ((item[0] | 0x20) >= 'a' && (item[0] | 0x20) <= 'z') && item[1] == ':' &&
+			(item[2] == '/' || item[2] == '\\'))
+			return true;
+	}
+	return false;
+}
+}  // namespace
+
+bool gdxsv_crash_config_copy(const std::string& path) {
+	nowide::ifstream in(get_writable_config_path("emu.cfg"));
+	if (!in.is_open()) return false;
+	nowide::ofstream out(path);
+	if (!out.is_open()) return false;
+	std::string section;
+	for (std::string line; std::getline(in, line);) {
+		const std::string text = trim_blank(line);
+		if (!text.empty() && text.front() == '[') section = text;
+		const auto eq = text.find('=');
+		if (eq != std::string::npos) {
+			const std::string key = trim_blank(text.substr(0, eq));
+			if (section == "[gdxsv]" && key == "loginkey") continue;
+			if (has_absolute_path(text.substr(eq + 1))) continue;
+		}
+		out << line << '\n';
+	}
+	return out.good();
+}
+
 static bool trim_prefix(const std::string& s, const std::string& prefix, std::string& out) {
 	auto size = prefix.size();
 	if (s.size() < size) return false;
@@ -785,7 +826,7 @@ static void crash_report_popup() {
 	const std::string title = std::string(i18n::T("Crash report")) + "###CrashReport";
 	if (ImGui::BeginPopupModal(title.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
 		ImGui::TextWrapped("%s", i18n::T("Flycast stopped unexpectedly last time. Send a crash report to help fix it?"));
-		ImGui::TextWrapped("%s", i18n::T("A report contains the crash dump, the last log lines, your settings, your gdxsv user ID and a hashed ID of "
+		ImGui::TextWrapped("%s", i18n::T("A report contains the crash dump, the last log lines, your settings without folders and the login key, your gdxsv user ID and a hashed ID of "
 										 "this computer. It is sent to sentry.io. Your answer is kept for later crashes; change it with "
 										 "Automatically Report Crashes in the Advanced settings."));
 		const int pressed = dialog_button_pair(icon_label(ICON_FA_PAPER_PLANE, i18n::T("Send")),
