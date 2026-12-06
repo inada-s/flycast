@@ -1107,13 +1107,6 @@ bool UdpProtocol::SameAddress(const sockaddr_storage &a, const sockaddr_storage 
     return false;
 }
 
-// gdxsv: called on the network thread while UseRelayServer may change the address on the game thread
-bool UdpProtocol::IsDirectPeer(const sockaddr_storage &addr)
-{
-   std::lock_guard<std::mutex> lock(_send_mutex);
-   return _udp && !_relay && SameAddress(_peer_addr, addr);
-}
-
 void UdpProtocol::UseRelayServer(const sockaddr_storage &server, int index)
 {
    // Two peers that picked different servers settle on the earlier one. Only ever moving to an earlier server

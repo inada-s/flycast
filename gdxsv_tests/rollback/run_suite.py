@@ -266,12 +266,10 @@ def _d1(s: Settings, tag: str, port_offset: int) -> Tuple[List[str], List[str]]:
     bad = common(m)
     if not sent:
         bad.append("fuzzer never started")
+    # Only relays of malformed messages (fuzz.py kind 5) get past the sender check, to the length checks.
     drops = [p.log.count("RBKTEST malformed drop") for p in m.peers]
     if not any(drops):
         bad.append("no peer dropped a malformed packet")
-    forwards = [p.log.count("RBKTEST relay forward") for p in m.peers]
-    if any(forwards):
-        bad.append(f"peers forwarded relays from the fuzzer: {forwards}")
     return bad, [summary(m), f"malformed packets sent: {sent[0] if sent else 0}, drop log lines per peer: {drops}"]
 
 

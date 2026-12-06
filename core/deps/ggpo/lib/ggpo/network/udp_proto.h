@@ -91,7 +91,6 @@ public:
    void SendAppData(const void *data, int len, bool spectators);
    void SendUnmanagedMsg(UdpMsg* msg, int len, const sockaddr_storage &from);
    bool IsPeerAddress(const sockaddr_storage &addr) const { return SameAddress(_peer_addr, addr); }
-   bool IsDirectPeer(const sockaddr_storage &addr); // gdxsv
    void UseRelayServer(const sockaddr_storage &server, int index);
    static bool SameAddress(const sockaddr_storage &a, const sockaddr_storage &b);
   
