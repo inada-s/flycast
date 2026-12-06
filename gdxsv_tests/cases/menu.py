@@ -37,12 +37,14 @@ def lines(log: str, text: str) -> list:
 # Update check (gdxsv:UpdateCheckUrl)
 
 NEW_TAG = "gdxsv-99.0.0"
-# GdxsvUpdate only offers a release with the zip of this platform.
+# GdxsvUpdate only offers a release with the zip of this platform and SHA256SUMS.txt, both from this
+# repository's release download URLs. Nothing is downloaded here.
 ZIPS = ["flycast-gdxsv-windows.zip", "flycast-gdxsv-macos-x86_64.zip", "flycast-gdxsv-linux-x86_64.zip"]
+RELEASE_DOWNLOAD = "https://github.com/inada-s/flycast/releases/download"
 
 
-def check_update(ctx, name: str, tag: str) -> dict:
-    assets = [{"name": z, "browser_download_url": f"http://127.0.0.1:1/{z}", "size": 1} for z in ZIPS]
+def check_update(ctx, name: str, tag: str, host: str = RELEASE_DOWNLOAD) -> dict:
+    assets = [{"name": z, "browser_download_url": f"{host}/{tag}/{z}", "size": 1} for z in ZIPS + ["SHA256SUMS.txt"]]
     r = main_menu(ctx, name, [WIRED, "gdxsv:UpdateCheckUrl={url}/latest"], "update check:",
                   {"/latest": json.dumps({"tag_name": tag, "assets": assets}).encode()})
     return {"requests": r["requests"], "line": "".join(lines(r["log"], "update check:")[:1]),
@@ -55,6 +57,14 @@ def update_check(ctx):
     return result([{"what": "asked the release API", "ok": "GET /latest" in r["requests"]},
                    {"what": f"{NEW_TAG} newer, download found",
                     "ok": r["line"] == f"update check: latest {NEW_TAG}, newer 1, download 1"},
+                   {"what": "no error in the log", "ok": not r["errors"]}], **r)
+
+
+@case("U2", f"update check: {NEW_TAG} with its files on another host is offered without a download")
+def update_check_other_host(ctx):
+    r = check_update(ctx, "U2", NEW_TAG, "https://example.com/releases/download")
+    return result([{"what": f"{NEW_TAG} newer, no download",
+                    "ok": r["line"] == f"update check: latest {NEW_TAG}, newer 1, download 0"},
                    {"what": "no error in the log", "ok": not r["errors"]}], **r)
 
 

@@ -346,6 +346,8 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/gdxsv/gdxsv_spectator_downlink.h
 		core/gdxsv/gdxsv_spectator_uplink.cpp
 		core/gdxsv/gdxsv_spectator_uplink.h
+		core/gdxsv/gdxsv_sha256.cpp
+		core/gdxsv/gdxsv_sha256.h
 		core/gdxsv/gdxsv_translation.cpp
 		core/gdxsv/gdxsv_translation.h
 		core/gdxsv/gdxsv_translation_patch.inc
