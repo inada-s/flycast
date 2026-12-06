@@ -154,6 +154,11 @@ class UdpPingPong {
    private:
 	// Index in candidates_ of the address to use for peer_id, -1 if none answered. Needs mutex_.
 	int BestCandidate(uint8_t peer_id);
+	// Index of sender's candidate for peer_id, -1 if none. Needs mutex_.
+	int FindOrLearnCandidate(uint8_t peer_id, const sockaddr *sender, socklen_t addrlen);
+
+	static const size_t MAX_CANDIDATES = 255;
+	static const size_t MAX_LEARNED_CANDIDATES = 4;
 
 	static const uint32_t MAGIC = 2205246188;
 	static const uint8_t PING = 1;
@@ -168,6 +173,7 @@ class UdpPingPong {
 
 	struct Candidate {
 		uint8_t peer_id;
+		bool from_lobby;
 		UdpRemote remote;
 		int ping_count;
 		int pong_count;
