@@ -642,13 +642,39 @@ int TcpClient::Recv(char *buf, int len) {
 
 int TcpClient::Send(const char *buf, int len) {
 	if (len == 0) return 0;
-	int n = ::send(sock_, buf, len, 0);
-	if (n < 0 && get_last_error() != L_EAGAIN && get_last_error() != L_EWOULDBLOCK) {
-		WARN_LOG(COMMON, "TCP Send failed. errno=%d", get_last_error());
-		this->Close();
+	// A stream: dropping any byte breaks every later message, so wait for room.
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+	int sent = 0;
+	while (sent < len) {
+		int n = ::send(sock_, buf + sent, len - sent, 0);
+		if (0 < n) {
+			sent += n;
+			continue;
+		}
+		if (n < 0 && get_last_error() != L_EAGAIN && get_last_error() != L_EWOULDBLOCK) {
+			WARN_LOG(COMMON, "TCP Send failed. errno=%d", get_last_error());
+			this->Close();
+			return sent;
+		}
+		const auto left = std::chrono::duration_cast<std::chrono::microseconds>(deadline - std::chrono::steady_clock::now()).count();
+		if (left <= 0) {
+			WARN_LOG(COMMON, "TCP Send timed out. %d of %d bytes sent", sent, len);
+			this->Close();
+			return sent;
+		}
+		fd_set set;
+		FD_ZERO(&set);
+		FD_SET(sock_, &set);
+		timeval tv{};
+		tv.tv_sec = static_cast<decltype(tv.tv_sec)>(left / 1000000);
+		tv.tv_usec = static_cast<decltype(tv.tv_usec)>(left % 1000000);
+		if (select((int)sock_ + 1, nullptr, &set, nullptr, &tv) < 0) {
+			WARN_LOG(COMMON, "TCP Send select failed. errno=%d", get_last_error());
+			this->Close();
+			return sent;
+		}
 	}
-	if (n < 0) return 0;
-	return n;
+	return sent;
 }
 
 u32 TcpClient::ReadableSize() const {
