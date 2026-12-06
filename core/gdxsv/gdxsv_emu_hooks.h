@@ -113,7 +113,8 @@ void gdxsv_crash_append_log(FILE* f);
 
 void gdxsv_crash_append_tag(const std::string& logfile, std::vector<http::PostField>& post_fields);
 
-// Writes config_path to copy_path with the value of [gdxsv] loginkey masked; false if a file cannot be read or written.
+// Writes config_path to copy_path with the value of [gdxsv] loginkey masked and without lines whose value is an
+// absolute path; false if a file cannot be read or written.
 bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path);
 
 bool gdxsv_is_using_memwatch();
@@ -124,6 +125,9 @@ bool gdxsv_headless();
 
 // True in a 4-player replay guest (a screen spawned and driven by a host).
 bool gdxsv_is_multi_pov_guest();
+
+// True: the dumps in directory wait for the player's answer in the main menu.
+bool gdxsv_crash_upload_deferred(const std::string& directory);
 
 // Alt+Enter / F11. Hidden replay guests consume the key; the host uses
 // the ordinary SDL full-screen controls.

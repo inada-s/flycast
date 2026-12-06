@@ -4,7 +4,9 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <future>
 #include <locale>
+#include <mutex>
 #include <nowide/cstdio.hpp>
 #include <regex>
 #include <sstream>
@@ -53,6 +55,8 @@ using namespace nlohmann;
 
 static void gdxsv_update_popup();
 static void gdxsv_texture_update_popup();
+static void crash_report_popup();
+static void crash_report_upload_wait();
 static void wireless_warning_popup(const std::string& connection_medium);
 static void vpn_warning_toast(const std::string& connection_medium);
 static void p2p_connection_toast();
@@ -100,7 +104,10 @@ void gdxsv_emu_flycast_init() {
 	gdxsv_multi_pov_viewer_tick();
 }
 
-void gdxsv_emu_flycast_term() { gdxsv.StopNetworkTests(); }
+void gdxsv_emu_flycast_term() {
+	gdxsv.StopNetworkTests();
+	crash_report_upload_wait();
+}
 
 void gdxsv_emu_start() {
 	gdxsv.Reset();
@@ -479,7 +486,8 @@ void gdxsv_emu_gui_display() {
 	if (gui_state == GuiState::Main) {
 		gdxsv_update_popup();
 		gdxsv_texture_update_popup();
-		
+		crash_report_popup();
+
 		static std::string connection_medium = gdxsv_connection_medium_or_setting();
 		wireless_warning_popup(connection_medium);
 		vpn_warning_toast(connection_medium);
@@ -614,6 +622,17 @@ bool equals_ignore_case(const std::string& a, const char* b) {
 	return a.size() == bs.size() &&
 		   std::equal(a.begin(), a.end(), bs.begin(), [](char x, char y) { return std::tolower((u8)x) == std::tolower((u8)y); });
 }
+
+bool has_absolute_path(const std::string& value) {
+	std::stringstream items(value);
+	for (std::string item; std::getline(items, item, ';');) {
+		item = trim_ascii_space(item);
+		if (item.empty()) continue;
+		if (item[0] == '/' || item[0] == '\\' || item[0] == '~') return true;
+		if (2 < item.size() && std::isalpha((u8)item[0]) && item[1] == ':' && (item[2] == '/' || item[2] == '\\')) return true;
+	}
+	return false;
+}
 }  // namespace
 
 bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path) {
@@ -628,6 +647,8 @@ bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& 
 		const std::string t = trim_ascii_space(line);
 		if (!t.empty() && t.front() == '[' && t.back() == ']') {
 			section = trim_ascii_space(t.substr(1, t.size() - 2));
+		} else if (const auto eq = t.find('='); eq != std::string::npos && has_absolute_path(t.substr(eq + 1))) {
+			continue;
 		} else if (equals_ignore_case(section, "gdxsv")) {
 			const auto eq = t.find('=');
 			if (eq != std::string::npos && equals_ignore_case(trim_ascii_space(t.substr(0, eq)), "loginkey")) {
@@ -787,6 +808,58 @@ static void gdxsv_texture_update_popup() {
 		ImGui::EndPopup();
 	}
 	ImGui::PopStyleVar(2);
+}
+
+namespace {
+struct CrashReportPrompt {
+	std::mutex mutex;
+	std::string directory;
+	bool pending = false;
+	std::future<void> upload;
+};
+CrashReportPrompt crash_report_prompt;
+}  // namespace
+
+bool gdxsv_crash_upload_deferred(const std::string& directory) {
+	if (!config::UploadCrashLogs || config::GdxCrashReportAsked) return false;
+	std::lock_guard<std::mutex> lock(crash_report_prompt.mutex);
+	crash_report_prompt.directory = directory;
+	crash_report_prompt.pending = true;
+	return true;
+}
+
+static void crash_report_popup() {
+	const bool no_popup_opened = !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId);
+	{
+		std::lock_guard<std::mutex> lock(crash_report_prompt.mutex);
+		if (crash_report_prompt.pending && no_popup_opened) ImGui::OpenPopup("###CrashReport");
+	}
+
+	push_update_dialog_style();
+	const std::string title = std::string(i18n::T("Crash report")) + "###CrashReport";
+	if (ImGui::BeginPopupModal(title.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
+		ImGui::TextWrapped("%s", i18n::T("Flycast stopped unexpectedly last time. Send a crash report to help fix it?"));
+		ImGui::TextWrapped("%s", i18n::T("A report contains the crash dump, the last log lines, your settings without the login key and folder paths, your gdxsv user ID and a hashed ID of "
+										 "this computer. It is sent to sentry.io. Your answer is kept for later crashes; change it with "
+										 "Automatically Report Crashes in the Advanced settings."));
+		const int pressed = dialog_button_pair(icon_label(ICON_FA_PAPER_PLANE, i18n::T("Send")),
+											   icon_label(ICON_FA_XMARK, i18n::T("Don't Send")));
+		if (pressed != 0) {
+			config::UploadCrashLogs = pressed == 1;
+			config::GdxCrashReportAsked = true;
+			SaveSettings();
+			std::lock_guard<std::mutex> lock(crash_report_prompt.mutex);
+			crash_report_prompt.pending = false;
+			crash_report_prompt.upload = std::async(std::launch::async, uploadCrashes, crash_report_prompt.directory);
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::EndPopup();
+	}
+	ImGui::PopStyleVar(2);
+}
+
+static void crash_report_upload_wait() {
+	if (crash_report_prompt.upload.valid()) crash_report_prompt.upload.wait();
 }
 
 static void wireless_warning_popup(const std::string& connection_medium) {

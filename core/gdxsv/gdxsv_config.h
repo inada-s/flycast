@@ -22,6 +22,7 @@ extern Option<int> GdxMinDelay;
 extern Option<float> GdxRollbackBudget;
 extern Option<bool> GdxSaveReplay;
 extern Option<bool> GdxUploadReplay;
+extern Option<bool, false> GdxCrashReportAsked;
 extern Option<std::string, false> GdxReplayPath;  // empty: data/replays
 extern Option<bool> GdxSkipRenderingHack;
 extern Option<bool> GdxSlowIdleLoopHack;
