@@ -8,7 +8,7 @@
 #include <string>
 #include <utility>
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 
 // Display data only: never copy or retain pointers into the recording's inputs.
 struct GdxsvReplayUiState {

@@ -646,7 +646,7 @@ std::vector<u8> Gdxsv::GenerateP2PMatchReportPacket() {
 
 	const auto& round_data = rollback_net_.GetRoundData();
 	for (const auto& rd : round_data) {
-		rbk_report.add_round_data()->CopyFrom(rd);
+		rbk_report.add_round_data()->ParseFromString(rd.SerializeAsString());
 	}
 	gdxsv_net_report_fill(&rbk_report);
 

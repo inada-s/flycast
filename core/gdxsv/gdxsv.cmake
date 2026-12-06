@@ -261,6 +261,8 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/gdxsv/gdxsv_sh4_hooks.h
 		core/gdxsv/gdxsv.pb.cc
 		core/gdxsv/gdxsv.pb.h
+		core/gdxsv/gdxsv_replay.pb.cc
+		core/gdxsv/gdxsv_replay.pb.h
 		core/gdxsv/gdxsv_audio.cpp
 		core/gdxsv/gdxsv_audio_hooks.h
 		core/gdxsv/gdxsv_custom_texture_cells.cpp

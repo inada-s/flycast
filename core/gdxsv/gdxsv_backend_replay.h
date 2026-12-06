@@ -4,7 +4,7 @@
 
 #include "gdxsv_spectate_sync.h"
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_replay_ui.h"
 #include "gdxsv_save_state.h"
 #include "gdxsv_spectator_downlink.h"
