@@ -8,10 +8,12 @@
 #include <future>
 #include <regex>
 #include <string>
+#include <vector>
 #if !defined(_WIN32)
 #include <sys/stat.h>
 #endif
 
+#include "gdxsv_sha256.h"
 #include "json.hpp"
 #include "libs.h"
 #include "cfg/cfg.h"
@@ -104,6 +106,74 @@ static const std::string DefaultFlycastName =
 		"";
 #endif
 
+static const std::string ReleaseSumsFileName = "SHA256SUMS.txt";
+static const std::string ReleaseDownloadPrefix = "https://github.com/inada-s/flycast/releases/download/";
+static constexpr size_t MaxSumsSize = 64 * 1024;
+
+namespace {
+
+std::string find_sha256(const std::vector<u8>& sums, const std::string& file_name) {
+	const std::string text(sums.begin(), sums.end());
+	size_t pos = 0;
+	while (pos < text.size()) {
+		size_t end = text.find('\n', pos);
+		if (end == std::string::npos) end = text.size();
+		std::string line = text.substr(pos, end - pos);
+		pos = end + 1;
+		if (!line.empty() && line.back() == '\r') line.pop_back();
+		if (line.size() < 66 || line[64] != ' ' || (line[65] != ' ' && line[65] != '*')) continue;
+		if (line.substr(66) != file_name) continue;
+		std::string hex = line.substr(0, 64);
+		for (auto& c : hex) {
+			if (c >= 'A' && c <= 'F') c = c - 'A' + 'a';
+			if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return "";
+		}
+		return hex;
+	}
+	return "";
+}
+
+std::vector<std::string> split_path(const std::string& path) {
+	std::vector<std::string> parts;
+	size_t pos = 0;
+	while (true) {
+		const size_t end = path.find('/', pos);
+		parts.push_back(path.substr(pos, end == std::string::npos ? std::string::npos : end - pos));
+		if (end == std::string::npos) break;
+		pos = end + 1;
+	}
+	return parts;
+}
+
+bool is_safe_entry_name(const std::string& name) {
+	if (name.empty() || name.front() == '/' || name.find('\\') != std::string::npos || name.find(':') != std::string::npos) return false;
+	const auto parts = split_path(name);
+	for (size_t i = 0; i < parts.size(); i++) {
+		// Empty and "." parts would skew the symlink depth count.
+		if (parts[i] == ".." || parts[i] == "." || (parts[i].empty() && i + 1 != parts.size())) return false;
+	}
+	return true;
+}
+
+bool is_symlink_target_inside(const std::string& link_name, const std::string& target) {
+	if (target.empty() || target.front() == '/' || target.find('\\') != std::string::npos || target.find(':') != std::string::npos) {
+		return false;
+	}
+	// ".." after a name could climb out of another symlink's target: only leading ".." are allowed.
+	int depth = static_cast<int>(split_path(link_name).size()) - 1;
+	bool leading = true;
+	for (const auto& part : split_path(target)) {
+		if (part == "..") {
+			if (!leading || --depth < 0) return false;
+		} else if (!part.empty() && part != ".") {
+			leading = false;
+		}
+	}
+	return true;
+}
+
+}  // namespace
+
 void GdxsvUpdate::Reset() {
 	fetch_latest_version_future_ = {};
 	download_buf_.clear();
@@ -182,6 +252,7 @@ void GdxsvUpdate::HandleReleaseJSON(const std::string& json_string, LatestVersio
 
 	std::string latest_tag_name;
 	std::string latest_download_url;
+	std::string latest_sums_url;
 	size_t latest_download_size = 0;
 
 	try {
@@ -192,6 +263,8 @@ void GdxsvUpdate::HandleReleaseJSON(const std::string& json_string, LatestVersio
 			if (name == ReleaseFileName) {
 				latest_download_url = e.at("browser_download_url");
 				latest_download_size = e.at("size");
+			} else if (name == ReleaseSumsFileName) {
+				latest_sums_url = e.at("browser_download_url");
 			}
 		}
 	} catch (const nlohmann::json::exception& e) {
@@ -199,6 +272,11 @@ void GdxsvUpdate::HandleReleaseJSON(const std::string& json_string, LatestVersio
 	}
 
 	if (latest_tag_name.empty()) return;
+
+	const std::string release_dir = ReleaseDownloadPrefix + latest_tag_name + "/";
+	if (latest_download_url != release_dir + ReleaseFileName || latest_sums_url != release_dir + ReleaseSumsFileName) {
+		latest_download_url.clear();
+	}
 
 	auto trim_prefix = [&version_prefix](const std::string& s) {
 		if (s.size() < version_prefix.size()) return s;
@@ -221,6 +299,7 @@ void GdxsvUpdate::HandleReleaseJSON(const std::string& json_string, LatestVersio
 	out.version = latest_version_str;
 	out.version_tag = latest_tag_name;
 	out.download_url = latest_download_url;
+	out.sums_url = latest_sums_url;
 	out.download_size = latest_download_size;
 	out.is_new_version = current_version < latest_version;
 }
@@ -340,6 +419,19 @@ std::shared_future<bool> GdxsvUpdate::StartSelfUpdate() {
 			return false;
 		}
 
+		std::vector<u8> sums;
+		if (http::get(latest.sums_url, sums, content_type) != 200 || MaxSumsSize < sums.size()) {
+			ERROR_LOG(COMMON, "%s download failure", ReleaseSumsFileName.c_str());
+			return false;
+		}
+		const std::string expected = find_sha256(sums, ReleaseFileName);
+		const std::string actual = gdxsv_sha256_hex(download_buf_.data(), download_buf_.size());
+		if (expected.empty() || expected != actual) {
+			ERROR_LOG(COMMON, "%s: SHA-256 %s, %s lists %s", ReleaseFileName.c_str(), actual.c_str(), ReleaseSumsFileName.c_str(),
+					  expected.empty() ? "none" : expected.c_str());
+			return false;
+		}
+
 		const auto tmp_dir = GetTempDir() + "/" + latest.version_tag;
 		if (tmp_dir.empty()) {
 			ERROR_LOG(COMMON, "GetTempDir failure");
@@ -426,6 +518,7 @@ bool GdxsvUpdate::ExtractZipFile(const std::string& zip_path, const std::string&
 	}
 
 	bool result = true;
+	std::vector<std::string> symlinks;
 	auto num_entries = zip_get_num_entries(zip, 0);
 	if (num_entries < 0) {
 		ERROR_LOG(COMMON, "ExtractZipFile: zip_get_num_entries failure");
@@ -437,6 +530,16 @@ bool GdxsvUpdate::ExtractZipFile(const std::string& zip_path, const std::string&
 		std::string name(entry_name ? entry_name : "");	// NOTE: need nowide?
 		if (name.empty()) {
 			ERROR_LOG(COMMON, "ExtractZipFile: zip_get_name");
+			result = false;
+			break;
+		}
+
+		bool under_symlink = false;
+		for (const auto& link : symlinks) {
+			if (name.compare(0, link.size() + 1, link + "/") == 0) under_symlink = true;
+		}
+		if (!is_safe_entry_name(name) || under_symlink) {
+			ERROR_LOG(COMMON, "ExtractZipFile: refused entry name: %s", name.c_str());
 			result = false;
 			break;
 		}
@@ -481,6 +584,12 @@ bool GdxsvUpdate::ExtractZipFile(const std::string& zip_path, const std::string&
 					break;
 				}
 				buf[read_bytes] = '\0';
+				if (!is_symlink_target_inside(name, buf)) {
+					ERROR_LOG(COMMON, "ExtractZipFile: refused symlink: %s -> %s", name.c_str(), buf);
+					result = false;
+					break;
+				}
+				symlinks.push_back(name);
 				auto dst = dst_path + "/" + name;
 				if (file_exists(dst)) {
 					nowide::remove(dst.c_str());
