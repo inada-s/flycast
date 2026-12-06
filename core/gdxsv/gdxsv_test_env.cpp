@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 gdxsv contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include <atomic>
 #include <cstdlib>
 #include <cstring>
 
@@ -22,6 +23,7 @@ bool IsReleaseBuild() {
 const char* gdxsv_test_env(const char* name) {
 	const char* value = std::getenv(name);
 	if (value == nullptr || !IsReleaseBuild()) return value;
-	WARN_LOG(COMMON, "%s ignored: test variables work only in development builds", name);
+	static std::atomic<bool> logged{false};
+	if (!logged.exchange(true)) WARN_LOG(COMMON, "Test variables ignored in a release build (first: %s)", name);
 	return nullptr;
 }
