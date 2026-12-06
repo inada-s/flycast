@@ -25,7 +25,7 @@ bool gdxsv_ggpo_display_stats();
 int gdxsv_ggpo_frame_delay(int delay);
 // gdxsv rollback battle, after ggpo_advance_frame: waits (pumping GGPO) while the prediction barrier
 // would reject the next local input, so that input never waits before the advance, where a rollback would load a
-// state older than the emulated frame. False on a GGPO error.
+// state older than the emulated frame. False on a GGPO error, a failed state load, or a wait over the time limit.
 bool gdxsv_ggpo_wait_prediction_barrier();
 
 // Timing samples for P2PMatchingReport (gdxsv_net_report.cpp), recorded while a GGPO session runs.
@@ -59,6 +59,9 @@ struct GdxsvGgpoState {
 	// Local test: sets this peer's next local input (kcode, lt, rt) instead of the pad; the input is added at frame.
 	std::function<void(int frame)> localInputSource;
 	bool inputBeforeAdvance;  // gdxsv rollback battle: the local input is added before ggpo_advance_frame
+	bool loadFailed;
+	bool testLoadFail;
+	int testStallFrame;
 };
 extern GdxsvGgpoState gdxsv_ggpo_state;
 
