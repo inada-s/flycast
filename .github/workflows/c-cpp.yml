@@ -268,6 +268,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     if: github.repository == 'inada-s/flycast' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/gdxsv-')
 
     steps:
@@ -286,7 +288,7 @@ jobs:
           pattern: flycast-*
           path: artifacts
 
-      - name: Release flycast-gdxsv
+      - name: Collect and check the packages
         run: |
           mkdir release
           for f in flycast-gdxsv-macos-x86_64.zip flycast-gdxsv-linux-x86_64.zip flycast-gdxsv-windows.zip; do
@@ -294,10 +296,34 @@ jobs:
             [ "$(printf '%s\n' "$found" | grep -c .)" = 1 ]
             cp "$found" release/
           done
-          cd release
+          check() {
+            if ! unzip -Z1 "release/$1" | grep -xF "$2" > /dev/null; then echo "::error::$1 has no top-level $2"; exit 1; fi
+          }
+          check flycast-gdxsv-windows.zip flycast-gdxsv.exe
+          check flycast-gdxsv-linux-x86_64.zip flycast-gdxsv-x86_64.AppImage
+          check flycast-gdxsv-macos-x86_64.zip Flycast-gdxsv.app/Contents/MacOS/Flycast
+          check flycast-gdxsv-macos-x86_64.zip HowToOpen.pdf
+
+      - name: Checksums
+        working-directory: release
+        run: |
           sha256sum flycast-gdxsv-*.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes flycast-gdxsv-*.zip SHA256SUMS.txt
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: release/SHA256SUMS.txt
+
+      - name: Release flycast-gdxsv
+        working-directory: release
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" flycast-gdxsv-*.zip SHA256SUMS.txt
+            exit 0
+          fi
+          pre=""
+          if ! [[ "$GITHUB_REF_NAME" =~ ^gdxsv-[0-9]+\.[0-9]+\.[0-9]+$ ]]; then pre="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes $pre flycast-gdxsv-*.zip SHA256SUMS.txt
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

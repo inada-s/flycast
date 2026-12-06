@@ -24,6 +24,9 @@ on:
         default: '1'
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   run-game:
     name: RunGame
