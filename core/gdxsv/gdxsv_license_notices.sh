@@ -9,6 +9,7 @@ set -eu
 
 out="$1"
 d=core/deps
+l=core/gdxsv/licenses
 
 section() {
 	printf '\n================================================================================\n%s\n================================================================================\n\n' "$1" >>"$out"
@@ -24,30 +25,43 @@ note() {
 	printf '%s\n' "$2" >>"$out"
 }
 
-printf 'Flycast for gdxsv. Source: https://github.com/inada-s/flycast\nLicenses of Flycast and of the third-party components in this build follow.\n' >"$out"
+notice() {
+	section "$1"
+	printf '%s\n\n' "$2" >>"$out"
+	cat "$3" >>"$out"
+}
+
+extract() {
+	section "$1"
+	[ -f "$2" ]
+	sed -n "$3" "$2" | awk '1; END { if (!NR) exit 1 }' >>"$out"
+}
+
+printf 'Flycast for gdxsv. Flycast is GPL-2.0-or-later; with xBRZ (GPL-3.0) this build as a whole is GPL-3.0-or-later.\nSource: https://github.com/inada-s/flycast, each release at its gdxsv-* tag.\nLicenses of Flycast and of the third-party components in this build follow.\n' >"$out"
 text "Flycast" LICENSE
 text "asio" $d/asio/asio/LICENSE_1_0.txt
 text "Breakpad" $d/breakpad/LICENSE
-note "Dear ImGui" "Copyright (c) 2014-2026 Omar Cornut. MIT License: https://github.com/ocornut/imgui/blob/master/LICENSE.txt"
-note "dirent" "Copyright (C) 2006-2012 Toni Ronkko. MIT License: https://github.com/tronkko/dirent/blob/master/LICENSE"
+text "Dear ImGui" $l/imgui.txt
+text "dirent" $l/dirent.txt
 text "DreamPicoPort-API" $d/DreamPicoPort-API/LICENSE
 text "FreeType" $d/freetype/LICENSE.TXT
-note "GGPO" "Copyright 2009 GroundStorm Studios, LLC. MIT License: https://github.com/pond3r/ggpo/blob/master/LICENSE"
-note "glad (generated code)" "(WTFPL OR CC0-1.0) AND Apache-2.0. https://github.com/Dav1dde/glad"
+text "GGPO" $l/ggpo.txt
+note "glad (generated code)" "(WTFPL OR CC0-1.0) AND Apache-2.0 (text: Roboto font section). https://github.com/Dav1dde/glad"
 text "GLM" $d/glm/copying.txt
 text "glslang" $d/glslang/LICENSE.txt
 text "ImPlot" $d/implot/LICENSE
-note "JSON for Modern C++" "Copyright (c) 2013-2022 Niels Lohmann. MIT License: https://github.com/nlohmann/json/blob/develop/LICENSE.MIT"
+text "JSON for Modern C++" $l/json.txt
 text "libchdr" $d/libchdr/LICENSE.txt
 text "zlib" $d/libchdr/deps/zlib-1.3.1/LICENSE
 text "zstd" $d/libchdr/deps/zstd-1.5.6/LICENSE
 note "LZMA SDK" "Igor Pavlov. Public domain."
-note "libelf" "Copyright 2017, Data61, CSIRO (ABN 41 687 119 230); 1999-2004 University of New South Wales. BSD-2-Clause."
+text "libelf" $l/libelf.txt
+extract "libelf: exec_elf.h" $d/libelf/include/elf/exec_elf.h '2,/^ \*\//p'
 text "libjuice" $d/libjuice/LICENSE
 text "libusb" $d/DreamPicoPort-API/ext/libusb-cmake/LICENSE
 text "libzip" $d/libzip/LICENSE
-note "Lua" "Lua.org, PUC-Rio. MIT License: https://www.lua.org/license.html"
-note "LuaBridge" "Copyright 2020, Dmitry Tarakanov; 2012, Vinnie Falco; 2007, Nathan Reed. MIT License: https://github.com/vinniefalco/LuaBridge"
+text "Lua" $l/lua.txt
+text "LuaBridge" $l/luabridge.txt
 text "MiniUPnPc" $d/miniupnpc/LICENSE
 text "Boost.Nowide" $d/nowide/LICENSE
 text "picoTCP" $d/picotcp/COPYING
@@ -55,7 +69,7 @@ text "Protocol Buffers" $d/protobuf-3.13.0/LICENSE
 text "rcheevos" $d/rcheevos/LICENSE
 text "SDL" $d/SDL/LICENSE.txt
 text "Spout" $d/Spout/LICENSE
-note "stb_image" "Sean Barrett. Public domain or MIT License: https://github.com/nothings/stb/blob/master/LICENSE"
+extract "stb_image" $d/stb/stb_image.h '/^This software is available under 2 licenses/,/^\*\//p'
 text "tinygettext" $d/tinygettext/LICENSE.md
 text "Vulkan-Headers" $d/Vulkan-Headers/LICENSE.md
 text "VulkanMemoryAllocator" $d/VulkanMemoryAllocator/LICENSE.txt
@@ -63,14 +77,16 @@ text "WebSocket++" $d/websocketpp/COPYING
 text "xBRZ" $d/xbrz/License.txt
 text "xbyak" $d/xbyak/COPYRIGHT
 text "xxHash" $d/xxHash/LICENSE
-note "Roboto font" "Google. Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0"
-note "Font Awesome Free" "Fonticons, Inc. SIL Open Font License 1.1: https://openfontlicense.org"
+notice "Roboto font" "Copyright 2011 Google Inc." $l/Apache-2.0.txt
+notice "Font Awesome Free" "Copyright (c) Fonticons, Inc. (https://fontawesome.com)" $l/OFL-1.1.txt
 text "Xbox button images" core/gdxsv/Textures/Extra/LICENSE.txt
-note "GCC runtime and mingw-w64 (Windows)" "libgcc, libstdc++: GPL-3.0 with GCC Runtime Library Exception. mingw-w64 runtime, winpthreads: MIT, ZPL-2.1, public domain. https://www.mingw-w64.org"
+notice "GCC runtime: libgcc, libstdc++ (Windows)" "GPL-3.0 (text: xBRZ section) with the GCC Runtime Library Exception:" $l/gcc-runtime-exception.txt
+text "mingw-w64 runtime (Windows)" $l/mingw-w64-runtime.txt
+text "winpthreads (Windows)" $l/winpthreads.txt
 text "Syphon (macOS)" $d/Syphon/License.txt
-note "MoltenVK (macOS)" "The Brenwill Workshop Ltd. Apache License 2.0: https://github.com/KhronosGroup/MoltenVK/blob/main/LICENSE"
-note "LLVM OpenMP runtime (macOS)" "LLVM Project. Apache License 2.0 with LLVM Exceptions: https://llvm.org/LICENSE.txt"
-note "libpng (macOS)" "PNG Reference Library License version 2: http://www.libpng.org/pub/png/src/libpng-LICENSE.txt"
+notice "MoltenVK (macOS)" "Copyright (c) 2015-2026 The Brenwill Workshop Ltd." $l/Apache-2.0.txt
+text "LLVM OpenMP runtime (macOS)" $l/llvm-openmp.txt
+text "libpng (macOS)" $l/libpng.txt
 
 [ $# -ge 2 ] || exit 0
 pkgs=""
