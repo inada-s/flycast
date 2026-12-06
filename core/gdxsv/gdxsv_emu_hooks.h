@@ -109,7 +109,7 @@ uint32_t gdxsv_emu_skip_rendering_addr(bool last_frame);
 
 const char* gdxsv_emu_settings_text_for_preparing_font();
 
-// The in-memory log as sent in reports, with the user's home folder written as ~.
+// The in-memory log as sent in reports, with the data folders and the OS account name masked in paths.
 std::string gdxsv_report_log();
 
 void gdxsv_gui_display_osd();
