@@ -172,24 +172,26 @@ jobs:
       - name: Package app (macos)
         run: |
           cp shell/apple/HowToOpen.pdf artifact/bin/
+          core/gdxsv/gdxsv_license_notices.sh artifact/bin/LICENSES.txt
           cd artifact/bin
           mv Flycast.app Flycast-gdxsv.app
-          zip -y -rm ${{ matrix.config.packageName }} Flycast-gdxsv.app HowToOpen.pdf
+          zip -y -rm ${{ matrix.config.packageName }} Flycast-gdxsv.app HowToOpen.pdf LICENSES.txt
         if: matrix.config.name == 'apple-darwin'
 
       - name: Package app (windows)
         run: |
           mv artifact/bin/flycast.exe artifact/bin/flycast-gdxsv.exe
-          powershell Compress-Archive artifact/bin/flycast-gdxsv.exe artifact/bin/${{ matrix.config.packageName }} 
-          rm artifact/bin/flycast-gdxsv.exe
+          core/gdxsv/gdxsv_license_notices.sh artifact/bin/LICENSES.txt
+          powershell Compress-Archive artifact/bin/flycast-gdxsv.exe,artifact/bin/LICENSES.txt artifact/bin/${{ matrix.config.packageName }}
+          rm artifact/bin/flycast-gdxsv.exe artifact/bin/LICENSES.txt
         if: matrix.config.name == 'x86_64-w64-mingw32' || endsWith(matrix.config.name, 'msvc')
 
       - name: Package app (linux)
         run: |
+          core/gdxsv/gdxsv_license_notices.sh artifact/bin/LICENSES.txt appimage
           cd artifact/bin
           mv flycast-x86_64.AppImage flycast-gdxsv-x86_64.AppImage
-          zip ${{ matrix.config.packageName }} flycast-gdxsv-x86_64.AppImage
-          rm flycast-gdxsv-x86_64.AppImage
+          zip -m ${{ matrix.config.packageName }} flycast-gdxsv-x86_64.AppImage LICENSES.txt
         if: matrix.config.name == 'x86_64-pc-linux-gnu'
 
       - uses: actions/upload-artifact@v7
