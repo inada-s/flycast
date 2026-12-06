@@ -9,6 +9,11 @@
 #include <regex>
 #include <sstream>
 #include <thread>
+#if !defined(_WIN32) && !defined(__SWITCH__)
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include "cfg/cfg.h"
 #include "emulator.h"
@@ -524,6 +529,15 @@ void gdxsv_emu_apply_base_settings() {
 	gdxsv_apply_base_settings();
 	// Into the new config file: loading a game resets the options to what the file holds.
 	config::Settings::instance().save();
+}
+
+void gdxsv_emu_config_restrict(const std::string& path) {
+#if !defined(_WIN32) && !defined(__SWITCH__)
+	const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
+	if (fd < 0) return;
+	fchmod(fd, 0600);
+	close(fd);
+#endif
 }
 
 void gdxsv_emu_settings_loaded() {

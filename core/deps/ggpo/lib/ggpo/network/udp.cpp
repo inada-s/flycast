@@ -133,16 +133,9 @@ Udp::SendTo(char *buffer, int len, int flags, struct sockaddr *dst, int destlen)
       // ASSERT(false && "Unknown error in sendto");
       return;
    }
-   char dst_ip[1024];
-   int port = 0;
-   if (v4) {
-      inet_ntop(AF_INET, &((sockaddr_in*)dst)->sin_addr, dst_ip, ARRAY_SIZE(dst_ip));
-      port = ntohs(((sockaddr_in*)dst)->sin_port);
-   } else {
-      inet_ntop(AF_INET6, &((sockaddr_in6*)dst)->sin6_addr, dst_ip, ARRAY_SIZE(dst_ip));
-      port = ntohs(((sockaddr_in6*)dst)->sin6_port);
-   }
-   Log("sent packet length %d to %s:%d (ret:%d).", len, dst_ip, port, res);
+   // gdxsv: peer addresses are not logged
+   const int port = v4 ? ntohs(((sockaddr_in*)dst)->sin_port) : ntohs(((sockaddr_in6*)dst)->sin6_port);
+   Log("sent packet length %d to port %d (ret:%d).", len, port, res);
 }
 
 // gdxsv: at most this many packets wait for OnMsg; more are dropped like a full socket buffer.
@@ -233,15 +226,13 @@ Udp::ReadSockets()
          }
          break;
       } else if (len >= sizeof(UdpMsg::hdr)) {
-         char src_ip[1024];
+         // gdxsv: peer addresses are not logged
          if (recv_addr.ss_family == AF_INET) {
-            inet_ntop(AF_INET, &((sockaddr_in*)&recv_addr)->sin_addr, src_ip, ARRAY_SIZE(src_ip));
             int port = ntohs(((sockaddr_in*)&recv_addr)->sin_port);
-            Log("recvfrom returned (len:%d  from:%s:%d).", len, src_ip, port);
+            Log("recvfrom returned (len:%d  from port %d).", len, port);
          } else if (recv_addr.ss_family == AF_INET6) {
-            inet_ntop(AF_INET6, &((sockaddr_in6*)&recv_addr)->sin6_addr, src_ip, ARRAY_SIZE(src_ip));
             int port = ntohs(((sockaddr_in6*)&recv_addr)->sin6_port);
-            Log("recvfrom returned (len:%d  from:%s:%d).", len, src_ip, port);
+            Log("recvfrom returned (len:%d  from port %d).", len, port);
          }
          UdpMsg *msg = (UdpMsg *)recv_buf;
          if (_callbacks->TryForward(recv_addr, msg, len)) {

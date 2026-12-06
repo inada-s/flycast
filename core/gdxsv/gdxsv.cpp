@@ -15,6 +15,7 @@
 #include "gdx_rpc.h"
 #include "gdxsv_camera.h"
 #include "gdxsv_config.h"
+#include "gdxsv_emu_hooks.h"
 #include "gdxsv_key_display.h"
 #include "gdxsv_multi_pov.h"
 #include "gdxsv_net_report.h"
@@ -25,7 +26,6 @@
 #include "hw/sh4/sh4_if.h"
 #include "imgui/imgui.h"
 #include "libs.h"
-#include "log/InMemoryListener.h"
 #include "log/LogManager.h"
 #include "network/ggpo.h"
 #include "oslib/http_client.h"
@@ -623,13 +623,7 @@ std::vector<u8> Gdxsv::GenerateP2PMatchReportPacket() {
 	}
 
 	auto msg = LbsMessage::ClNotice(LbsMessage::lbsP2PMatchingReport);
-	auto lines = InMemoryListener::getInstance()->getLog();
-
-	std::ostringstream ss;
-	for (const auto &line : lines) {
-		ss << line;
-	}
-	rbk_report.set_after_log(ss.str());
+	rbk_report.set_after_log(gdxsv_report_log());
 
 	const auto& round_data = rollback_net_.GetRoundData();
 	for (const auto& rd : round_data) {
@@ -854,8 +848,7 @@ void Gdxsv::NotifyWanPort() const {
 
 std::string Gdxsv::GenerateLoginKey() {
 	const int n = 8;
-	uint64_t seed = std::chrono::high_resolution_clock::now().time_since_epoch().count();
-	std::mt19937 gen(seed);
+	std::random_device gen;
 	std::string chars = "0123456789";
 	std::uniform_int_distribution<> dist(0, chars.length() - 1);
 	std::string key(n, 0);
