@@ -12,6 +12,7 @@ on:
 
 jobs:
   upload_source_file:
+    if: github.repository == 'flyinghead/flycast'
     runs-on: ubuntu-latest
     steps:
       - name: Setup Java JDK
