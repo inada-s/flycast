@@ -62,7 +62,7 @@ text "libusb" $d/DreamPicoPort-API/ext/libusb-cmake/LICENSE
 text "libzip" $d/libzip/LICENSE
 text "Lua" $l/lua.txt
 text "LuaBridge" $l/luabridge.txt
-text "MiniUPnPc" $d/miniupnpc/LICENSE
+text "MiniUPnPc" $l/miniupnpc.txt
 text "Boost.Nowide" $d/nowide/LICENSE
 text "picoTCP" $d/picotcp/COPYING
 text "Protocol Buffers" $d/protobuf-3.13.0/LICENSE
