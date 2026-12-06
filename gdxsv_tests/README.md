@@ -74,8 +74,8 @@ python gdxsv_tests/precheck.py --exe build/flycast.exe --old-exe <dev build of t
 | `GDXSV_STATE_DIR` | boot savestates (`<rom>_99.state`), made on first use (default `out/state`) |
 | `GDXSV_REPLAY_DIR` | corpus replays, downloaded on first use and checked against `corpus/replays.json` (default `out/replay`) |
 | `GDXSV_REPLAY_JOBS` | replays R1 plays in parallel (default 4) |
-| `GDXSV_RELEASE_ROOT` | R4, S3, S4: releases downloaded with `gh` to `<dir>/releases/<tag>` (default `out`) |
-| `GDXSV_SERVER_EXE` | O1-O8, S1: `gdxsv` from inada-s/gdxsv, built with `-ldflags "-X main.requiredFlycastVersion="`; S1 needs `-spectator_test_session` (gdxsv `master`) |
+| `GDXSV_RELEASE_ROOT` | R4: releases downloaded with `gh` to `<dir>/releases/<tag>` (default `out`) |
+| `GDXSV_SERVER_EXE` | O1-O8, S1: `gdxsv` from inada-s/gdxsv, built with `-ldflags "-X main.requiredFlycastVersion="`; S1 needs `-live_test_battle` |
 | `GDXSV_LOGIN_STATE` | O1-O8: a Disc 2 savestate at the network game menu (通信ゲームシステム) with a registered VMU |
 | `GDXSV_FP_OFF_EXE` | D1c: a build with `-DGDXSV_FP_COMPAT=OFF` |
 
@@ -164,8 +164,7 @@ send the public IP, P2P and latency checks to a local fake server and turn UPnP 
 | T1 / T1c | full | `cases/font.py`: corpus replay 1788627530784 in a 960x720 window with `FontRaster=yes`; `lua/hold.lua` stalls it at vblank 3600 while the client area is grabbed (Windows only, else `SKIP`). The log has `FontRaster: ... loaded ... N glyph textures`, and the near-white pixels of the HUD pilot name cover >= 0.8 of `golden/fontraster_hud_name.png`'s (measured 1.00; 0.18 with the game's glyphs) (T1c: `FontRaster=no`, both fail) | 48 s / 48 s |
 | Y1 / Y1c | full | `cases/rambase.py`, Windows only: headless lobby savestate; `memread.lua` logs 64 bytes at guest 0x8c010000, the runner reads host 0x21c010000 (`emu.read_memory`): equal, and the log `RAM(16 MB) 000000021c000000`. Y1c: the host range is reserved in the suspended process first (`emu.reserve_memory`), flycast falls back to a dynamic base, the read differs | 2 s / 2 s |
 | M1 | full | `ConnectionMedium=Wireless`: `wireless warning shown`; `VPN: e2e`: `VPN warning shown: VPN: e2e` | 3 s |
-| S1 | full | `rollback/live_rig.py`: 4 peers (30-80 ms, input delay 3, 2 rounds) upload to a local `gdxsv lbs -spectator_test_session`; its recording is one peer's replay, a spectator's state per step equals that replay played offline. Header replay made once per run | 410 s + 115 s |
-| S3, S4 | full | S1 (same `GDXSV_SERVER_EXE`) with the previous release (`cases/live.py`, downloaded to `GDXSV_RELEASE_ROOT`, default `out`) as the spectator and its reference play (S3) or as the 4 uploading peers (S4) | 170-240 s each |
+| S1 | full | `rollback/live_rig.py`: 4 peers (30-80 ms, input delay 3, 2 rounds) upload to a local `gdxsv lbs -live_test_battle` over HTTP; the relayed stream is the uplink peer's replay, a spectator's state per step equals that replay played offline. Header replay made once per run | 410 s + 115 s |
 | S2 | full | `rollback/fake_live_lbs.py` streams the newest Disc 2 corpus replay as a live battle 5 s into its last round; the spectator jumps to that round, every player's wins, losses and draws (`lua/counters.lua`) equal the earlier rounds' results, then the game's own count after it | 117 s |
 | S5 | full | `rollback/fake_live_lbs.py` serves two live battles (newest Disc 2 corpus replay, 5 s into the last round, 30 s live, 3 s apart) to a windowed spectator with `LiveAutoNext=yes`: it logs `live autoplay: moving on to 9000001` and restores battle 2's round counters | 39 s |
 

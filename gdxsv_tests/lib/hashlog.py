@@ -19,6 +19,9 @@ def read(path: str) -> List[Tuple[int, str]]:
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             for line in f:
+                # A running flycast flushes its buffer mid-line: a last line without "\n" is cut short.
+                if not line.endswith("\n"):
+                    break
                 parts = line.split()
                 if parts and parts[0].lstrip("-").isdigit():
                     rows.append((int(parts[0]), parts[1] if len(parts) > 1 else ""))
