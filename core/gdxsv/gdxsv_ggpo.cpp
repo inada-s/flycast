@@ -30,7 +30,7 @@ namespace {
 // Default port of player i is kServerPort + i, as in core/network/ggpo.cpp.
 constexpr int kServerPort = 19713;
 constexpr int kDisconnectTimeoutMs = 10000;
-constexpr int kBarrierLimitMs = 2 * kDisconnectTimeoutMs;
+constexpr int kBarrierLimitMs = kDisconnectTimeoutMs;
 
 void StartSession(const char* sessionCode, int me, const std::vector<std::string>& ips, const std::vector<u16>& ports,
 				  const std::vector<u8>& relays, const std::vector<GdxsvGgpoRelayServerAddr>& relayServers) {
@@ -179,7 +179,7 @@ bool gdxsv_ggpo_wait_prediction_barrier() {
 			if (2 < loop_count) NOTICE_LOG(NETWORK, "prediction barrier reached looped %dms", loop_count * 5);
 			return true;
 		}
-		// Longer than the disconnect timeout: a silent peer is disconnected by GGPO first.
+		// The wait starts after a silent peer's last input arrived, so GGPO disconnects that peer first.
 		if (std::chrono::steady_clock::now() - start > std::chrono::milliseconds(kBarrierLimitMs)) {
 			WARN_LOG(NETWORK, "prediction barrier not reached in %d ms, frame %d", kBarrierLimitMs, frame);
 			return false;
