@@ -235,8 +235,8 @@ msgstr "當機報告"
 msgid "Flycast stopped unexpectedly last time. Send a crash report to help fix it?"
 msgstr "Flycast 上次意外終止。要傳送當機報告協助修正嗎？"
 
-msgid "A report contains the crash dump, the last log lines, your settings without folders and the login key, your gdxsv user ID and a hashed ID of this computer. It is sent to sentry.io. Your answer is kept for later crashes; change it with Automatically Report Crashes in the Advanced settings."
-msgstr "報告包含當機傾印、最後的記錄、你的設定（不含資料夾及登入密鑰）、你的 gdxsv 用戶 ID 及這部電腦經雜湊處理的 ID，會傳送到 sentry.io。你的選擇會用於之後的當機；可在進階設定的「Automatically Report Crashes」更改。"
+msgid "A report contains the crash dump, the last log lines, your settings without the login key and folder paths, your gdxsv user ID and a hashed ID of this computer. It is sent to sentry.io. Your answer is kept for later crashes; change it with Automatically Report Crashes in the Advanced settings."
+msgstr "報告包含當機傾印、最後的記錄、你的設定（不含登入金鑰及資料夾路徑）、你的 gdxsv 用戶 ID 及這部電腦經雜湊處理的 ID，會傳送到 sentry.io。你的選擇會用於之後的當機；可在進階設定的「Automatically Report Crashes」更改。"
 
 msgid "Send"
 msgstr "傳送"
@@ -451,3 +451,6 @@ msgstr "無法準備材質"
 
 msgid "God"
 msgstr "上帝"
+
+msgid "Automatically upload crash reports to sentry.io to help in troubleshooting. A report contains the crash dump, the last log lines, your settings without the login key and folder paths, your gdxsv user ID and a hashed ID of this computer."
+msgstr "自動上傳當機報告至 sentry.io，以協助排解問題。報告包含當機傾印、最近的記錄、不含登入金鑰及資料夾路徑的設定、gdxsv 用戶 ID 及本機的雜湊 ID。"

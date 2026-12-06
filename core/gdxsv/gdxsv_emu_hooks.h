@@ -113,8 +113,9 @@ void gdxsv_crash_append_log(FILE* f);
 
 void gdxsv_crash_append_tag(const std::string& logfile, std::vector<http::PostField>& post_fields);
 
-// Writes emu.cfg to path without the login key and without values that are absolute paths.
-bool gdxsv_crash_config_copy(const std::string& path);
+// Writes config_path to copy_path with the value of [gdxsv] loginkey masked and without lines whose value is an
+// absolute path; false if a file cannot be read or written.
+bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path);
 
 bool gdxsv_is_using_memwatch();
 

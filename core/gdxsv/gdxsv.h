@@ -55,6 +55,7 @@ class Gdxsv {
 	void HookNextFrame();
 	void HandleRPC();
 	void RestoreOnlinePatch();
+	bool PatchesValid(const google::protobuf::RepeatedPtrField<proto::GamePatch>& patches) const;
 	void StartPingTest();
 	std::string PingResult() const { return pingResult; }
 	void SetPingResult(const std::string& result) { pingResult = result; }

@@ -571,47 +571,6 @@ void gdxsv_crash_append_log(FILE* f) {
 	}
 }
 
-namespace {
-std::string trim_blank(const std::string& s) {
-	const auto begin = s.find_first_not_of(" \t\r");
-	if (begin == std::string::npos) return "";
-	return s.substr(begin, s.find_last_not_of(" \t\r") - begin + 1);
-}
-
-bool has_absolute_path(const std::string& value) {
-	std::stringstream items(value);
-	for (std::string item; std::getline(items, item, ';');) {
-		item = trim_blank(item);
-		if (item.empty()) continue;
-		if (item[0] == '/' || item[0] == '\\' || item[0] == '~') return true;
-		if (2 < item.size() && ((item[0] | 0x20) >= 'a' && (item[0] | 0x20) <= 'z') && item[1] == ':' &&
-			(item[2] == '/' || item[2] == '\\'))
-			return true;
-	}
-	return false;
-}
-}  // namespace
-
-bool gdxsv_crash_config_copy(const std::string& path) {
-	nowide::ifstream in(get_writable_config_path("emu.cfg"));
-	if (!in.is_open()) return false;
-	nowide::ofstream out(path);
-	if (!out.is_open()) return false;
-	std::string section;
-	for (std::string line; std::getline(in, line);) {
-		const std::string text = trim_blank(line);
-		if (!text.empty() && text.front() == '[') section = text;
-		const auto eq = text.find('=');
-		if (eq != std::string::npos) {
-			const std::string key = trim_blank(text.substr(0, eq));
-			if (section == "[gdxsv]" && key == "loginkey") continue;
-			if (has_absolute_path(text.substr(eq + 1))) continue;
-		}
-		out << line << '\n';
-	}
-	return out.good();
-}
-
 static bool trim_prefix(const std::string& s, const std::string& prefix, std::string& out) {
 	auto size = prefix.size();
 	if (s.size() < size) return false;
@@ -649,6 +608,60 @@ void gdxsv_crash_append_tag(const std::string& logfile, std::vector<http::PostFi
 		ss << std::hex << digest;
 		post_fields.emplace_back("sentry[tags][machine_id]", ss.str().c_str());
 	}
+}
+
+namespace {
+std::string trim_ascii_space(const std::string& s) {
+	const auto first = s.find_first_not_of(" \t\r");
+	if (first == std::string::npos) return "";
+	return s.substr(first, s.find_last_not_of(" \t\r") - first + 1);
+}
+
+bool equals_ignore_case(const std::string& a, const char* b) {
+	const std::string bs(b);
+	return a.size() == bs.size() &&
+		   std::equal(a.begin(), a.end(), bs.begin(), [](char x, char y) { return std::tolower((u8)x) == std::tolower((u8)y); });
+}
+
+bool has_absolute_path(const std::string& value) {
+	std::stringstream items(value);
+	for (std::string item; std::getline(items, item, ';');) {
+		item = trim_ascii_space(item);
+		if (item.empty()) continue;
+		if (item[0] == '/' || item[0] == '\\' || item[0] == '~') return true;
+		if (2 < item.size() && std::isalpha((u8)item[0]) && item[1] == ':' && (item[2] == '/' || item[2] == '\\')) return true;
+	}
+	return false;
+}
+}  // namespace
+
+bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path) {
+	nowide::ifstream in(config_path, std::ios::binary);
+	if (!in.is_open()) return false;
+	nowide::ofstream out(copy_path, std::ios::binary | std::ios::trunc);
+	if (!out.is_open()) return false;
+
+	std::string line;
+	std::string section;
+	while (std::getline(in, line)) {
+		const std::string t = trim_ascii_space(line);
+		if (!t.empty() && t.front() == '[' && t.back() == ']') {
+			section = trim_ascii_space(t.substr(1, t.size() - 2));
+		} else if (const auto eq = t.find('='); eq != std::string::npos && has_absolute_path(t.substr(eq + 1))) {
+			continue;
+		} else if (equals_ignore_case(section, "gdxsv")) {
+			const auto eq = t.find('=');
+			if (eq != std::string::npos && equals_ignore_case(trim_ascii_space(t.substr(0, eq)), "loginkey")) {
+				const bool crlf = !line.empty() && line.back() == '\r';
+				line = trim_ascii_space(t.substr(eq + 1)).empty() ? "loginkey = " : "loginkey = ********";
+				if (crlf) line += '\r';
+			}
+		}
+		out << line;
+		if (!in.eof()) out << '\n';
+	}
+	out.close();
+	return !in.bad() && out.good();
 }
 
 static void textCentered(const std::string& text) {
@@ -826,7 +839,7 @@ static void crash_report_popup() {
 	const std::string title = std::string(i18n::T("Crash report")) + "###CrashReport";
 	if (ImGui::BeginPopupModal(title.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
 		ImGui::TextWrapped("%s", i18n::T("Flycast stopped unexpectedly last time. Send a crash report to help fix it?"));
-		ImGui::TextWrapped("%s", i18n::T("A report contains the crash dump, the last log lines, your settings without folders and the login key, your gdxsv user ID and a hashed ID of "
+		ImGui::TextWrapped("%s", i18n::T("A report contains the crash dump, the last log lines, your settings without the login key and folder paths, your gdxsv user ID and a hashed ID of "
 										 "this computer. It is sent to sentry.io. Your answer is kept for later crashes; change it with "
 										 "Automatically Report Crashes in the Advanced settings."));
 		const int pressed = dialog_button_pair(icon_label(ICON_FA_PAPER_PLANE, i18n::T("Send")),

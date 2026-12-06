@@ -119,6 +119,7 @@ class GdxsvBackendRollback {
 	// input, and the game reads the recorded inputs of all players by KeyMsg1 number, as replay playback does, so
 	// the battle follows the recording whatever GGPO predicts. Kept by Reset, which Prepare calls.
 	proto::BattleLogFile replay_input_;
+	proto::BattleLogFile LiveHeader() const;
 	bool replay_input_on_ = false;
 	// Local inputs GGPO delivered that differ from the recording (the frame estimate in FeedReplayLocalInput missed).
 	int replay_input_checked_ = 0;

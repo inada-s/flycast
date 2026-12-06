@@ -202,8 +202,8 @@ msgstr "クラッシュレポート"
 msgid "Flycast stopped unexpectedly last time. Send a crash report to help fix it?"
 msgstr "前回 Flycast が異常終了しました。修正に役立てるためクラッシュレポートを送信しますか？"
 
-msgid "A report contains the crash dump, the last log lines, your settings without folders and the login key, your gdxsv user ID and a hashed ID of this computer. It is sent to sentry.io. Your answer is kept for later crashes; change it with Automatically Report Crashes in the Advanced settings."
-msgstr "レポートにはクラッシュダンプ、直前のログ、設定（フォルダとログインキーを除く）、gdxsv のユーザーID、このPCのハッシュ化したIDが含まれ、sentry.io に送信されます。この回答は以後のクラッシュにも使われます。詳細設定の「Automatically Report Crashes」で変更できます。"
+msgid "A report contains the crash dump, the last log lines, your settings without the login key and folder paths, your gdxsv user ID and a hashed ID of this computer. It is sent to sentry.io. Your answer is kept for later crashes; change it with Automatically Report Crashes in the Advanced settings."
+msgstr "レポートにはクラッシュダンプ、直前のログ、設定（ログインキーとフォルダパスを除く）、gdxsv のユーザーID、このPCのハッシュ化したIDが含まれ、sentry.io に送信されます。この回答は以後のクラッシュにも使われます。詳細設定の「Automatically Report Crashes」で変更できます。"
 
 msgid "Send"
 msgstr "送信する"
@@ -961,3 +961,6 @@ msgstr "準備中..."
 
 msgid "Could not prepare the textures"
 msgstr "テクスチャを準備できませんでした"
+
+msgid "Automatically upload crash reports to sentry.io to help in troubleshooting. A report contains the crash dump, the last log lines, your settings without the login key and folder paths, your gdxsv user ID and a hashed ID of this computer."
+msgstr "クラッシュレポートを sentry.io に自動送信し、問題の解決に役立てます。レポートにはクラッシュダンプ、直近のログ、ログインキーとフォルダパスを除いた設定、gdxsv のユーザーID、このPCのハッシュ化したIDが含まれます。"

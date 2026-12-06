@@ -34,7 +34,7 @@ def jump_run(ctx, name: str, results: bool):
     http = free_port()
     cmd = [sys.executable, FAKE, "--replay", pb, "--battles", "1", "--lead", str(starts[-1] / 59.94 + LEAD),
            "--http-port", str(http)] + ([] if results else ["--no-round-results"])
-    with servers.LOBBY_LOCK:  # the fake takes lbs's spectator UDP port
+    with servers.LOBBY_LOCK:
         fake = None
         if not recheck.ACTIVE:
             log = open(os.path.join(out, "fake_live_lbs.log"), "w")
