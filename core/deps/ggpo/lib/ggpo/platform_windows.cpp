@@ -6,12 +6,13 @@
  */
 #ifdef _WIN32
 #include "platform_windows.h"
+#include "gdxsv/gdxsv_emu_hooks.h"
 
 int
 GGPOPlatform::GetConfigInt(const char* name)
 {
-   char buf[1024];
-   if (GetEnvironmentVariableA(name, buf, ARRAY_SIZE(buf)) == 0) {
+   const char* buf = gdxsv_test_env(name);
+   if (buf == nullptr) {
       return 0;
    }
    return atoi(buf);
@@ -19,8 +20,8 @@ GGPOPlatform::GetConfigInt(const char* name)
 
 bool GGPOPlatform::GetConfigBool(const char* name)
 {
-   char buf[1024];
-   if (GetEnvironmentVariableA(name, buf, ARRAY_SIZE(buf)) == 0) {
+   const char* buf = gdxsv_test_env(name);
+   if (buf == nullptr) {
       return false;
    }
    return atoi(buf) != 0 || _stricmp(buf, "true") == 0;
