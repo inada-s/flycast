@@ -54,6 +54,7 @@ options and changed upstream files: `docs/gdxsv/`.
 | `gdxsv_camera_guide.cpp` | the god's eye view's controls guide: what the stick, keys and mouse do |
 | `gdxsv_fightstick.cpp/.h` | an arcade stick drawn in perspective, its buttons named and colored as the Dreamcast pad's |
 | `gdxsv_replay_util.cpp/.h`, `gdxsv_replay_ui.h` | replay files, bootstrap save state, replay UI data |
+| `gdxsv_replay_fetch.cpp/.h` | replay start downloads on a worker thread |
 | `gdxsv_save_state.cpp/.h` | in-memory save states for rollback |
 | `gdxsv_spectator_uplink.cpp/.h` | uploads a battle to the lobby as one streamed POST for live spectating; the stream format |
 | `gdxsv_spectator_downlink.cpp/.h` | reads and checks a live stream from the lobby |

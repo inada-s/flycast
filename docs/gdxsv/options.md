@@ -72,7 +72,7 @@ Upstream options it changes are in [upstream.md](upstream.md).
 | `replay_target_frame` | 0 | start `replay` at this input index |
 | `replay_takeover_frame` | 0 | take over `replay` (pause menu's Take Over) once it plays this input index |
 | `TexturePackUrl` | gdxsv storage | base URL of the texture pack channel JSON and its chunks |
-| `ReplayApiUrl` | lobby API | where replays are listed and fetched |
+| `ReplayApiUrl` | lobby API | where replays are listed and fetched; a listed replay URL downloads only over http or https |
 | `LiveApiUrl` | lobby API | where live battles are listed (`/status`) |
 | `ConnectionMedium` | empty (detected) | `Wired`, `Wireless`, `VPN: <name>`: used instead of the detected adapter (warnings, lobby report) |
 | `UdpTestUrl` | gdxsv cloud function | P2P test: asked to send a UDP packet to this client's public address |

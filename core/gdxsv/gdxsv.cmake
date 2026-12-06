@@ -325,6 +325,8 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/gdxsv/gdxsv_platform.h
 		core/gdxsv/gdxsv_prof.cpp
 		core/gdxsv/gdxsv_prof.h
+		core/gdxsv/gdxsv_replay_fetch.cpp
+		core/gdxsv/gdxsv_replay_fetch.h
 		core/gdxsv/gdxsv_replay_util.cpp
 		core/gdxsv/gdxsv_replay_util.h
 		core/gdxsv/gdxsv_save_state.cpp

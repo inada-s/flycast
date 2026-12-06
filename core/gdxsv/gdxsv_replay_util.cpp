@@ -22,6 +22,7 @@
 #include "gdxsv_camera.h"
 #include "gdxsv_multi_pov.h"
 #include "gdxsv_multi_pov_viewer.h"
+#include "gdxsv_replay_fetch.h"
 #include "json.hpp"
 #include "libs.h"
 #ifdef _WIN32
@@ -39,6 +40,7 @@
 #include <locale>
 #include <xxhash.h>
 #include <future>
+#include <optional>
 #include <thread>
 #include <algorithm>
 #include <chrono>
@@ -116,6 +118,15 @@ std::shared_future<LocalReplayPage> local_replays_future;
 size_t local_replay_page = 0;
 std::string selected_replay_file;
 std::string broken_replay_path;
+struct PendingReplayStart {
+	std::string replay_file;
+	int pov;
+	bool four_screen;
+	GdxsvPovMode pov_mode;
+	bool from_test;
+	std::string live_battle_code;
+};
+std::optional<PendingReplayStart> pending_replay_start;
 std::set<std::string> local_favorites;
 std::string local_favorites_dir; // the folder local_favorites was read from
 std::string local_replays_dir;   // the folder local_replays_future lists
@@ -179,6 +190,8 @@ int filtered_replay_pov(const std::vector<proto::BattleLogUser>& users) {
 std::string replay_api_url(const char* path) {
 	return config::loadStr("gdxsv", "ReplayApiUrl", "https://lbs.gdxsv.net:8443/lbs") + path;
 }
+
+bool replay_url_allowed(const std::string& url) { return url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0; }
 
 std::shared_future<std::vector<UserEntry>> fetch_user_entry_future_;
 int fetch_user_entry_http_status;
@@ -397,7 +410,7 @@ void gdxsv_replay_draw_info(const std::string& battle_code, const std::string& g
 			button_label += four_screen							? "###replay-four-screen"
 							: pov_mode == GdxsvPovMode::GodsEye ? "###replay-gods-eye"
 																: "###replay-single-screen";
-			ImGui::BeginDisabled(!playable || !disabled_hint.empty());
+			ImGui::BeginDisabled(!playable || !disabled_hint.empty() || gdxsv_replay_fetch_busy());
 			if (ImGui::ButtonEx(button_label.c_str(), button_size))
 				gdxsv_start_replay(replay_dst, pov, four_screen, pov_mode);
 			ImGui::EndDisabled();
@@ -424,7 +437,9 @@ void gdxsv_replay_draw_info(const std::string& battle_code, const std::string& g
 		replay_button(std::string(ICON_FA_TABLE_CELLS_LARGE "  ") + T("4 Screens"), 0, true, GdxsvPovMode::Player,
 			four_screen_hint);
 
-		if (!broken_replay_path.empty() && broken_replay_path == replay_dst) {
+		if (pending_replay_start && pending_replay_start->replay_file == replay_dst) {
+			ImGui::TextUnformatted(T("Downloading..."));
+		} else if (!broken_replay_path.empty() && broken_replay_path == replay_dst) {
 			ImGui::TextUnformatted(T("Failed to start replay. The replay file is corrupted or outdated."));
 		}
 	}
@@ -624,6 +639,9 @@ void draw_server_favorite_button(const std::string& replay_url, const std::strin
 			local_favorites.insert(filename);
 			save_local_favorites(replay_dir);
 			local_replays_future = {};
+		} else if (!replay_url_allowed(replay_url)) {
+			ERROR_LOG(COMMON, "replay URL refused: %s", replay_url.c_str());
+			server_favorite_failed_name = filename;
 		} else {
 			server_favorite_failed_name.clear();
 			server_favorite_download_name = filename;
@@ -1376,7 +1394,7 @@ void gdxsv_replay_live_tab() {
 				const std::string live_label = (pov_selected ? std::string(ICON_FA_TOWER_BROADCAST "  ") + strprintf(T("%dP"), pov_index + 1)
 															 : std::string(ICON_FA_ARROW_POINTER "  ") + T("Select a Player")) +
 											   "###live-single-screen";
-				ImGui::BeginDisabled(!pov_selected || !playable);
+				ImGui::BeginDisabled(!pov_selected || !playable || gdxsv_replay_fetch_busy());
 				if (ImGui::ButtonEx(live_label.c_str(), button_size)) {
 					gdxsv_start_live_spectate(selected->battle_code, pov_index, false, GdxsvPovMode::Player);
 				}
@@ -1384,7 +1402,7 @@ void gdxsv_replay_live_tab() {
 
 				// The god's eye view does not require a selected player either: without one it runs on 1P's console.
 				const std::string gods_eye_label = std::string(ICON_FA_EYE "  ") + T("God's Eye View") + "###live-gods-eye";
-				ImGui::BeginDisabled(!playable);
+				ImGui::BeginDisabled(!playable || gdxsv_replay_fetch_busy());
 				if (ImGui::ButtonEx(gods_eye_label.c_str(), button_size)) {
 					gdxsv_start_live_spectate(selected->battle_code, pov_selected ? pov_index : 0, false, GdxsvPovMode::GodsEye);
 				}
@@ -1396,7 +1414,7 @@ void gdxsv_replay_live_tab() {
 					four_screen_hint = std::string(ICON_FA_TABLE_CELLS_LARGE "  ") + T("4-player battles only");
 				else if (const char* reason = gdxsv_multi_pov_viewer_unavailable())
 					four_screen_hint = T(reason);
-				ImGui::BeginDisabled(!playable || !four_screen_hint.empty());
+				ImGui::BeginDisabled(!playable || !four_screen_hint.empty() || gdxsv_replay_fetch_busy());
 				const std::string four_screen_label =
 					(four_screen_hint.empty() ? std::string(ICON_FA_TABLE_CELLS_LARGE "  ") + T("4 Screens")
 					 : selected->users.size() == kGdxsvMultiPovScreens ? std::string(ICON_FA_TABLE_CELLS_LARGE "  ") + T("4 screens unavailable")
@@ -1976,9 +1994,9 @@ static void cancel_return_state() {
 
 // Starts one live battle from the lobby state. A four-screen host opens the
 // session for the first battle and moves the open one on for later battles.
-static bool start_live_battle(const std::string& battle_code, int pov, bool four_screen) {
+static bool start_live_battle(const std::string& battle_code, int pov, bool four_screen, bool savestate_ready) {
 	save_return_state();
-	if (!gdxsv_ensure_replay_savestate(gdxsv.Disk())) {
+	if (!savestate_ready && !gdxsv_ensure_replay_savestate(gdxsv.Disk())) {
 		cancel_return_state();
 		return false;
 	}
@@ -2005,13 +2023,20 @@ static bool start_live_battle(const std::string& battle_code, int pov, bool four
 }
 
 void gdxsv_start_live_spectate(const std::string& battle_code, int pov, bool four_screen, GdxsvPovMode pov_mode) {
+	if (gdxsv_replay_fetch_busy()) return;
 	live_autoplay_stop();
-	if (start_live_battle(battle_code, pov, four_screen)) {
+	pending_replay_start = PendingReplayStart{"", pov, four_screen, pov_mode, false, battle_code};
+	gdxsv_replay_fetch_start("", gdxsv.Disk());
+}
+
+static void finish_live_start(const PendingReplayStart& start, bool savestate_ok) {
+	const std::string& battle_code = start.live_battle_code;
+	if (savestate_ok && start_live_battle(battle_code, start.pov, start.four_screen, true)) {
 		// A battle the viewer picks opens in the POV mode picked, after the slot-99 load that can apply the command line's;
 		// autoplay's next battles keep it.
-		gdxsv_camera_set_pov_mode(pov_mode);
-		gdxsv_live_autoplay_begin(battle_code, pov, four_screen);
-	} else if (four_screen) {
+		gdxsv_camera_set_pov_mode(start.pov_mode);
+		gdxsv_live_autoplay_begin(battle_code, start.pov, start.four_screen);
+	} else if (start.four_screen) {
 		gdxsv_multi_pov_close();
 	}
 }
@@ -2044,7 +2069,7 @@ static void live_autoplay_wait_dialog() {
 			const int pov = next->users.size() <= static_cast<size_t>(live_autoplay_.pov) ? 0 : live_autoplay_.pov;
 			live_autoplay_.seen.insert(code);
 			NOTICE_LOG(COMMON, "live autoplay: moving on to %s", code.c_str());
-			if (start_live_battle(code, pov, live_autoplay_.four_screen)) {
+			if (start_live_battle(code, pov, live_autoplay_.four_screen, false)) {
 				live_autoplay_.waiting = false;
 				++live_autoplay_.watched;
 				return;
@@ -2100,14 +2125,42 @@ static void gdxsv_notify_replay_played(const std::string& replay_file) {
 }
 
 void gdxsv_start_replay(const std::string& replay_file, int pov, bool four_screen, GdxsvPovMode pov_mode) {
+	if (gdxsv_replay_fetch_busy()) return;
 	live_autoplay_stop();
+	if (replay_file.compare(0, 4, "http") == 0 && !replay_url_allowed(replay_file)) {
+		ERROR_LOG(COMMON, "replay URL refused: %s", replay_file.c_str());
+		broken_replay_path = replay_file;
+		return;
+	}
+	pending_replay_start = PendingReplayStart{replay_file, pov, four_screen, pov_mode, false};
+	gdxsv_replay_fetch_start(replay_file, gdxsv.Disk());
+}
+
+static bool finish_replay_start() {
+	if (!pending_replay_start) return false;
+	GdxsvReplayFetchResult fetched;
+	if (!gdxsv_replay_fetch_take(fetched)) return false;
+	const PendingReplayStart start = *pending_replay_start;
+	pending_replay_start.reset();
+	if (!start.live_battle_code.empty()) {
+		finish_live_start(start, fetched.savestate_ok);
+		return true;
+	}
+	const std::string& replay_file = start.replay_file;
+	const int pov = start.pov;
+	const bool four_screen = start.four_screen;
+	const GdxsvPovMode pov_mode = start.pov_mode;
+	if (fetched.savestate_ok && !fetched.replay_ok) {
+		broken_replay_path = replay_file;
+		return true;
+	}
 	save_return_state();
 
-	if (!gdxsv_ensure_replay_savestate(gdxsv.Disk())) {
+	if (!fetched.savestate_ok) {
 		cancel_return_state();
 	} else {
 		// Report video-sharing failures without loading a single-screen replay.
-		std::vector<uint8_t> hosted_replay;
+		std::vector<uint8_t> hosted_replay = std::move(fetched.replay);
 		std::string video_error;
 		if (four_screen && gdxsv_multi_pov_begin_host_session(replay_file, hosted_replay, &video_error)) {
 			dc_loadstate(99);
@@ -2120,16 +2173,16 @@ void gdxsv_start_replay(const std::string& replay_file, int pov, bool four_scree
 				dc_loadstate(90);
 				broken_replay_path = replay_file;
 			}
-			return;
+			return true;
 		}
 		if (!video_error.empty()) {
 			gui_error(video_error);
 			cancel_return_state();
-			return;
+			return true;
 		}
 
 		dc_loadstate(99);
-		if (gdxsv.StartReplayFile(replay_file.c_str(), pov)) {
+		if (hosted_replay.empty() ? gdxsv.StartReplayFile(replay_file.c_str(), pov) : gdxsv.StartReplayBuffer(hosted_replay, pov)) {
 			// A replay the viewer picks opens in the POV mode picked, after the slot-99 load that can apply the command line's.
 			gdxsv_camera_set_pov_mode(pov_mode);
 			gui_state = GuiState::Closed;
@@ -2139,11 +2192,27 @@ void gdxsv_start_replay(const std::string& replay_file, int pov, bool four_scree
 			broken_replay_path = replay_file;
 		}
 	}
+	return true;
+}
+
+void gdxsv_replay_start_tick() {
+	if (!pending_replay_start) {
+		GdxsvReplayFetchResult dropped;
+		gdxsv_replay_fetch_take(dropped);
+		return;
+	}
+	if (pending_replay_start->from_test) {
+		if (finish_replay_start() && gui_state == GuiState::Closed) emu.start();
+	} else if (gui_state != GuiState::GdxsvReplay) {
+		gdxsv_replay_fetch_drop();
+		pending_replay_start.reset();
+	}
 }
 
 void gdxsv_test_start_replay_tick() {
 	static const char* trigger = getenv("GDXSV_TEST_START_REPLAY");
 	if (trigger == nullptr || !gdxsv.IsOnline()) return;
+	if (pending_replay_start) return;
 	FILE* f = std::fopen(trigger, "r");
 	if (f == nullptr) return;
 	char buf[1024];
@@ -2164,7 +2233,10 @@ void gdxsv_test_start_replay_tick() {
 	NOTICE_LOG(COMMON, "test: starting replay %s from the lobby%s", path.c_str(), four_screen ? " (4 screens)" : "");
 	emu.stop();
 	gdxsv_start_replay(path, 0, four_screen, GdxsvPovMode::Player);
-	if (gui_state == GuiState::Closed) emu.start();
+	if (pending_replay_start)
+		pending_replay_start->from_test = true;
+	else if (gui_state == GuiState::Closed)
+		emu.start();
 }
 
 void gdxsv_end_replay(std::string error, bool user_exit) {
@@ -2199,6 +2271,7 @@ void gdxsv_end_replay(std::string error, bool user_exit) {
 }
 
 void gdxsv_replay_select_dialog() {
+	if (finish_replay_start()) return;
 	if (live_autoplay_.waiting) {
 		live_autoplay_wait_dialog();
 		return;
