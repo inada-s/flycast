@@ -21,11 +21,10 @@ constexpr size_t kMaxStreamBytes = 256u << 20;
 constexpr size_t kMaxPendingRecords = 1024;
 constexpr auto kGiveUp = std::chrono::seconds(30);
 constexpr int kMaxRounds = 32;
-constexpr int32_t kMaxLogFileVersion = 20261023;
 
 bool HeaderValid(const proto::BattleLogFile &h) {
 	return (h.game_disk() == "dc1" || h.game_disk() == "dc2") && 0 < h.users_size() && h.users_size() <= 4 &&
-		   h.log_file_version() <= kMaxLogFileVersion && h.inputs_size() == 0 && h.close_reason().empty();
+		   h.log_file_version() <= kGdxsvLogFileVersion && h.inputs_size() == 0 && h.close_reason().empty();
 }
 
 bool RoundsValid(const proto::BattleLogFile &r) {

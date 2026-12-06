@@ -173,6 +173,23 @@ def replay_cost(ctx):
     return result([cost_check(what, g, want) for (what, _, want), g in zip(runs, got)])
 
 
+NEWER_RE = re.compile(r"Replay version (\d+) is newer than (\d+)")
+
+
+@case("R6", "a replay of a newer log_file_version is not played: headless exits 3 and names both versions")
+def replay_newer_version(ctx):
+    entry = newest("dc2")
+    newer = 2**31 - 1
+    os.makedirs(ctx.out, exist_ok=True)
+    pb = os.path.join(ctx.out, "R6_newer.pb")
+    if not recheck.ACTIVE:
+        replayfile.rewrite_header(assets.replay(entry), pb, newer)
+    p = ctx.run("R6_newer", ctx.rom("dc2"), [f"gdxsv:replay={pb}", "gdxsv:ReplaySeekStates=no"], timeout=300)
+    m = NEWER_RE.search(p.log)
+    return result([{"what": f"version {newer} refused", "ok": p.rc == 3 and bool(m) and m.group(1) == str(newer),
+                    "logged": m.group(0) if m else None, **p.facts()}])
+
+
 @case("V2", "replay round jump at start: gdxsv:replay_target_round=4 plays the last two rounds of five")
 def replay_round_jump(ctx):
     r, log = jump_run(ctx, "V2", 4)
