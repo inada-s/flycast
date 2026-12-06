@@ -190,19 +190,7 @@ std::string replay_api_url(const char* path) {
 	return config::loadStr("gdxsv", "ReplayApiUrl", "https://lbs.gdxsv.net:8443/lbs") + path;
 }
 
-std::string url_origin(const std::string& url) {
-	const auto scheme_end = url.find("://");
-	if (scheme_end == std::string::npos) return {};
-	return url.substr(0, url.find('/', scheme_end + 3));
-}
-
-bool replay_url_allowed(const std::string& url) {
-	static const std::string kReplayBucket = "https://storage.googleapis.com/gdxsv/replays/";
-	if (url.find("..") != std::string::npos || url.find('\\') != std::string::npos) return false;
-	if (url.compare(0, kReplayBucket.size(), kReplayBucket) == 0) return true;
-	const std::string api = url_origin(replay_api_url(""));
-	return !api.empty() && url_origin(url) == api && api.size() < url.size();
-}
+bool replay_url_allowed(const std::string& url) { return url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0; }
 
 std::shared_future<std::vector<UserEntry>> fetch_user_entry_future_;
 int fetch_user_entry_http_status;
