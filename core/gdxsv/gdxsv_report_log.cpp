@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <algorithm>
 #include <cctype>
+#include <cstring>
 #include <nowide/cstdlib.hpp>
 #include <string>
 #include <vector>
