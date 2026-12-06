@@ -106,6 +106,9 @@ struct ReplayEntry {
 };
 
 constexpr size_t kLocalReplayPageSize = 100;
+constexpr size_t kLocalReplayMaxUsers = 4;
+constexpr int kLocalReplayMaxRounds = 4096;
+constexpr size_t kLocalReplayMaxEntryBytes = 4096;
 struct LocalReplayPage {
 	std::vector<ReplayEntry> entries;
 	size_t page = 0;
@@ -559,7 +562,7 @@ bool download_replay_file(const std::string& url, const std::string& replay_dir,
 	std::vector<u8> data;
 	std::string content_type;
 	http::init();
-	const int rc = http::get(url, data, content_type);
+	const int rc = http::get(url, data, content_type, &kGdxsvDownloadLimits);
 	if (rc != 200) {
 		ERROR_LOG(COMMON, "replay download failure rc=%d url=%s", rc, url.c_str());
 		return false;
@@ -686,18 +689,22 @@ LocalReplayPage read_local_replays(const std::string& replay_dir, size_t request
 		if (flycast::stat(entry.replay_url.c_str(), &info) == 0)
 			entry.start_unix = info.st_mtime;
 		proto::BattleLogFile log;
-		FILE* fp = nowide::fopen(entry.replay_url.c_str(), "rb");
-		entry.readable = fp != nullptr && log.ParseFromFileDescriptor(fileno(fp));
-		if (fp != nullptr)
-			std::fclose(fp);
+		entry.readable = gdxsv_read_replay_file(entry.replay_url.c_str(), log) &&
+						 log.round_data_size() <= kLocalReplayMaxRounds;
 		if (entry.readable) {
-			entry.disk = log.game_disk();
-			entry.battle_code = log.battle_code();
-			entry.users.assign(log.users().begin(), log.users().end());
+			entry.disk = log.game_disk().substr(0, kLocalReplayMaxEntryBytes);
+			if (log.battle_code().size() <= kLocalReplayMaxEntryBytes)
+				entry.battle_code = log.battle_code();
+			for (const auto& user : log.users()) {
+				if (entry.users.size() == kLocalReplayMaxUsers)
+					break;
+				if (user.ByteSizeLong() <= kLocalReplayMaxEntryBytes)
+					entry.users.push_back(user);
+			}
 			if (log.start_at() != 0)
 				entry.start_unix = log.start_at();
 			entry.end_unix = log.end_at();
-			entry.close_reason = log.close_reason();
+			entry.close_reason = log.close_reason().substr(0, kLocalReplayMaxEntryBytes);
 			entry.round = log.start_msg_indexes_size();
 			entry.user_used_ms_list.resize(entry.users.size());
 			for (int i = 0; i < log.round_data_size(); ++i) {
@@ -1034,7 +1041,7 @@ void fetch_replay_json() {
 		std::vector<u8> dl;
 		std::string content_type;
 		http::init();
-		fetch_replay_entry_http_status = http::get(url, dl, content_type);
+		fetch_replay_entry_http_status = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 		if (fetch_replay_entry_http_status != 200) {
 			ERROR_LOG(COMMON, "version check failure: %s", url.c_str());
 			return entries;
@@ -1103,7 +1110,7 @@ void fetch_live_json() {
 		http::init();
 		const std::string url = config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs") + "/status";
 
-		fetch_live_entry_http_status = http::get(url, dl, content_type);
+		fetch_live_entry_http_status = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 		if (fetch_live_entry_http_status != 200) {
 			ERROR_LOG(COMMON, "live status fetch failure %d: %s", fetch_live_entry_http_status, url.c_str());
 			return entries;
@@ -1168,7 +1175,7 @@ void fetch_user_json() {
 
 		url += "login_key=" + http::urlEncode(hashed_loginkey_s.str());
 
-		fetch_user_entry_http_status = http::get(url, dl, content_type);
+		fetch_user_entry_http_status = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 		if (fetch_user_entry_http_status != 200) {
 			ERROR_LOG(COMMON, "user fetch failure %d: %s", fetch_user_entry_http_status, replay_api_url("/user").c_str());
 			return entries;
@@ -1868,7 +1875,7 @@ bool gdxsv_ensure_replay_savestate(int disk) {
 	std::string content_type;
 	const std::string url = disk == 1 ? "https://storage.googleapis.com/gdxsv/misc/gdx-disc1_99.state"
 									  : "https://storage.googleapis.com/gdxsv/misc/gdx-disc2_99.state";
-	int rc = http::get(url, downloaded, content_type);
+	int rc = http::get(url, downloaded, content_type, &kGdxsvDownloadLimits);
 	if (rc != 200) {
 		ERROR_LOG(COMMON, "replay savestate download failure rc=%d url=%s", rc, url.c_str());
 		return exists;
@@ -1907,7 +1914,7 @@ int gdxsv_live_viewer_count(const std::string& battle_code, bool force_refresh) 
 			const std::string url =
 				config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs") +
 				"/spectators?battle_code=" + http::urlEncode(battle_code);
-			if (http::get(url, dl, content_type) != 200) return last_known;
+			if (http::get(url, dl, content_type, &kGdxsvDownloadLimits) != 200) return last_known;
 			try {
 				nlohmann::json j = nlohmann::json::parse(dl);
 				return j.value("spectators", 0);
@@ -2095,7 +2102,7 @@ static void gdxsv_notify_replay_played(const std::string& replay_file) {
 			std::chrono::system_clock::now().time_since_epoch()).count();
 		std::string url = replay_api_url("/replay_played?battle_code=")
 			+ http::urlEncode(battle_code) + "&_t=" + std::to_string(ts);
-		http::get(url, dl, content_type);
+		http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 	}).detach();
 }
 
