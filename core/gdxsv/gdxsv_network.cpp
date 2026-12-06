@@ -1162,11 +1162,13 @@ int UdpPingPong::FindOrLearnCandidate(uint8_t peer_id, const sockaddr *sender, s
 	size_t learned = 0;
 	for (int i = 0; i < (int)candidates_.size(); i++) {
 		const auto &c = candidates_[i];
-		if (!is_same_addr(sender, c.remote.net_addr())) {
-			learned += c.peer_id == peer_id && !c.from_lobby;
+		if (c.peer_id != peer_id) {
 			continue;
 		}
-		return c.peer_id == peer_id ? i : -1;
+		if (is_same_addr(sender, c.remote.net_addr())) {
+			return i;
+		}
+		learned += !c.from_lobby;
 	}
 	if (peer_to_user_.count(peer_id) == 0 || MAX_LEARNED_CANDIDATES <= learned || MAX_CANDIDATES <= candidates_.size()) {
 		return -1;

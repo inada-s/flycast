@@ -158,7 +158,7 @@ class UdpPingPong {
 	int FindOrLearnCandidate(uint8_t peer_id, const sockaddr *sender, socklen_t addrlen);
 
 	static const size_t MAX_CANDIDATES = 255;
-	static const size_t MAX_LEARNED_CANDIDATES = MAX_CANDIDATES / N;
+	static const size_t MAX_LEARNED_CANDIDATES = 4;
 
 	static const uint32_t MAGIC = 2205246188;
 	static const uint8_t PING = 1;
