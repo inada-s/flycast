@@ -12,8 +12,6 @@
 #include "mcs_message.h"
 #include "types.h"
 
-constexpr int kGdxsvLogFileVersion = 20261023;
-
 // Mock network implementation to replay local battle log
 class GdxsvBackendReplay {
    friend class GdxsvReplayInputTest;
