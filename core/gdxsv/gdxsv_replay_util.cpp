@@ -124,6 +124,7 @@ struct PendingReplayStart {
 	bool four_screen;
 	GdxsvPovMode pov_mode;
 	bool from_test;
+	std::string live_battle_code;
 };
 std::optional<PendingReplayStart> pending_replay_start;
 std::set<std::string> local_favorites;
@@ -1393,7 +1394,7 @@ void gdxsv_replay_live_tab() {
 				const std::string live_label = (pov_selected ? std::string(ICON_FA_TOWER_BROADCAST "  ") + strprintf(T("%dP"), pov_index + 1)
 															 : std::string(ICON_FA_ARROW_POINTER "  ") + T("Select a Player")) +
 											   "###live-single-screen";
-				ImGui::BeginDisabled(!pov_selected || !playable);
+				ImGui::BeginDisabled(!pov_selected || !playable || gdxsv_replay_fetch_busy());
 				if (ImGui::ButtonEx(live_label.c_str(), button_size)) {
 					gdxsv_start_live_spectate(selected->battle_code, pov_index, false, GdxsvPovMode::Player);
 				}
@@ -1401,7 +1402,7 @@ void gdxsv_replay_live_tab() {
 
 				// The god's eye view does not require a selected player either: without one it runs on 1P's console.
 				const std::string gods_eye_label = std::string(ICON_FA_EYE "  ") + T("God's Eye View") + "###live-gods-eye";
-				ImGui::BeginDisabled(!playable);
+				ImGui::BeginDisabled(!playable || gdxsv_replay_fetch_busy());
 				if (ImGui::ButtonEx(gods_eye_label.c_str(), button_size)) {
 					gdxsv_start_live_spectate(selected->battle_code, pov_selected ? pov_index : 0, false, GdxsvPovMode::GodsEye);
 				}
@@ -1413,7 +1414,7 @@ void gdxsv_replay_live_tab() {
 					four_screen_hint = std::string(ICON_FA_TABLE_CELLS_LARGE "  ") + T("4-player battles only");
 				else if (const char* reason = gdxsv_multi_pov_viewer_unavailable())
 					four_screen_hint = T(reason);
-				ImGui::BeginDisabled(!playable || !four_screen_hint.empty());
+				ImGui::BeginDisabled(!playable || !four_screen_hint.empty() || gdxsv_replay_fetch_busy());
 				const std::string four_screen_label =
 					(four_screen_hint.empty() ? std::string(ICON_FA_TABLE_CELLS_LARGE "  ") + T("4 Screens")
 					 : selected->users.size() == kGdxsvMultiPovScreens ? std::string(ICON_FA_TABLE_CELLS_LARGE "  ") + T("4 screens unavailable")
@@ -1993,9 +1994,9 @@ static void cancel_return_state() {
 
 // Starts one live battle from the lobby state. A four-screen host opens the
 // session for the first battle and moves the open one on for later battles.
-static bool start_live_battle(const std::string& battle_code, int pov, bool four_screen) {
+static bool start_live_battle(const std::string& battle_code, int pov, bool four_screen, bool savestate_ready) {
 	save_return_state();
-	if (!gdxsv_ensure_replay_savestate(gdxsv.Disk())) {
+	if (!savestate_ready && !gdxsv_ensure_replay_savestate(gdxsv.Disk())) {
 		cancel_return_state();
 		return false;
 	}
@@ -2024,12 +2025,18 @@ static bool start_live_battle(const std::string& battle_code, int pov, bool four
 void gdxsv_start_live_spectate(const std::string& battle_code, int pov, bool four_screen, GdxsvPovMode pov_mode) {
 	if (gdxsv_replay_fetch_busy()) return;
 	live_autoplay_stop();
-	if (start_live_battle(battle_code, pov, four_screen)) {
+	pending_replay_start = PendingReplayStart{"", pov, four_screen, pov_mode, false, battle_code};
+	gdxsv_replay_fetch_start("", gdxsv.Disk());
+}
+
+static void finish_live_start(const PendingReplayStart& start, bool savestate_ok) {
+	const std::string& battle_code = start.live_battle_code;
+	if (savestate_ok && start_live_battle(battle_code, start.pov, start.four_screen, true)) {
 		// A battle the viewer picks opens in the POV mode picked, after the slot-99 load that can apply the command line's;
 		// autoplay's next battles keep it.
-		gdxsv_camera_set_pov_mode(pov_mode);
-		gdxsv_live_autoplay_begin(battle_code, pov, four_screen);
-	} else if (four_screen) {
+		gdxsv_camera_set_pov_mode(start.pov_mode);
+		gdxsv_live_autoplay_begin(battle_code, start.pov, start.four_screen);
+	} else if (start.four_screen) {
 		gdxsv_multi_pov_close();
 	}
 }
@@ -2062,7 +2069,7 @@ static void live_autoplay_wait_dialog() {
 			const int pov = next->users.size() <= static_cast<size_t>(live_autoplay_.pov) ? 0 : live_autoplay_.pov;
 			live_autoplay_.seen.insert(code);
 			NOTICE_LOG(COMMON, "live autoplay: moving on to %s", code.c_str());
-			if (start_live_battle(code, pov, live_autoplay_.four_screen)) {
+			if (start_live_battle(code, pov, live_autoplay_.four_screen, false)) {
 				live_autoplay_.waiting = false;
 				++live_autoplay_.watched;
 				return;
@@ -2135,6 +2142,10 @@ static bool finish_replay_start() {
 	if (!gdxsv_replay_fetch_take(fetched)) return false;
 	const PendingReplayStart start = *pending_replay_start;
 	pending_replay_start.reset();
+	if (!start.live_battle_code.empty()) {
+		finish_live_start(start, fetched.savestate_ok);
+		return true;
+	}
 	const std::string& replay_file = start.replay_file;
 	const int pov = start.pov;
 	const bool four_screen = start.four_screen;
