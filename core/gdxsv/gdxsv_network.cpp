@@ -637,7 +637,8 @@ int TcpClient::Send(const char *buf, int len) {
 			this->Close();
 			return sent;
 		}
-		if (deadline < std::chrono::steady_clock::now()) {
+		const auto left = std::chrono::duration_cast<std::chrono::microseconds>(deadline - std::chrono::steady_clock::now()).count();
+		if (left <= 0) {
 			WARN_LOG(COMMON, "TCP Send timed out. %d of %d bytes sent", sent, len);
 			this->Close();
 			return sent;
@@ -645,8 +646,14 @@ int TcpClient::Send(const char *buf, int len) {
 		fd_set set;
 		FD_ZERO(&set);
 		FD_SET(sock_, &set);
-		timeval tv{0, 100 * 1000};
-		select((int)sock_ + 1, nullptr, &set, nullptr, &tv);
+		timeval tv{};
+		tv.tv_sec = static_cast<decltype(tv.tv_sec)>(left / 1000000);
+		tv.tv_usec = static_cast<decltype(tv.tv_usec)>(left % 1000000);
+		if (select((int)sock_ + 1, nullptr, &set, nullptr, &tv) < 0) {
+			WARN_LOG(COMMON, "TCP Send select failed. errno=%d", get_last_error());
+			this->Close();
+			return sent;
+		}
 	}
 	return sent;
 }
