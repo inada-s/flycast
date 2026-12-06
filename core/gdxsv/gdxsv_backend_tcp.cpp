@@ -21,8 +21,10 @@ namespace {
 
 const char *const kDefaultLobbyHost = "lbs.gdxsv.net";
 constexpr int kLobbyTlsPort = 9886;
-// SHA-256 of the default lobby's public key (infra/lbs/gen-lobby-tls-key.sh in gdxsv).
+// SHA-256 of the SubjectPublicKeyInfo of the default lobby's CA and backup CA
+// (infra/lbs/gen-lobby-tls-key.sh in gdxsv).
 const char *const kDefaultLobbyPins[] = {
+	"0000000000000000000000000000000000000000000000000000000000000000",
 	"0000000000000000000000000000000000000000000000000000000000000000",
 };
 

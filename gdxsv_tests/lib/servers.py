@@ -210,20 +210,46 @@ def add_training_lobby(db: str, no: int = 2, force_start: bool = True, mcs_regio
     c.close()
 
 
-def lobby_tls_key(dir: str) -> Optional[tuple]:
-    """A P-256 key and a self-signed certificate for the lobby's TLS port: (cert, key, pin), the pin
-    being the SHA-256 of the public key (gdxsv:LobbyTlsPin). None without the openssl command."""
+def lobby_tls_key(dir: str, signed_by_sent_ca: bool = True) -> Optional[tuple]:
+    """A CA and a server key for the lobby's TLS port: (cert, key, ca_pin, server_pin). cert holds the
+    server certificate, then the CA certificate. A pin is the SHA-256 of a public key
+    (gdxsv:LobbyTlsPin). signed_by_sent_ca=False: a second CA signs the server certificate, the
+    sent CA did not. None without the openssl command."""
     openssl = shutil.which("openssl")
     if openssl is None:
         return None
     os.makedirs(dir, exist_ok=True)
-    key, cert = os.path.join(dir, "lobby-tls.key"), os.path.join(dir, "lobby-tls.crt")
-    run = dict(check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    subprocess.run([openssl, "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", key], **run)
-    subprocess.run([openssl, "req", "-new", "-x509", "-key", key, "-out", cert, "-days", "2",
-                    "-subj", "/CN=127.0.0.1"], env=dict(os.environ, MSYS2_ARG_CONV_EXCL="*"), **run)
-    der = subprocess.run([openssl, "pkey", "-in", key, "-pubout", "-outform", "DER"], **run).stdout
-    return cert, key, hashlib.sha256(der).hexdigest()
+    p = lambda name: os.path.join(dir, name)
+    run = dict(check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+               env=dict(os.environ, MSYS2_ARG_CONV_EXCL="*"))
+    ext = p("ext.cnf")
+    with open(ext, "w") as f:
+        f.write("[req]\ndistinguished_name=dn\nprompt=no\n[dn]\n[ca]\nbasicConstraints=critical,CA:true\nkeyUsage=critical,keyCertSign\n"
+                "[server]\nbasicConstraints=critical,CA:false\nkeyUsage=critical,digitalSignature\n")
+
+    def new_key(name):
+        subprocess.run([openssl, "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", p(name + ".key")], **run)
+
+    def pin(name):
+        der = subprocess.run([openssl, "pkey", "-in", p(name + ".key"), "-pubout", "-outform", "DER"], **run).stdout
+        return hashlib.sha256(der).hexdigest()
+
+    for ca in ("ca", "other-ca"):
+        new_key(ca)
+        subprocess.run([openssl, "req", "-new", "-x509", "-key", p(ca + ".key"), "-out", p(ca + ".crt"), "-days", "2",
+                        "-subj", "/CN=test " + ca, "-extensions", "ca", "-config", ext], **run)
+    new_key("server")
+    subprocess.run([openssl, "req", "-new", "-key", p("server.key"), "-out", p("server.csr"), "-subj", "/CN=127.0.0.1",
+                    "-config", ext], **run)
+    signer = "ca" if signed_by_sent_ca else "other-ca"
+    subprocess.run([openssl, "x509", "-req", "-in", p("server.csr"), "-CA", p(signer + ".crt"), "-CAkey", p(signer + ".key"),
+                    "-CAcreateserial", "-days", "2", "-extfile", ext, "-extensions", "server", "-out", p("server.crt")], **run)
+    cert = p("lobby-tls.crt")
+    with open(cert, "w") as out:
+        for name in ("server.crt", "ca.crt"):
+            with open(p(name)) as f:
+                out.write(f.read())
+    return cert, p("server.key"), pin("ca"), pin("server")
 
 
 class DelayProxy:

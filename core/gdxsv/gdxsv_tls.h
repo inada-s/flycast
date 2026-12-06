@@ -16,7 +16,8 @@ using GdxsvTlsPin = std::array<u8, 32>;
 bool gdxsv_tls_parse_pin(const std::string& hex, GdxsvTlsPin& pin);
 
 // TLS over a connected TCP socket. The server is accepted only when its
-// certificate's public key matches one of the pins; the chain is not checked.
+// certificate has a pinned key or is signed by a certificate it sends that has
+// one; no CA store, host name or expiry check.
 class GdxsvTlsSession {
    public:
 	GdxsvTlsSession();

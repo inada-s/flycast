@@ -74,9 +74,7 @@ struct GdxsvTlsSession::Impl {
 		return MBEDTLS_ERR_SSL_INTERNAL_ERROR;
 	}
 
-	bool PeerKeyPinned(const std::vector<GdxsvTlsPin>& pins) {
-		const mbedtls_x509_crt* crt = mbedtls_ssl_get_peer_cert(&ssl);
-		if (crt == nullptr) return false;
+	static bool KeyPinned(const mbedtls_x509_crt* crt, const std::vector<GdxsvTlsPin>& pins) {
 		unsigned char der[1024];
 		int len = mbedtls_pk_write_pubkey_der(const_cast<mbedtls_pk_context*>(&crt->pk), der, sizeof(der));
 		if (len <= 0) return false;
@@ -86,6 +84,28 @@ struct GdxsvTlsSession::Impl {
 			if (pin == got) return true;
 		}
 		return false;
+	}
+
+	// A pinned server key is accepted as is. A pinned key further up the chain
+	// must have signed the server certificate: the CA certificate is public, so
+	// sending it proves nothing. Expiry is not checked.
+	const char* PeerChainError(const std::vector<GdxsvTlsPin>& pins) {
+		const mbedtls_x509_crt* chain = mbedtls_ssl_get_peer_cert(&ssl);
+		if (chain == nullptr) return "no certificate";
+		if (KeyPinned(chain, pins)) return nullptr;
+		for (const mbedtls_x509_crt* c = chain->next; c; c = c->next) {
+			if (!KeyPinned(c, pins)) continue;
+			mbedtls_x509_crt anchor;
+			mbedtls_x509_crt_init(&anchor);
+			u32 flags = 0;
+			int ret = mbedtls_x509_crt_parse_der(&anchor, c->raw.p, c->raw.len);
+			if (ret == 0)
+				ret = mbedtls_x509_crt_verify(const_cast<mbedtls_x509_crt*>(chain), &anchor, nullptr, nullptr, &flags, nullptr, nullptr);
+			mbedtls_x509_crt_free(&anchor);
+			if ((ret == 0 || flags != 0) && (flags & ~(MBEDTLS_X509_BADCERT_EXPIRED | MBEDTLS_X509_BADCERT_FUTURE)) == 0) return nullptr;
+			return "pinned certificate did not sign the server certificate";
+		}
+		return "server key is not pinned";
 	}
 };
 
@@ -121,9 +141,8 @@ bool GdxsvTlsSession::Handshake(sock_t sock, const std::string& host, const std:
 		WARN_LOG(COMMON, "TLS: setup %d", ret);
 		return false;
 	}
-	// The key pin replaces the chain check; PeerKeyPinned decides after the
-	// handshake.
-	mbedtls_ssl_conf_authmode(&s.conf, MBEDTLS_SSL_VERIFY_OPTIONAL);
+	// The pin check after the handshake is the only certificate check.
+	mbedtls_ssl_conf_authmode(&s.conf, MBEDTLS_SSL_VERIFY_NONE);
 	mbedtls_ssl_conf_min_tls_version(&s.conf, MBEDTLS_SSL_VERSION_TLS1_2);
 	mbedtls_ssl_conf_rng(&s.conf, mbedtls_ctr_drbg_random, &s.drbg);
 	ret = mbedtls_ssl_setup(&s.ssl, &s.conf);
@@ -144,8 +163,8 @@ bool GdxsvTlsSession::Handshake(sock_t sock, const std::string& host, const std:
 		}
 		waitSocket(sock, ret == MBEDTLS_ERR_SSL_WANT_WRITE, (int)left);
 	}
-	if (!s.PeerKeyPinned(pins)) {
-		WARN_LOG(COMMON, "TLS: server key is not pinned");
+	if (const char* err = s.PeerChainError(pins)) {
+		WARN_LOG(COMMON, "TLS: %s", err);
 		return false;
 	}
 	NOTICE_LOG(COMMON, "TLS: %s %s", mbedtls_ssl_get_version(&s.ssl), mbedtls_ssl_get_ciphersuite(&s.ssl));

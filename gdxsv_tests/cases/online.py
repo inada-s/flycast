@@ -108,11 +108,13 @@ def online_port_test_failed(ctx):
                   detail=c)
 
 
-def tls_login(ctx, tag: str, pinned: bool, port: int = servers.LOBBY_TLS_PORT):
-    tls = servers.lobby_tls_key(os.path.join(ctx.out, tag + "_key"))
+def tls_login(ctx, tag: str, pinned: bool, port: int = servers.LOBBY_TLS_PORT, pin_server: bool = False,
+              signed_by_sent_ca: bool = True):
+    tls = servers.lobby_tls_key(os.path.join(ctx.out, tag + "_key"), signed_by_sent_ca)
     if tls is None:
         raise Skip("no openssl command")
-    cert, key, pin = tls
+    cert, key, ca_pin, server_pin = tls
+    pin = server_pin if pin_server else ca_pin
     if not pinned:
         pin = "%064x" % (int(pin, 16) ^ 1)
     cfg = [f"gdxsv:LobbyTlsPin={pin}", f"gdxsv:LobbyTlsPort={port}"]
@@ -120,7 +122,7 @@ def tls_login(ctx, tag: str, pinned: bool, port: int = servers.LOBBY_TLS_PORT):
     return probes[0], lbs, reqs
 
 
-@case("O9", "lobby connection over TLS, the lobby's key pinned (local gdxsv lbs)")
+@case("O9", "lobby connection over TLS, the lobby's CA pinned (local gdxsv lbs)")
 def online_login_tls(ctx):
     p, lbs, reqs = tls_login(ctx, "O9", pinned=True)
     c = checks(p, lbs, reqs)
@@ -136,11 +138,20 @@ def online_login_tls_wrong_key(ctx):
                    {"what": "no lobby message", "ok": "Direction: ClientToServer" not in lbs}], detail=c)
 
 
-@case("O12", "lobby connection over TLS at a 300 ms round trip (local gdxsv lbs behind a delaying proxy)")
+@case("O13", "lobby over TLS sending the pinned CA, its certificate signed by another CA: no login")
+def online_login_tls_wrong_signer(ctx):
+    p, lbs, reqs = tls_login(ctx, "O13", pinned=True, signed_by_sent_ca=False)
+    c = checks(p, lbs, reqs)
+    return result([{"what": "probe ran", "ok": c[0]["ok"]},
+                   {"what": "client reached the TLS port", "ok": "a new tls connection open" in lbs},
+                   {"what": "no lobby message", "ok": "Direction: ClientToServer" not in lbs}], detail=c)
+
+
+@case("O12", "lobby connection over TLS at a 300 ms round trip, the server key pinned (local gdxsv lbs behind a delaying proxy)")
 def online_login_tls_slow(ctx):
     proxy = servers.DelayProxy(servers.LOBBY_TLS_PORT, 0.15)
     try:
-        p, lbs, reqs = tls_login(ctx, "O12", pinned=True, port=proxy.port)
+        p, lbs, reqs = tls_login(ctx, "O12", pinned=True, port=proxy.port, pin_server=True)
     finally:
         proxy.close()
     c = checks(p, lbs, reqs)
