@@ -64,7 +64,9 @@ u32 GdxsvBackendTcp::OnSockWrite(u32 addr, u32 size) {
 }
 
 u32 GdxsvBackendTcp::OnSockPoll() {
-	if (tcp_client_.ReadableSize()) {
+	// Left unread, not dropped: the game needs every message in order.
+	constexpr size_t kMaxStagedBytes = 1 << 20;
+	if (recv_buf_.size() < kMaxStagedBytes && tcp_client_.ReadableSize()) {
 		u8 buf[InetBufSize];
 		int n = tcp_client_.Recv(reinterpret_cast<char *>(buf), InetBufSize);
 		if (0 < n) {
