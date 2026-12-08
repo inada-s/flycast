@@ -263,7 +263,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/oslib/http_client.cpp` | `get` | HTTP status |
 | `core/oslib/i18n.cpp` | `reloadLanguage` | `dictMgr->add_directory("i18n-gdxsv");` |
 | `core/oslib/oslib.cpp` | `os_UpdateInputState` | include `gdxsv/gdxsv_emu_hooks.h` |
-| `core/oslib/oslib.cpp` | `registerCrash` | `gdxsv_crash_append_log` |
+| `core/oslib/oslib.cpp` | `registerCrash` | `gdxsv_report_log`, `gdxsv_crash_append_log` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_is_multi_pov_guest` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_crash_append_tag` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `emu.cfg` attached as the copy `gdxsv_crash_config_copy` writes, removed after the upload |

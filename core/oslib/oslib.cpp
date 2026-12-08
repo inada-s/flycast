@@ -531,9 +531,7 @@ void registerCrash(const char *directory, const char *path)
 			FILE *f = nowide::fopen(list, "wt");
 			if (f != nullptr)
 			{
-				std::vector<std::string> log = listener->getLog();
-				for (const auto& line : log)
-					fprintf(f, "%s", line.c_str());
+				fprintf(f, "%s", gdxsv_report_log().c_str());
 				fprintf(f, "Version: %s\n", GIT_VERSION);
 				fprintf(f, "Renderer: %d\n", (int)config::RendererType.get());
 				GraphicsContext *gctx = GraphicsContext::Instance();

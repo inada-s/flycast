@@ -107,6 +107,11 @@ uint32_t gdxsv_emu_skip_rendering_addr(bool last_frame);
 
 const char* gdxsv_emu_settings_text_for_preparing_font();
 
+// The in-memory log as sent in reports, with the data folders and the OS account name masked in paths.
+std::string gdxsv_report_log();
+std::string gdxsv_report_log_scrub(const std::string& line, const std::vector<std::string>& data_paths,
+								   const std::vector<std::string>& account_names);
+
 void gdxsv_gui_display_osd();
 
 void gdxsv_crash_append_log(FILE* f);

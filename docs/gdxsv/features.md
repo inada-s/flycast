@@ -136,6 +136,7 @@ does not run extra emulated frames to catch up that sound playback.
 | Release build from a `gdxsv-*` tag | push a tag | the workflow itself | none |
 | Lua scripts (`flycast.lua`) run in development builds only | always | – | – |
 | CI build (macOS, Linux, Windows MinGW) | every push and PR | the workflow itself | none |
+| Logs sent with crash and matching reports: the data folders become `<data>`, a folder named like the OS account or following `Users`, `home` or `Documents and Settings` becomes `*` | always | unit: `GdxsvReportLogTest.*` | – |
 | Headless mode (no window, no graphics API) | `gdxsv:headless=yes` | E1; most rollback cases run headless | – |
 | Boot probe for patch checks | `gdxsv:headless_loadstate=yes`, `gdxsv:headless_probe_frames=N` | every headless case runs on it; E1: exits rc 0 after N vblanks | – |
 | Per-frame state hash log | `gdxsv:hashlog=yes` | Q1: a local rollback match logs every frame per peer, and each rollback's frames again (read by `gdxsv_tests/lib/hashlog.py`, rollback suite) | – |
