@@ -24,8 +24,8 @@ constexpr int kLobbyTlsPort = 9886;
 // SHA-256 of the SubjectPublicKeyInfo of the default lobby's CA and backup CA
 // (infra/lbs/gen-lobby-tls-key.sh in gdxsv).
 const char *const kDefaultLobbyPins[] = {
-	"0000000000000000000000000000000000000000000000000000000000000000",
-	"0000000000000000000000000000000000000000000000000000000000000000",
+	"285100f98ea786817f04585f7da1c1691c9efaaee2863e88977f89a6635cd0b6",
+	"5294fb8e56c67fc44d40cebb08b677a3b1c9234676ae7d7a187c2feb043c49f7",
 };
 
 bool isDefaultLobby(const std::string &host) {
