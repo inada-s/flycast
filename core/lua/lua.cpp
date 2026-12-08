@@ -32,6 +32,7 @@
 #include "hw/maple/maple_if.h"
 #include "stdclass.h"
 #include "imgui.h"
+#include "gdxsv/gdxsv_emu_hooks.h"
 
 namespace lua
 {
@@ -662,6 +663,11 @@ void init()
 	std::string initFile = getLuaFile();
 	if (!file_exists(initFile))
 		return;
+	if (gdxsv_is_release_build()) // gdxsv: no Lua scripts in release builds
+	{
+		WARN_LOG(COMMON, "Lua script ignored in a release build: %s", initFile.c_str());
+		return;
+	}
 	L = luaL_newstate();
 	luaL_openlibs(L);
 	luaRegister(L);

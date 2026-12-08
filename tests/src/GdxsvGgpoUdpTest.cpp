@@ -6,6 +6,8 @@
 #include "gtest/gtest.h"
 #include "ggpo_types.h"
 #include "network/udp.h"
+#include "network/udp_proto.h"
+#include "input_queue.h"
 
 namespace {
 struct ThrowOnFirst : Udp::Callbacks {
@@ -55,4 +57,59 @@ TEST(GdxsvGgpoUdpTest, PacketWhoseHandlerThrewIsNotHandledAgain) {
 	EXPECT_EQ(1, threw);
 	EXPECT_EQ(2, cb.calls);
 	EXPECT_EQ(2, cb.last_magic);
+}
+
+namespace {
+struct InputReceiver : UdpProtocol {
+	using UdpProtocol::OnInput;
+	int QueuedEvents() { return _event_queue.size(); }
+	void SetLocalStatus(UdpMsg::connect_status *status) { _local_connect_status = status; }
+};
+
+UdpMsg InputMsg(int start_frame, int frames, int peer_last_frame) {
+	UdpMsg msg(UdpMsg::Input);
+	msg.u.input = {};
+	for (auto &status : msg.u.input.peer_connect_status) status.last_frame = peer_last_frame;
+	msg.u.input.start_frame = start_frame;
+	msg.u.input.input_size = 1;
+	msg.u.input.num_bits = frames;
+	return msg;
+}
+}  // namespace
+
+TEST(GdxsvGgpoUdpTest, FirstInputPastInputQueueIsDropped) {
+	InputReceiver r;
+	UdpMsg msg = InputMsg(INPUT_QUEUE_LENGTH, 1, -1);
+	EXPECT_FALSE(r.OnInput(&msg, sizeof(msg)));
+	msg = InputMsg(INPUT_QUEUE_LENGTH - 1, 1, -1);
+	EXPECT_TRUE(r.OnInput(&msg, sizeof(msg)));
+	EXPECT_EQ(1, r.QueuedEvents());
+}
+
+TEST(GdxsvGgpoUdpTest, PacketQueuesNoMoreInputsThanQueuesHold) {
+	InputReceiver r;
+	UdpMsg msg = InputMsg(0, 200, -1);
+	EXPECT_TRUE(r.OnInput(&msg, sizeof(msg)));
+	EXPECT_EQ(61, r.QueuedEvents());
+
+	InputReceiver room;
+	room.SetInputQueueRoom(10);
+	EXPECT_TRUE(room.OnInput(&msg, sizeof(msg)));
+	EXPECT_EQ(10, room.QueuedEvents());
+}
+
+TEST(GdxsvGgpoUdpTest, PeerFramesFarAheadOrGoingBackAreDropped) {
+	InputReceiver r;
+	UdpMsg::connect_status local[UDP_MSG_MAX_PLAYERS] = {};
+	local[0].last_frame = 10;
+	r.SetLocalStatus(local);
+	UdpMsg msg = InputMsg(0, 1, 10 + INPUT_QUEUE_LENGTH + 1);
+	EXPECT_FALSE(r.OnInput(&msg, sizeof(msg)));
+	msg = InputMsg(0, 1, 20);
+	EXPECT_TRUE(r.OnInput(&msg, sizeof(msg)));
+	msg = InputMsg(1, 1, 19);
+	EXPECT_FALSE(r.OnInput(&msg, sizeof(msg)));
+	msg = InputMsg(1, 1, 21);
+	EXPECT_TRUE(r.OnInput(&msg, sizeof(msg)));
+	EXPECT_EQ(2, r.QueuedEvents());
 }

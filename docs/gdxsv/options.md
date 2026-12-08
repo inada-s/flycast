@@ -102,8 +102,10 @@ Upstream options it changes are in [upstream.md](upstream.md).
 
 ## Environment variables
 
-Tests only; they do nothing unless set. Effects are in
-`gdxsv_tests/rollback/README.md`.
+Tests and diagnostics only; they do nothing unless set. All of them work only
+in development builds (version other than a bare `gdxsv-X.Y.Z` tag); a release
+build ignores them and logs `Test variables ignored` once. Effects are
+in `gdxsv_tests/rollback/README.md`.
 
 | Variable | Used by |
 |---|---|
@@ -118,8 +120,7 @@ Tests only; they do nothing unless set. Effects are in
 | `GDXSV_TEST_FRAME_COST_US=<us>` | any game: each emulated frame, rollback re-runs included, that much slower, as on a slower PC (perf cells `slow_*`) |
 | `GDXSV_PRESS_SWEEP=<player>,<start ms>,<hold ms>,<gap min ms>,<gap max ms>` | `rbk_test` match with `GDXSV_TEST_JOYSTICK`: random-time dpad presses on that player |
 | `TEST_RELAY`, `TEST_RELAY_SERVER`, `TEST_RELAY_TOKEN`, `TEST_RELAY_IPV6` | `rbk_test` relays |
-| `TEST_SPECTATOR_LBS`, `TEST_SPECTATOR_UPLINK`, `TEST_UPLINK_ROUND_DELAY` | `rbk_test` live uplink |
-| `GDXSV_SPECTATOR_TEST_REPLAY` | unit test `GdxsvSpectator` |
+| `TEST_SPECTATOR_API`, `TEST_SPECTATOR_TOKEN`, `TEST_SPECTATOR_UPLINK`, `TEST_UPLINK_ROUND_DELAY` | `rbk_test` live uplink (lobby API URL, upload token) |
 | `GDXSV_TEST_START_REPLAY` | online: a file name; once the file appears, the replay whose path it holds (`four_screen <path>`: on four screens) starts as from the menu and the replay browser, or is refused (logged) where the menu would not open (`gdxsv_tests` O7, O8) |
 
 ## Build options (CMake)

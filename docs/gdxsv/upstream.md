@@ -25,7 +25,7 @@ upstream ([flyinghead/flycast](https://github.com/flyinghead/flycast)
 | `core/gdxsv/` | all gdxsv features: lobby, rollback, replay, spectating, patches, UI; textures of the translation |
 | `gdxsv_patch/` | SH4 network payload of the game (`build.sh`, `abi.py` -> `gdxsv_patch_abi.h`, `gdxsv_patch.inc`); the guest code of the replay god's eye view (`build_camera.sh` -> `gdxsv_camera_blob.inc`) |
 | `gdxsv_langmod/` | translation sources (`translation.csv`, the PSD of the English person mark) and their generators; the other translated images come from the texture pack |
-| `core/deps/protobuf-3.13.0/` | protobuf runtime (`gdxsv.pb.cc`) |
+| `core/deps/protobuf-3.13.0/` | protobuf runtime (`gdxsv.pb.cc`, `gdxsv_replay.pb.cc`) |
 | `core/hw/mem/vram_protect.cpp/.h` | VRAM protection with owners (texture cache, memwatch, write tracker) and the VRAM write tracker |
 | `core/hw/pvr/render_snapshot.cpp/.h` | render snapshots: threaded rendering renders each frame from a copy of VRAM, palette and fog table |
 | `core/ui/render_thread.cpp/.h` | render thread: while the game runs with threaded rendering, frames are rendered and presented there and the main thread only handles window events |
@@ -39,7 +39,7 @@ upstream ([flyinghead/flycast](https://github.com/flyinghead/flycast)
 
 | Path | Change |
 |---|---|
-| `core/deps/ggpo/` | relays (peers and relay servers), dual-stack (IPv4 and IPv6) sockets, timesync skips replayed in rollbacks, size checks on received packets; sockets read and relayed packets forwarded on a network thread (`Udp::StartNetThread`, `Peer2PeerBackend::TryForward`), so a rollback does not stop them; quality reports (pings) answered and their replies timed there too (`Peer2PeerBackend::OnReceived`), and with `GGPO_NETWORK_DELAY` set, delayed sends leave when due (`Peer2PeerBackend::PumpSendQueues`, every 1 ms); other received packets queued for the game thread; ICMP errors no longer fail `recvfrom` on Windows (`SIO_UDP_CONNRESET`, `SIO_UDP_NETRESET` off in `CreateSocket`); a received packet whose `OnMsg` threw is dropped, not handled again on every poll (`Udp::OnLoopPoll`); a `GGPOException` on the network thread is logged (`Udp::NetThreadLoop`); `ggpo_set_disconnect_without_rollback` honors `allow` |
+| `core/deps/ggpo/` | relays (peers and relay servers), dual-stack (IPv4 and IPv6) sockets, timesync skips replayed in rollbacks, size checks on received packets; sockets read and relayed packets forwarded on a network thread (`Udp::StartNetThread`, `Peer2PeerBackend::TryForward`), so a rollback does not stop them; quality reports (pings) answered and their replies timed there too (`Peer2PeerBackend::OnReceived`), and with `GGPO_NETWORK_DELAY` set, delayed sends leave when due (`Peer2PeerBackend::PumpSendQueues`, every 1 ms); other received packets queued for the game thread; ICMP errors no longer fail `recvfrom` on Windows (`SIO_UDP_CONNRESET`, `SIO_UDP_NETRESET` off in `CreateSocket`); a received packet whose `OnMsg` threw is dropped, not handled again on every poll (`Udp::OnLoopPoll`); a `GGPOException` on the network thread is logged (`Udp::NetThreadLoop`); `ggpo_set_disconnect_without_rollback` honors `allow`; magic and sync numbers from `std::random_device`; messages other than sync dropped until the peer is synchronized; a quality reply timed only if it returns one of the last two pings sent; inputs out of frame sequence or a peer frame more than an input queue ahead dropped, not asserted; a packet queues no more input events than the event and remote input queues hold, the rest is sent again (`UdpProtocol::OnInput`, `QueueEvent`, `SetInputQueueRoom`, `Sync::GetInputQueueRoom`, `Peer2PeerBackend::DoPoll`); `GGPOPlatform::GetConfigInt`/`GetConfigBool` read through `gdxsv_test_env` (ignored in release builds) |
 | `core/deps/implot/` | ImPlot 0.18 WIP (upstream: 0.17) |
 
 ## Changed upstream files
@@ -62,7 +62,7 @@ Hooks into `core/gdxsv` (`gdxsv_emu_*` in `gdxsv_emu_hooks.h`) unless stated.
 | Frame pacing | `core/ui/mainui.cpp` (hooks into `core/gdxsv/gdxsv_frame_limiter.cpp`), `core/cfg/option.cpp/.h` | `FixedFrequency` limiter with precise sleep and a replay trim; context recreated when `DupeFrames` changes; `LimitFPS` an option, not a constant |
 | Audio | `core/audio/audiostream.cpp/.h` (hooks into `core/gdxsv/gdxsv_audio.cpp`), `audiobackend_coreaudio.cpp`, `audiobackend_directsound.cpp`, `audiobackend_sdl2.cpp`, `core/hw/aica/sgc_if.cpp` | rate control for replay and spectating (backends report their queue level); per-instance volume (four-screen replay) and fade; a muted replay seek or rollback rerun steps the channels without mixing |
 | Input | `core/input/gamepad_device.cpp/.h`, `core/sdl/sdl.cpp/.h` | XInput / DirectInput switches; opposite directions cancel for the game; mapped Fast-forward uses gdxsv playback speed during replays |
-| Crash reports | `core/oslib/oslib.cpp/.h` | own crash list file; gdxsv log, tags and `emu.cfg` attached to a report; four-screen replay guests do not upload; the upload leaves the HTTP client initialized |
+| Crash reports | `core/oslib/oslib.cpp/.h` | own crash list file; gdxsv log, tags and a copy of `emu.cfg` without `loginkey` attached to a report; the setting text lists what a report contains; four-screen replay guests do not upload; the upload leaves the HTTP client initialized |
 | Window | `core/sdl/sdl.cpp`, `core/wsi/sdl.cpp`, `core/rend/dx11/dx11context.cpp`, `core/wsi/switcher.cpp`, `core/linux-dist/main.cpp` | headless (no graphics API), borderless, hidden rendering guests, window position for several instances, four-screen grid; frames duplicated on a monitor over 60 Hz only with `DupeFrames` (OpenGL, DirectX 11) |
 | Video routing | `core/wsi/switcher.cpp`, `core/rend/vulkan/vulkan_context.cpp`, `core/rend/gles/gldraw.cpp`, `core/rend/dx11/dx11_renderer.cpp`, `core/windows/winmain.cpp`, `shell/apple/emulator-osx/emulator-osx/osx-main.mm` | Spout / Syphon sender names; the unified replay scales the final host image before UI drawing, receives guest video in gdxsv, and releases receivers before graphics shutdown |
 | Config | `core/cfg/cfg.cpp` | a new `emu.cfg` gets the gdxsv defaults |
@@ -70,7 +70,7 @@ Hooks into `core/gdxsv` (`gdxsv_emu_*` in `gdxsv_emu_hooks.h`) unless stated.
 | Process exit | `core/windows/winmain.cpp`, `core/linux-dist/main.cpp` | exit code set by gdxsv (`gdxsv_exit_code`); Windows: breakpad include path under MSVC |
 | macOS application launch | `shell/apple/emulator-osx/emulator-osx/SDLApplicationDelegate.mm` | `CustomApplicationMain` calls `gdxsv_emu_app_init` before AppKit initialization and skips foreground activation so hidden guests do not take keyboard focus |
 | Network | `core/network/miniupnp.cpp/.h` | UPnP mapping details |
-| HTTP | `core/oslib/http_client.cpp/.h`, `shell/apple/common/http_client.mm` | thread-local URL buffers on Windows (concurrent requests mixed hosts); Apple: GET uses the asynchronous NSURLSession API (download progress), callbacks off the main thread |
+| HTTP | `core/oslib/http_client.cpp/.h`, `shell/apple/common/http_client.mm`, `shell/uwp/http_client.cpp`, `shell/android-studio/flycast/src/main/jni/src/http_client.h` | thread-local URL buffers on Windows (concurrent requests mixed hosts); Apple: GET uses the asynchronous NSURLSession API (download progress), callbacks off the main thread; GET takes optional `http::Limits` (size cap and read timeout; UWP and Android check the size after the read) for gdxsv downloads |
 | Texture upload | `core/rend/gles/gltex.cpp`, `core/rend/gles/gles.h`, `core/rend/dx9/d3d_texture.cpp` | upstream bug fix, in its own commit for upstream: OpenGL 4.2+ and DirectX 9 kept a texture's GPU storage for an upload of another size or format, so after a larger custom texture the rest of it stayed on screen; they allocate it again, as DirectX 11 and Vulkan do |
 | Textures | `core/rend/CustomTexture.cpp` | text drawn from the embedded font, embedded and downloaded texture packs for the game (`T13306M`); its glyph-cell textures drawn from the embedded font |
 | Logs | `core/log/LogManager.cpp`, `core/log/InMemoryListener.h`, `core/profiler/fc_profiler.h` | one log file per instance; 100 lines kept in memory (was 20); a missing include |
@@ -195,6 +195,8 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/log/InMemoryListener.h` |  | upstream 20; the log goes into rollback reports |
 | `core/log/LogManager.cpp` |  | include `gdxsv/gdxsv_multi_pov.h` |
 | `core/log/LogManager.cpp` | `LogManager::UpdateConfig` | `gdxsv_multi_pov_log_file_name` |
+| `core/lua/lua.cpp` |  | include `gdxsv/gdxsv_emu_hooks.h` |
+| `core/lua/lua.cpp` | `init` | no Lua scripts in release builds |
 | `core/lua/lua.cpp` | `luaRegister` | these stop the emulator, so they run on the UI thread. |
 | `core/network/ggpo.cpp` |  | pages restored by load_game_state |
 | `core/network/ggpo.cpp` |  | skip frames, rollback seek and extra input of the gdxsv session |
@@ -220,7 +222,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/network/ggpo.cpp` | `save_game_state` | with hot pages |
 | `core/network/ggpo.cpp` | `free_buffer` | during a rollback the freed state is one of the frames about to be re-simulated (frame > lastSavedFrame), whose skip count is still needed by advance_frame. |
 | `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_session_start`, `gdxsv_ggpo_state` |
-| `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_state` |
+| `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_state`, `gdxsv_test_env` |
 | `core/network/ggpo.cpp` | `startSession` | `gdxsv_ggpo_frame_delay` |
 | `core/network/ggpo.cpp` | `stopSession` | free the reused save state buffers |
 | `core/network/ggpo.cpp` | `getInput` | `gdxsv_ggpo_state` |
@@ -256,14 +258,23 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/nullDC.cpp` | `dc_savestateAllowed` | `gdxsv_is_savestate_allowed` |
 | `core/nullDC.cpp` | `dc_savestate` | `gdxsv_emu_savestate`, which can refuse the save |
 | `core/nullDC.cpp` | `dc_loadstate` | `gdxsv_emu_loadstate` |
+| `core/oslib/http_client.cpp` |  | limits |
 | `core/oslib/http_client.cpp` | `crackUrl` | thread_local, concurrent requests (update check, texture pack, boxart...) swapped hosts/paths |
+| `core/oslib/http_client.cpp` | `connect` | limits |
+| `core/oslib/http_client.cpp` | `get` | read timeout |
 | `core/oslib/http_client.cpp` | `get` | return the HTTP status, not always 200 |
+| `core/oslib/http_client.cpp` | `get` | size limit |
 | `core/oslib/http_client.cpp` | `get` | HTTP status |
+| `core/oslib/http_client.cpp` | `receiveData` | size limit |
+| `core/oslib/http_client.cpp` | `makeCurlEasy` | limits |
+| `core/oslib/http_client.cpp` | `get` | size limit and read timeout |
+| `core/oslib/http_client.h` |  | bounds for content from an untrusted server. |
 | `core/oslib/i18n.cpp` | `reloadLanguage` | `dictMgr->add_directory("i18n-gdxsv");` |
 | `core/oslib/oslib.cpp` | `os_UpdateInputState` | include `gdxsv/gdxsv_emu_hooks.h` |
 | `core/oslib/oslib.cpp` | `registerCrash` | `gdxsv_crash_append_log` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_is_multi_pov_guest` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_crash_append_tag` |
+| `core/oslib/oslib.cpp` | `uploadCrashes` | `emu.cfg` attached as the copy `gdxsv_crash_config_copy` writes, removed after the upload |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | no `http::term()`: it ran on its own thread at start and closed the shared WinINet handle under the boxart scraper, which never initializes again |
 | `core/profiler/fc_profiler.h` |  | memset; no longer included through implot 0.18 |
 | `core/rec-ARM/rec_arm.cpp` | `Arm32Assembler::compileOp` | round the product before the add (no fused multiply-add) |
@@ -399,6 +410,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/ui/settings.cpp` |  | include `gdxsv/gdxsv_emu_hooks.h` |
 | `core/ui/settings.cpp` | `gui_settings_advanced` | always on (gdxsv_emu_settings_loaded) |
 | `core/ui/settings.cpp` | `gui_settings_advanced` | `gdxsv_emu_settings_advanced` |
+| `core/ui/settings.cpp` | `gui_settings_advanced` | "Automatically Report Crashes" help text lists what a gdxsv crash report contains |
 | `core/ui/settings.cpp` | `gui_display_settings` | `Gdxsv`, `gdxsv_emu_settings_gdxsv_tab` |
 | `core/ui/settings_controls.cpp` | `gui_settings_controls` | XInput and DirectInput switches |
 | `core/ui/settings_general.cpp` |  | include `gdxsv/gdxsv_emu_hooks.h` |
@@ -426,6 +438,8 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/wsi/switcher.cpp` |  | include `gdxsv/gdxsv_null_imgui_driver.h` |
 | `core/wsi/switcher.cpp` | `initRenderApi` | `gdxsv_headless`, `GdxsvNullImGuiDriver` |
 | `core/wsi/switcher.cpp` | `termRenderApi` | `gdxsv_headless`, `gdxsv_video_term` |
+| `shell/android-studio/flycast/src/main/jni/src/http_client.h` |  | limits |
+| `shell/android-studio/flycast/src/main/jni/src/http_client.h` |  | size limit, checked after the read |
 | `shell/apple/common/http_client.mm` |  | delegate of the asynchronous NSURLSession request in http::get |
 | `shell/apple/common/http_client.mm` | `get` | callbacks run independently of the main thread so shutdown can wait for HTTP workers. |
 | `shell/apple/common/http_client.mm` | `get` | content is complete; release the session and its retained callback results. |
@@ -435,4 +449,6 @@ every spot is marked and the list is current (`--write` updates it).
 | `shell/apple/emulator-osx/emulator-osx/osx-main.mm` | `os_RunInstance` | include `gdxsv/gdxsv_video_hooks.h` |
 | `shell/apple/emulator-osx/emulator-osx/osx-main.mm` | `os_VideoRoutingPublishFrameTexture` | `gdxsv_video_sender_name` |
 | `shell/apple/emulator-osx/emulator-osx/osx-main.mm` | `os_VideoRoutingPublishFrameTexture` | `gdxsv_video_sender_name` |
+| `shell/uwp/http_client.cpp` | `getHeaders` | limits |
+| `shell/uwp/http_client.cpp` | `get` | size limit, checked after the read |
 <!-- upstream_spots end -->

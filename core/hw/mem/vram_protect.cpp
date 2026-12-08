@@ -19,6 +19,7 @@
 #include "addrspace.h"
 #include "hw/pvr/pvr_mem.h"
 #include "stdclass.h"
+#include "gdxsv/gdxsv_emu_hooks.h"
 
 #include <array>
 #include <cstdlib>
@@ -183,7 +184,7 @@ static void restart()
 
 bool checkEnabled()
 {
-	static const bool enabled = getenv("GDXSV_VRAM_TRACK_CHECK") != nullptr;
+	static const bool enabled = gdxsv_test_env("GDXSV_VRAM_TRACK_CHECK") != nullptr;
 	return enabled;
 }
 

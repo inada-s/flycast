@@ -56,7 +56,7 @@ bool gdxsv_input_toggle_fast_forward() { return gdxsv.HookFastForward(); }
 
 void gdxsv_input_attach_test_joystick() {
 #ifdef USE_SDL
-	const char* path = getenv("GDXSV_TEST_JOYSTICK");
+	const char* path = gdxsv_test_env("GDXSV_TEST_JOYSTICK");
 	if (path == nullptr || test_joystick.joystick != nullptr) return;
 	FILE* f = fopen(path, "r");
 	if (f == nullptr) {

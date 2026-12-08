@@ -33,7 +33,7 @@ namespace http {
     	jni::env()->CallVoidMethod(HttpClient, initMid, static_cast<jstring>(juserAgent));
     }
 
-    int get(const std::string &url, std::vector<u8> &content, const Headers *reqHeaders, Headers *respHeaders)
+    int get(const std::string &url, std::vector<u8> &content, const Headers *reqHeaders, Headers *respHeaders, const Limits *limits) // gdxsv: limits
     {
         jni::String jurl(url);
         jni::ObjectArray<jni::ByteArray> contentOut(1);
@@ -72,6 +72,11 @@ namespace http {
         	jni::ObjectArray<jni::String> values = respHeaderValues[0];
         	for (size_t i = 0; i < keys.size(); i++)
         		respHeaders->emplace_back(keys[i], values[i]);
+        }
+        // gdxsv: size limit, checked after the read
+        if (limits != nullptr && limits->maxSize != 0 && limits->maxSize < content.size()) {
+        	content.clear();
+        	return 500;
         }
 
         return httpStatus;

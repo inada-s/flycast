@@ -62,7 +62,7 @@ static void getHeaders(IIterator<IKeyValuePair<String^, String^>^>^ it, Headers&
 	}
 }
 
-int get(const std::string& url, std::vector<u8>& content, const Headers *reqHeaders, Headers *respHeaders)
+int get(const std::string& url, std::vector<u8>& content, const Headers *reqHeaders, Headers *respHeaders, const Limits *limits) // gdxsv: limits
 {
 	nowide::wstackstring wurl;
 	if (!wurl.convert(url.c_str()))
@@ -114,6 +114,11 @@ int get(const std::string& url, std::vector<u8>& content, const Headers *reqHead
 			Array<u8>^ array = ref new Array<u8>(buffer->Length);
 			DataReader::FromBuffer(buffer)->ReadBytes(array);
 			content = std::vector<u8>(array->begin(), array->end());
+			// gdxsv: size limit, checked after the read
+			if (limits != nullptr && limits->maxSize != 0 && limits->maxSize < content.size()) {
+				content.clear();
+				return 500;
+			}
 		}
 		return (int)resp->StatusCode;
 	}

@@ -34,16 +34,18 @@ def match_facts(m) -> dict:
             "finished": [p.finished for p in m.peers], "errors": [p.errors[:3] for p in m.peers]}
 
 
-def saved_replays(m) -> list:
-    return [sorted(glob.glob(os.path.join(p.inst.data_dir, "replays", "*.pb"))) for p in m.peers]
+def saved_replays(m, pattern: str = "*.pb") -> list:
+    return [sorted(glob.glob(os.path.join(p.inst.data_dir, "replays", pattern))) for p in m.peers]
 
 
 def save_run(ctx, tag: str, save: bool):
     # RBK_SAVE_REPLAY: a local test match saves its replay like a lobby battle (never uploaded).
     m = match(ctx, tag, env={"RBK_SAVE_REPLAY": "1"}, config=[f"gdxsv:SaveReplay={'yes' if save else 'no'}"])
     files = saved_replays(m)
+    tmp = saved_replays(m, "*.tmp")
     checks = [{"what": "match finished on every peer", "ok": all(p.finished for p in m.peers), **match_facts(m)},
-              {"what": "every peer saved one replay", "files": files, "ok": all(len(f) == 1 for f in files)}]
+              {"what": "every peer saved one replay", "files": files, "ok": all(len(f) == 1 for f in files)},
+              {"what": "no temporary file left", "tmp": tmp, "ok": not any(tmp)}]
     return m, files, checks
 
 

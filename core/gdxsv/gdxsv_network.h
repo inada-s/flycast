@@ -9,6 +9,7 @@
 #include "types.h"
 #include "network/net_platform.h"
 #include "gdxsv_tls.h"
+#include "oslib/http_client.h"
 
 enum class P2PStatus {
 	Testing,
@@ -26,6 +27,9 @@ struct P2PFeasibility {
 	std::string upnp_result;
 	uint32_t color; // ABGR
 };
+
+constexpr size_t kGdxsvDownloadMaxSize = 30 * 1024 * 1024;
+inline const http::Limits kGdxsvDownloadLimits{kGdxsvDownloadMaxSize};
 
 std::future<P2PFeasibility> test_p2p_feasibility(int port);
 std::future<std::pair<bool, std::string>> get_public_ip_address(bool ipv6);
@@ -157,6 +161,11 @@ class UdpPingPong {
    private:
 	// Index in candidates_ of the address to use for peer_id, -1 if none answered. Needs mutex_.
 	int BestCandidate(uint8_t peer_id);
+	// Index of sender's candidate for peer_id, -1 if none. Needs mutex_.
+	int FindOrLearnCandidate(uint8_t peer_id, const sockaddr *sender, socklen_t addrlen);
+
+	static const size_t MAX_CANDIDATES = 255;
+	static const size_t MAX_LEARNED_CANDIDATES = 4;
 
 	static const uint32_t MAGIC = 2205246188;
 	static const uint8_t PING = 1;
@@ -171,6 +180,7 @@ class UdpPingPong {
 
 	struct Candidate {
 		uint8_t peer_id;
+		bool from_lobby;
 		UdpRemote remote;
 		int ping_count;
 		int pong_count;
