@@ -9,7 +9,7 @@
 #include <string>
 #include <thread>
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_http_stream.h"
 
 // Receives a live battle as the uplink sent it (see GdxsvSpectatorUplink)

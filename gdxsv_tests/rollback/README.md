@@ -20,7 +20,8 @@ python gdxsv_tests/rollback/run_suite.py --rom ... --jobs 3                  # c
   keep N well under the CPU count, or timing-sensitive cases (stalls, B1) may fail from load alone.
 - `--old-release` / `--older-release` download a release with the GitHub CLI (`gh`). Use the latest
   release and one before it. Pass `--old-exe` / `--older-exe` to use local builds instead. Without
-  them, A3, A4 and their controls are skipped.
+  them, A3, A4 and their controls are skipped. A release ignores the test variables (`docs/gdxsv/options.md`), so its
+  peers run without `GGPO_NETWORK_DELAY` and the other `rbk_test` variables.
 - The pre-battle savestate (`gdx-disc2_99.state`) is taken from `work/state` and downloaded if missing.
 - Output goes to `gdxsv_tests/rollback/out/<case>/p1..p4/` (on Windows: `flycast.log`, `data/hashlog.txt`;
   the layout per OS is in `gdxsv_tests/lib/emu.py`). Copied executables (Windows) are deleted after each
@@ -129,6 +130,10 @@ the game sends a KeyMsg1 between rounds, and a peer taking a timesync skip on it
 the stream is one peer's replay, never a mix of peers. Add `TEST_UPLINK_ROUND_DELAY=180` to make spectators wait at StartMsg for the round start
 (`StartMsg held` in their log); `--spectators 1:0,3:120` adds one that joins mid-match.
 `--spectator-extra "--config gdxsv:ReplayFourScreen=yes"` makes the spectator a four-screen host.
+`--impair "--loss 0 --jitter-ms 600"` puts `live_downlink_proxy.py` (on 127.0.0.2, so not macOS) between
+lbs and the spectators: lobby-to-spectator traffic gets 30 ms plus random jitter, `--loss` drops
+datagrams or holds stream chunks `--hold-ms`. Spectators then also fail on a battle freeze (frames
+without a sim step, from `steps.txt`) longer than the largest delay the proxy adds.
 
 ## Live autoplay
 

@@ -1,6 +1,6 @@
 #include "gdxsv_update.h"
 
-#include "gdxsv_backend_replay.h"
+#include "gdxsv_network.h"
 #include <stdclass.h>
 #include <types.h>
 #include <zip.h>

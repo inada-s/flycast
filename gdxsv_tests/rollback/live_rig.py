@@ -24,6 +24,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import live_downlink_proxy  # noqa: E402
 import rbk_lib as lib  # noqa: E402
 from lib.replayfile import Log as load_log  # noqa: E402
 
@@ -49,24 +50,24 @@ def read_det(path):
     return steps
 
 
-def start_lbs(gdxsv_exe, log_path):
+def start_lbs(gdxsv_exe, log_path, host=""):
     env = os.environ.copy()
-    env.update({"GDXSV_LOBBY_ADDR": f":{LBS_PORT}", "GDXSV_LOBBY_PUBLIC_ADDR": f"127.0.0.1:{LBS_PORT}",
-                "GDXSV_LOBBY_HTTP_ADDR": f":{LBS_HTTP_PORT}", "GDXSV_BATTLE_ADDR": ":3334", "GDXSV_RELAY_ADDR": ""})
+    env.update({"GDXSV_LOBBY_ADDR": f"{host}:{LBS_PORT}", "GDXSV_LOBBY_PUBLIC_ADDR": f"127.0.0.1:{LBS_PORT}",
+                "GDXSV_LOBBY_HTTP_ADDR": f"{host}:{LBS_HTTP_PORT}", "GDXSV_BATTLE_ADDR": ":3334", "GDXSV_RELAY_ADDR": ""})
     cwd = os.path.dirname(os.path.abspath(log_path))
     out = open(log_path, "w")
     return subprocess.Popen([gdxsv_exe, "-v=3", f"-live_test_battle=0123456:12345:{UPLINK_TOKEN}", "lbs"], cwd=cwd, env=env,
                             stdout=out, stderr=subprocess.STDOUT)
 
 
-def start_spectator(s, base, index, pov, config, exe):
+def start_spectator(s, base, index, pov, config, exe, server="127.0.0.1"):
     d = os.path.join(base, f"s{index}")
     inst = lib.emu.launch(exe, s.rom, d, headless=False, state_dir=s.state_dir, lua=LUA, config=[
         "config:aica.Volume=0",
         "gdxsv:ReplayFourScreen=no",
-        "gdxsv:server=127.0.0.1",
+        f"gdxsv:server={server}",
         "gdxsv:spectate=0123456",
-        f"gdxsv:LiveApiUrl={LIVE_API}",
+        f"gdxsv:LiveApiUrl=http://{server}:{LBS_HTTP_PORT}/lbs",
         f"gdxsv:ReplayPOV={pov}",
         "log:Verbosity=3",
         "log:LogToFile=1",
@@ -169,6 +170,23 @@ def compare_det(ref, other, name):
     return not bad
 
 
+def check_freezes(path, limit_ms, name):
+    """Longest run of frames without a battle step, past each round's first 3 s (catch-up)."""
+    rounds = {}
+    for line in open(path):
+        r, _, vblank = (int(x) for x in line.split())
+        rounds.setdefault(r, []).append(vblank)
+    longest = 0
+    for vblanks in rounds.values():
+        vblanks = [v for v in vblanks if v >= vblanks[0] + 180]
+        longest = max([longest] + [b - a for a, b in zip(vblanks, vblanks[1:])])
+    longest_ms = longest * 1000 / 59.94
+    ok = 0 < len(rounds) and longest_ms <= limit_ms
+    print(f"  {name}: longest battle freeze {longest_ms:.0f} ms, impairment delays up to {limit_ms:.0f} ms"
+          f"{'' if ok else ' FAIL'}")
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rom", required=True)
@@ -188,6 +206,8 @@ def main():
     ap.add_argument("--no-uplink", action="store_true", help="peers get no TEST_SPECTATOR_API (control: nothing to watch)")
     ap.add_argument("--peer-exe", help="exe of the 4 peers (default --exe), e.g. a release")
     ap.add_argument("--spectator-exe", help="exe of the spectators and of the reference replay play (default --exe)")
+    ap.add_argument("--impair", help="spectators reach lbs through live_downlink_proxy.py with these args ('' for its "
+                    "defaults) and fail on a battle freeze longer than its largest delay")
     a = ap.parse_args()
 
     s = lib.Settings(exe=a.exe, rom=a.rom, out=a.out, state_dir=a.state_dir)
@@ -200,7 +220,14 @@ def main():
 
     for f in glob.glob(os.path.join(a.out, f"{a.tag}_live.pb*")):
         os.remove(f)
-    lbs = start_lbs(os.path.abspath(a.gdxsv), os.path.join(a.out, f"{a.tag}_lbs.log"))
+    impair = live_downlink_proxy.ap.parse_args(a.impair.split()) if a.impair is not None else None
+    lbs = start_lbs(os.path.abspath(a.gdxsv), os.path.join(a.out, f"{a.tag}_lbs.log"),
+                    host="127.0.0.1" if impair else "")
+    proxy = None
+    if impair:
+        proxy = subprocess.Popen([sys.executable, os.path.join(lib.HERE, "live_downlink_proxy.py"),
+                                  "--http-port", str(LBS_HTTP_PORT)] + a.impair.split(),
+                                 stdout=open(os.path.join(a.out, f"{a.tag}_proxy.log"), "w"), stderr=subprocess.STDOUT)
     time.sleep(2)
 
     if not a.no_uplink:
@@ -216,7 +243,8 @@ def main():
             t0 = time.time()
             for i, (pov, delay) in enumerate(sorted(plan, key=lambda p: p[1])):
                 time.sleep(max(0, delay - (time.time() - t0)))
-                specs.append(start_spectator(s, base, i + 1, pov, spec_config, spec_exe))
+                specs.append(start_spectator(s, base, i + 1, pov, spec_config, spec_exe,
+                                             "127.0.0.2" if impair else "127.0.0.1"))
         threading.Thread(target=launch, daemon=True).start()
 
     try:
@@ -232,6 +260,8 @@ def main():
             p.kill()
         live = fetch_live(os.path.join(a.out, f"{a.tag}_live.pb"))
         lbs.terminate()
+        if proxy:
+            proxy.kill()
 
     uplinks = []
     for p in range(1, lib.N + 1):
@@ -265,6 +295,9 @@ def main():
         with open(os.path.join(d, "flycast.log"), encoding="utf-8", errors="replace") as fp:
             held = sum(1 for line in fp if "StartMsg held" in line)
         print(f"  {os.path.basename(d)}: StartMsg held for a round start {held} time(s)")
+        if impair:
+            ok &= check_freezes(os.path.join(d, "steps.txt"), live_downlink_proxy.max_delay_ms(impair),
+                                os.path.basename(d))
     print("RESULT", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

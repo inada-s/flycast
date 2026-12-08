@@ -100,8 +100,10 @@ Upstream options it changes are in [upstream.md](upstream.md).
 
 ## Environment variables
 
-Tests only; they do nothing unless set. Effects are in
-`gdxsv_tests/rollback/README.md`.
+Tests and diagnostics only; they do nothing unless set. All of them work only
+in development builds (version other than a bare `gdxsv-X.Y.Z` tag); a release
+build ignores them and logs `Test variables ignored` once. Effects are
+in `gdxsv_tests/rollback/README.md`.
 
 | Variable | Used by |
 |---|---|

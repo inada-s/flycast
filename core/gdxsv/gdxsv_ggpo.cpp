@@ -3,6 +3,7 @@
 #include "gdxsv_ggpo.h"
 
 #include "build.h"
+#include "gdxsv_emu_hooks.h"
 #include "gdxsv_ggpo_hooks.h"
 
 GdxsvGgpoState gdxsv_ggpo_state;
@@ -36,8 +37,8 @@ void StartSession(const char* sessionCode, int me, const std::vector<std::string
 	GdxsvGgpoState& s = gdxsv_ggpo_state;
 	gdxsv_ggpo_session_start();
 	s.inputBeforeAdvance = true;
-	s.testLog = getenv("GGPO_TEST_LOG") != nullptr;
-	s.testNoSkipReplay = getenv("GGPO_TEST_NO_SKIP_REPLAY") != nullptr;
+	s.testLog = gdxsv_test_env("GGPO_TEST_LOG") != nullptr;
+	s.testNoSkipReplay = gdxsv_test_env("GGPO_TEST_NO_SKIP_REPLAY") != nullptr;
 	memset(s.playerHandles, 0, sizeof(s.playerHandles));
 	s.disconnectFlags = 0;
 	s.inputBlockCount.fill(0);
@@ -104,8 +105,8 @@ void StartSession(const char* sessionCode, int me, const std::vector<std::string
 		*u.remotePlayer = s.playerHandles[i];
 	}
 
-	if (getenv("GGPO_DELAY") != nullptr) {
-		const int v = atoi(getenv("GGPO_DELAY"));
+	if (const char* delay = gdxsv_test_env("GGPO_DELAY")) {
+		const int v = atoi(delay);
 		if (0 <= v && v <= 64) {
 			config::GGPODelay.override(v);
 		}

@@ -4,13 +4,12 @@
 
 #include "gdxsv_spectate_sync.h"
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_replay_ui.h"
 #include "gdxsv_save_state.h"
 #include "gdxsv_spectator_downlink.h"
 #include "lbs_message.h"
 #include "mcs_message.h"
-#include "oslib/http_client.h"
 #include "types.h"
 
 // Mock network implementation to replay local battle log
@@ -332,6 +331,8 @@ class GdxsvBackendReplay {
 	u32 next_frames_ = 0;
 	u32 deliver_last_frame_ = 0xffffffffu;
 	int deliver_this_frame_ = 0;
+	// Live: key_msg_count_ of a game input request that found no input or hit the intake cap; -1 if none.
+	int live_unanswered_frame_ = -1;
 
 	// Local multi-instance sync, which holds several spectators on one machine
 	// to the same frame. Inactive unless gdxsv:SpectateSyncGroup is set.
@@ -368,8 +369,5 @@ class GdxsvBackendReplay {
 	u16 takeover_target_input_ = 0;
 	std::deque<u16> takeover_input_buf_;
 };
-
-constexpr size_t kGdxsvDownloadMaxSize = 30 * 1024 * 1024;
-inline const http::Limits kGdxsvDownloadLimits{kGdxsvDownloadMaxSize};
 
 bool gdxsv_read_replay_file(const char* path, proto::BattleLogFile& out);

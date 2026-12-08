@@ -2,7 +2,7 @@
 
 #include <array>
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "libs.h"
 
 namespace gdxsv_round_counters {

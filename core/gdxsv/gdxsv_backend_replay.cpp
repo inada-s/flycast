@@ -195,6 +195,7 @@ void GdxsvBackendReplay::Reset() {
 	ctrl_pause_ = false;
 	ctrl_loading_ = false;
 	ctrl_loading_wait_frames_ = 0;
+	live_unanswered_frame_ = -1;
 	save_converted_log_ = false;
 	multi_pov_host_ = false;
 	multi_pov_guest_ = false;
@@ -539,6 +540,7 @@ void GdxsvBackendReplay::RebuildKeyDisplay() const {
 void GdxsvBackendReplay::BeginLoadingHud() {
 	ctrl_loading_ = true;
 	ctrl_loading_wait_frames_ = 0;
+	live_unanswered_frame_ = -1;
 }
 
 // Restore MS-selection roles after loading another round's savestate.
@@ -2186,6 +2188,9 @@ u32 GdxsvBackendReplay::OnSockRead(u32 addr, u32 size) {
 	}
 
 	if (gdxsv_multi_pov_audio_input_pending() && recv_buf_.empty()) DeliverKeyMsgBatch();
+	// key_msg_count_ moves on a seek or state load, which drops the request.
+	if (live_unanswered_frame_ == key_msg_count_ && recv_buf_.empty() && key_msg_count_ < log_file_.inputs_size())
+		DeliverKeyMsgBatch();
 
 	int n = std::min<int>(recv_buf_.size(), size);
 	for (int i = 0; i < n; ++i) {
@@ -2622,7 +2627,10 @@ void GdxsvBackendReplay::ProcessLbsMessage() {
 void GdxsvBackendReplay::DeliverKeyMsgBatch() {
 	// At the live edge, wait for confirmed input. A neutral batch would make
 	// the game simulate an unrecorded frame and permanently desync playback.
+	// The game asks once and then only again on its ForceMsg timer (~1 s), so
+	// OnSockRead answers the unanswered request as soon as the input lands.
 	if (live_mode_ && !takeover_ && log_file_.inputs_size() <= key_msg_count_) {
+		live_unanswered_frame_ = key_msg_count_;
 		return;
 	}
 
@@ -2643,6 +2651,7 @@ void GdxsvBackendReplay::DeliverKeyMsgBatch() {
 		const int64_t behind = static_cast<int64_t>(log_file_.inputs_size()) - key_msg_count_;
 		const int allowance = (live_buffer_frames_ + kPacingRecoverMargin < behind) ? 2 : 1;
 		if (allowance <= deliver_this_frame_) {
+			live_unanswered_frame_ = key_msg_count_;
 			return;
 		}
 
@@ -2662,6 +2671,7 @@ void GdxsvBackendReplay::DeliverKeyMsgBatch() {
 			sync_subframe_ > 3 && IsInBriefing();
 		if (!gdxsv_multi_pov_audio_input_ready(key_msg_count_, start_msg_count_, multi_pov_seek_generation_, wait)) return;
 	}
+	live_unanswered_frame_ = -1;
 	gdxsv.maxlag_ = 0;
 
 	if (replayHashLog != nullptr && !takeover_ && key_msg_count_ < log_file_.inputs_size())

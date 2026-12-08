@@ -20,6 +20,7 @@
 #include "dirent.h"
 #include "gdxsv.h"
 #include "gdxsv_camera.h"
+#include "gdxsv_emu_hooks.h"
 #include "gdxsv_multi_pov.h"
 #include "gdxsv_multi_pov_viewer.h"
 #include "json.hpp"
@@ -2149,7 +2150,7 @@ void gdxsv_start_replay(const std::string& replay_file, int pov, bool four_scree
 }
 
 void gdxsv_test_start_replay_tick() {
-	static const char* trigger = getenv("GDXSV_TEST_START_REPLAY");
+	static const char* trigger = gdxsv_test_env("GDXSV_TEST_START_REPLAY");
 	if (trigger == nullptr || !gdxsv.IsOnline()) return;
 	FILE* f = std::fopen(trigger, "r");
 	if (f == nullptr) return;

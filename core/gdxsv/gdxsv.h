@@ -5,7 +5,7 @@
 #include <mutex>
 #include <string>
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_backend_replay.h"
 #include "gdxsv_backend_rollback.h"
 #include "gdxsv_backend_tcp.h"
@@ -99,6 +99,7 @@ class Gdxsv {
 	void WriteWarningSoundVolume();
 	bool WidescreenSitesKnown();
 	void HoldLobbyMessage(const LbsMessage& lbs_msg);
+	bool LobbyHeldFull();
 
 	NetMode netmode_ = NetMode::Offline;
 	std::atomic<bool> enabled_;
@@ -121,6 +122,7 @@ class Gdxsv {
 	bool LobbyWaiting() const { return matching_entered_ || in_room_; }
 	std::mutex lobby_held_mutex_;
 	std::deque<LbsMessage> lobby_held_;
+	size_t lobby_held_bytes_ = 0;
 	// The savestate restores the original code; these are applied again on resume.
 	proto::GamePatchList lobby_patch_list_;
 	// A zero width invalidates the last applied enable state, viewport and settings.

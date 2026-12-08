@@ -1,5 +1,5 @@
 #include "gdxsv_custom_texture_update.h"
-#include "gdxsv_backend_replay.h"
+#include "gdxsv_network.h"
 #include "gdxsv_config.h"
 #include "gdxsv_update.h"
 
