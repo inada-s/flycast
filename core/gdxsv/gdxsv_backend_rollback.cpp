@@ -425,7 +425,7 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 			config::AudioBufferSize.override(2822);
 			config::DSPEnabled.override(false);
 			config::SkipFrame.override(0);
-			config::DynarecEnabled.override(config::DynarecEnabled.get());
+			config::DynarecEnabled.override(true);
 
 			std::vector<GdxsvGgpoRelayServerAddr> relay_servers;
 			for (int k = 0; k < relay_count; k++) {
