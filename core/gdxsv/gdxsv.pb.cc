@@ -14,8 +14,6 @@
 #include <google/protobuf/wire_format.h>
 // @@protoc_insertion_point(includes)
 #include <google/protobuf/port_def.inc>
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BattleLogRound_gdxsv_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BattleLogUser_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BattleMessage_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_FinMessage_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_FrameTiming_gdxsv_2eproto;
@@ -23,6 +21,8 @@ extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal:
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_GamePatchCode_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_HelloLbsMessage_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_HelloServerMessage_gdxsv_2eproto;
+extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_P2PMatchingRound_gdxsv_2eproto;
+extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_P2PMatchingUser_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_PingMessage_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_PlayerAddress_gdxsv_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_gdxsv_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_PongMessage_gdxsv_2eproto;
@@ -75,18 +75,14 @@ class GamePatchListDefaultTypeInternal {
  public:
   ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<GamePatchList> _instance;
 } _GamePatchList_default_instance_;
-class BattleLogUserDefaultTypeInternal {
+class P2PMatchingUserDefaultTypeInternal {
  public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BattleLogUser> _instance;
-} _BattleLogUser_default_instance_;
-class BattleLogRoundDefaultTypeInternal {
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<P2PMatchingUser> _instance;
+} _P2PMatchingUser_default_instance_;
+class P2PMatchingRoundDefaultTypeInternal {
  public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BattleLogRound> _instance;
-} _BattleLogRound_default_instance_;
-class BattleLogFileDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BattleLogFile> _instance;
-} _BattleLogFile_default_instance_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<P2PMatchingRound> _instance;
+} _P2PMatchingRound_default_instance_;
 class BattleMessageDefaultTypeInternal {
  public:
   ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BattleMessage> _instance;
@@ -116,52 +112,6 @@ class PacketDefaultTypeInternal {
   ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<Packet> _instance;
 } _Packet_default_instance_;
 }  // namespace proto
-static void InitDefaultsscc_info_BattleLogFile_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_BattleLogFile_default_instance_;
-    new (ptr) ::proto::BattleLogFile();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::BattleLogFile::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<4> scc_info_BattleLogFile_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 4, 0, InitDefaultsscc_info_BattleLogFile_gdxsv_2eproto}, {
-      &scc_info_GamePatch_gdxsv_2eproto.base,
-      &scc_info_BattleLogUser_gdxsv_2eproto.base,
-      &scc_info_BattleMessage_gdxsv_2eproto.base,
-      &scc_info_BattleLogRound_gdxsv_2eproto.base,}};
-
-static void InitDefaultsscc_info_BattleLogRound_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_BattleLogRound_default_instance_;
-    new (ptr) ::proto::BattleLogRound();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::BattleLogRound::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BattleLogRound_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_BattleLogRound_gdxsv_2eproto}, {}};
-
-static void InitDefaultsscc_info_BattleLogUser_gdxsv_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::proto::_BattleLogUser_default_instance_;
-    new (ptr) ::proto::BattleLogUser();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::proto::BattleLogUser::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BattleLogUser_gdxsv_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_BattleLogUser_gdxsv_2eproto}, {}};
-
 static void InitDefaultsscc_info_BattleMessage_gdxsv_2eproto() {
   GOOGLE_PROTOBUF_VERIFY_VERSION;
 
@@ -290,7 +240,7 @@ static void InitDefaultsscc_info_P2PMatching_gdxsv_2eproto() {
 
 ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<3> scc_info_P2PMatching_gdxsv_2eproto =
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 3, 0, InitDefaultsscc_info_P2PMatching_gdxsv_2eproto}, {
-      &scc_info_BattleLogUser_gdxsv_2eproto.base,
+      &scc_info_P2PMatchingUser_gdxsv_2eproto.base,
       &scc_info_PlayerAddress_gdxsv_2eproto.base,
       &scc_info_RelayServer_gdxsv_2eproto.base,}};
 
@@ -307,11 +257,39 @@ static void InitDefaultsscc_info_P2PMatchingReport_gdxsv_2eproto() {
 
 ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<5> scc_info_P2PMatchingReport_gdxsv_2eproto =
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 5, 0, InitDefaultsscc_info_P2PMatchingReport_gdxsv_2eproto}, {
-      &scc_info_BattleLogRound_gdxsv_2eproto.base,
+      &scc_info_P2PMatchingRound_gdxsv_2eproto.base,
       &scc_info_RenderSettings_gdxsv_2eproto.base,
       &scc_info_TimingStats_gdxsv_2eproto.base,
       &scc_info_RemotePeerReport_gdxsv_2eproto.base,
       &scc_info_FrameTiming_gdxsv_2eproto.base,}};
+
+static void InitDefaultsscc_info_P2PMatchingRound_gdxsv_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::proto::_P2PMatchingRound_default_instance_;
+    new (ptr) ::proto::P2PMatchingRound();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+  ::proto::P2PMatchingRound::InitAsDefaultInstance();
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_P2PMatchingRound_gdxsv_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_P2PMatchingRound_gdxsv_2eproto}, {}};
+
+static void InitDefaultsscc_info_P2PMatchingUser_gdxsv_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::proto::_P2PMatchingUser_default_instance_;
+    new (ptr) ::proto::P2PMatchingUser();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+  ::proto::P2PMatchingUser::InitAsDefaultInstance();
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_P2PMatchingUser_gdxsv_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_P2PMatchingUser_gdxsv_2eproto}, {}};
 
 static void InitDefaultsscc_info_Packet_gdxsv_2eproto() {
   GOOGLE_PROTOBUF_VERIFY_VERSION;
@@ -431,7 +409,7 @@ static void InitDefaultsscc_info_TimingStats_gdxsv_2eproto() {
 ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_TimingStats_gdxsv_2eproto =
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_TimingStats_gdxsv_2eproto}, {}};
 
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_gdxsv_2eproto[21];
+static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_gdxsv_2eproto[20];
 static const ::PROTOBUF_NAMESPACE_ID::EnumDescriptor* file_level_enum_descriptors_gdxsv_2eproto[1];
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_gdxsv_2eproto = nullptr;
 
@@ -587,50 +565,29 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_gdxsv_2eproto::offsets[] PROTO
   ~0u,  // no _weak_field_map_
   PROTOBUF_FIELD_OFFSET(::proto::GamePatchList, patches_),
   ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, _internal_metadata_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, _internal_metadata_),
   ~0u,  // no _extensions_
   ~0u,  // no _oneof_case_
   ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, user_id_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, user_name_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, pilot_name_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, game_param_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, battle_count_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, win_count_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, lose_count_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, grade_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, team_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, platform_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, user_name_sjis_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogUser, pos_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, user_id_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, user_name_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, pilot_name_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, game_param_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, battle_count_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, win_count_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, lose_count_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, grade_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, team_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, platform_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, user_name_sjis_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingUser, pos_),
   ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogRound, _internal_metadata_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingRound, _internal_metadata_),
   ~0u,  // no _extensions_
   ~0u,  // no _oneof_case_
   ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogRound, win_team_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogRound, used_ms_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, game_disk_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, gdxsv_version_deprecated_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, battle_code_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, log_file_version_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, patches_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, rule_bin_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, users_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, battle_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, inputs_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, start_msg_indexes_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, start_msg_randoms_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, round_data_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, start_at_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, end_at_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, close_reason_),
-  PROTOBUF_FIELD_OFFSET(::proto::BattleLogFile, disconnect_user_index_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingRound, win_team_),
+  PROTOBUF_FIELD_OFFSET(::proto::P2PMatchingRound, used_ms_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::proto::BattleMessage, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -702,16 +659,15 @@ static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOB
   { 126, -1, sizeof(::proto::GamePatch)},
   { 135, -1, sizeof(::proto::GamePatchCode)},
   { 144, -1, sizeof(::proto::GamePatchList)},
-  { 150, -1, sizeof(::proto::BattleLogUser)},
-  { 167, -1, sizeof(::proto::BattleLogRound)},
-  { 174, -1, sizeof(::proto::BattleLogFile)},
-  { 195, -1, sizeof(::proto::BattleMessage)},
-  { 203, -1, sizeof(::proto::PingMessage)},
-  { 210, -1, sizeof(::proto::PongMessage)},
-  { 218, -1, sizeof(::proto::HelloServerMessage)},
-  { 226, -1, sizeof(::proto::FinMessage)},
-  { 232, -1, sizeof(::proto::HelloLbsMessage)},
-  { 238, -1, sizeof(::proto::Packet)},
+  { 150, -1, sizeof(::proto::P2PMatchingUser)},
+  { 167, -1, sizeof(::proto::P2PMatchingRound)},
+  { 174, -1, sizeof(::proto::BattleMessage)},
+  { 182, -1, sizeof(::proto::PingMessage)},
+  { 189, -1, sizeof(::proto::PongMessage)},
+  { 197, -1, sizeof(::proto::HelloServerMessage)},
+  { 205, -1, sizeof(::proto::FinMessage)},
+  { 211, -1, sizeof(::proto::HelloLbsMessage)},
+  { 217, -1, sizeof(::proto::Packet)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -726,9 +682,8 @@ static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] =
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_GamePatch_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_GamePatchCode_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_GamePatchList_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_BattleLogUser_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_BattleLogRound_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_BattleLogFile_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_P2PMatchingUser_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_P2PMatchingRound_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_BattleMessage_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_PingMessage_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::proto::_PongMessage_default_instance_),
@@ -739,7 +694,7 @@ static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] =
 };
 
 const char descriptor_table_protodef_gdxsv_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
-  "\n\013gdxsv.proto\022\005proto\"\313\n\n\021P2PMatchingRepo"
+  "\n\013gdxsv.proto\022\005proto\"\315\n\n\021P2PMatchingRepo"
   "rt\022\023\n\013battle_code\030\001 \001(\t\022\022\n\nsession_id\030\002 "
   "\001(\005\022\024\n\014player_count\030\003 \001(\005\022\017\n\007peer_id\030\004 \001"
   "(\005\022\024\n\014close_reason\030\005 \001(\t\022\023\n\013frame_count\030"
@@ -748,123 +703,108 @@ const char descriptor_table_protodef_gdxsv_2eproto[] PROTOBUF_SECTION_VARIABLE(p
   "s_history\030\017 \003(\002\022\026\n\016total_timesync\030\020 \001(\005\022"
   "\033\n\023input_block_count_0\030\021 \001(\005\022\033\n\023input_bl"
   "ock_count_1\030\022 \001(\005\022\033\n\023input_block_count_2"
-  "\030\023 \001(\005\022)\n\nround_data\030\024 \003(\0132\025.proto.Battl"
-  "eLogRound\022\023\n\013input_delay\030\025 \001(\005\022%\n\006render"
-  "\030\026 \001(\0132\025.proto.RenderSettings\022+\n\017socket_"
-  "read_gap\030\027 \001(\0132\022.proto.TimingStats\022\026\n\016ro"
-  "llback_count\030\030 \001(\005\022\033\n\023rollback_depth_his"
-  "t\030\031 \003(\005\022\027\n\017rollback_max_us\030\032 \001(\005\022\027\n\017late"
-  "_frames_1_5\030\034 \001(\005\022\025\n\rlate_frames_2\030\035 \001(\005"
-  "\022\026\n\016dropped_frames\030\036 \001(\005\022-\n\014remote_peers"
-  "\030\037 \003(\0132\027.proto.RemotePeerReport\022\027\n\017relay"
-  "_forwarded\030  \001(\005\022\027\n\017timesync_frames\030! \003("
-  "\005\022/\n\023input_read_interval\030\" \001(\0132\022.proto.T"
-  "imingStats\022/\n\023input_send_interval\030# \001(\0132"
-  "\022.proto.TimingStats\022,\n\020present_interval\030"
-  "$ \001(\0132\022.proto.TimingStats\022/\n\023rollback_fr"
-  "ame_time\030( \001(\0132\022.proto.TimingStats\022(\n\014fr"
-  "ame_timing\030) \001(\0132\022.proto.FrameTiming\022\032\n\022"
-  "present_depth_hist\030* \003(\005\022\037\n\027late_present"
-  "_depth_hist\030+ \003(\005\022\032\n\022dropped_depth_hist\030"
-  ", \003(\005\022\036\n\026display_stats_presents\030- \001(\005\022!\n"
-  "\031display_composed_presents\030/ \001(\005\022\037\n\027disp"
-  "lay_late_depth_hist\0300 \003(\005\022!\n\031display_ref"
-  "resh_period_ns\0301 \001(\005\022\033\n\023cfg_rollback_bud"
-  "get\0302 \001(\002J\004\010\033\020\034J\004\010%\020(J\004\010.\020/R\rlate_frames"
-  "_1R\017rollback_budgetR\027budget_exhausted_fr"
-  "amesR\033budget_exhausted_depth_histR\027displ"
-  "ay_miss_depth_hist\"\231\002\n\013FrameTiming\022\021\n\tpe"
-  "riod_us\030\001 \001(\005\022 \n\004work\030\002 \001(\0132\022.proto.Timi"
-  "ngStats\022&\n\nqueue_wait\030\t \001(\0132\022.proto.Timi"
-  "ngStats\022*\n\016rollback_slack\030\013 \001(\0132\022.proto."
-  "TimingStatsJ\004\010\003\020\tJ\004\010\n\020\013R\rrollback_roomR\013"
-  "over_periodR\026over_period_depth_histR\014pre"
-  "sent_waitR\013render_waitR\rrollback_waitR\027p"
-  "resent_wait_elasticity\"\237\001\n\013TimingStats\022\r"
-  "\n\005count\030\001 \001(\005\022\017\n\007mean_us\030\002 \001(\005\022\016\n\006min_us"
-  "\030\003 \001(\005\022\r\n\005p1_us\030\004 \001(\005\022\r\n\005p5_us\030\005 \001(\005\022\016\n\006"
-  "p99_us\030\006 \001(\005\022\016\n\006max_us\030\007 \001(\005\022\022\n\noff_peri"
-  "od\030\010 \001(\005\022\016\n\006p50_us\030\t \001(\005\"\232\001\n\020RemotePeerR"
-  "eport\022\017\n\007peer_id\030\001 \001(\005\022\021\n\trecv_loss\030\002 \001("
-  "\005\022\021\n\tsend_loss\030\003 \001(\005\022\023\n\013ping_min_ms\030\004 \001("
-  "\005\022\026\n\016ping_median_ms\030\005 \001(\005\022\023\n\013ping_max_ms"
-  "\030\006 \001(\005\022\r\n\005route\030\007 \001(\t\"c\n\016RenderSettings\022"
-  "\032\n\022threaded_rendering\030\001 \001(\010\022\r\n\005vsync\030\002 \001"
-  "(\010\022\020\n\010renderer\030\003 \001(\005\022\024\n\014refresh_rate\030\004 \001"
-  "(\002\"\322\002\n\013P2PMatching\022\023\n\013battle_code\030\001 \001(\t\022"
-  "\022\n\nsession_id\030\002 \001(\005\022\024\n\014player_count\030\003 \001("
-  "\005\022\017\n\007peer_id\030\004 \001(\005\022\032\n\022ping_test_duration"
-  "\030\006 \001(\005\022\030\n\020is_training_game\030\007 \001(\010\022\020\n\010rule"
-  "_bin\030\010 \001(\014\022#\n\005users\030\t \003(\0132\024.proto.Battle"
-  "LogUser\022(\n\ncandidates\030\n \003(\0132\024.proto.Play"
-  "erAddress\022\"\n\006relays\030\013 \003(\0132\022.proto.RelayS"
-  "erver\022\030\n\020spectator_uplink\030\014 \001(\010\022\036\n\026spect"
-  "ator_uplink_token\030\r \001(\t\"Y\n\rPlayerAddress"
-  "\022\017\n\007user_id\030\001 \001(\t\022\017\n\007peer_id\030\002 \001(\005\022\n\n\002ip"
-  "\030\003 \001(\t\022\014\n\004port\030\004 \001(\005\022\014\n\004team\030\005 \001(\005\"S\n\013Re"
-  "layServer\022\016\n\006region\030\001 \001(\t\022\n\n\002ip\030\002 \001(\t\022\014\n"
-  "\004port\030\003 \001(\005\022\r\n\005token\030\004 \001(\004\022\013\n\003ip6\030\005 \001(\t\""
-  "e\n\tGamePatch\022\021\n\tgame_disk\030\001 \001(\t\022\014\n\004name\030"
-  "\002 \001(\t\022\022\n\nwrite_once\030\004 \001(\010\022#\n\005codes\030\n \003(\013"
-  "2\024.proto.GamePatchCode\"Q\n\rGamePatchCode\022"
-  "\014\n\004size\030\001 \001(\005\022\017\n\007address\030\002 \001(\r\022\020\n\010origin"
-  "al\030\003 \001(\r\022\017\n\007changed\030\004 \001(\r\"2\n\rGamePatchLi"
-  "st\022!\n\007patches\030\001 \003(\0132\020.proto.GamePatch\"\354\001"
-  "\n\rBattleLogUser\022\017\n\007user_id\030\001 \001(\t\022\021\n\tuser"
-  "_name\030\002 \001(\t\022\022\n\npilot_name\030\003 \001(\t\022\022\n\ngame_"
-  "param\030\004 \001(\014\022\024\n\014battle_count\030\005 \001(\005\022\021\n\twin"
-  "_count\030\006 \001(\005\022\022\n\nlose_count\030\007 \001(\005\022\r\n\005grad"
-  "e\030\010 \001(\005\022\014\n\004team\030\t \001(\005\022\020\n\010platform\030\n \001(\t\022"
-  "\026\n\016user_name_sjis\030\013 \001(\014\022\013\n\003pos\030\014 \001(\005\"3\n\016"
-  "BattleLogRound\022\020\n\010win_team\030\001 \001(\005\022\017\n\007used"
-  "_ms\030\002 \003(\005\"\300\003\n\rBattleLogFile\022\021\n\tgame_disk"
-  "\030\005 \001(\t\022 \n\030gdxsv_version_deprecated\030\002 \001(\t"
-  "\022\023\n\013battle_code\030\003 \001(\t\022\030\n\020log_file_versio"
-  "n\030\004 \001(\005\022!\n\007patches\030\007 \003(\0132\020.proto.GamePat"
-  "ch\022\020\n\010rule_bin\030\n \001(\014\022#\n\005users\030\013 \003(\0132\024.pr"
-  "oto.BattleLogUser\022)\n\013battle_data\030\014 \003(\0132\024"
-  ".proto.BattleMessage\022\016\n\006inputs\030\017 \003(\006\022\031\n\021"
-  "start_msg_indexes\030\020 \003(\005\022\031\n\021start_msg_ran"
-  "doms\030\021 \003(\004\022)\n\nround_data\030\022 \003(\0132\025.proto.B"
-  "attleLogRound\022\020\n\010start_at\030\024 \001(\003\022\016\n\006end_a"
-  "t\030\025 \001(\003\022\024\n\014close_reason\030\030 \001(\t\022\035\n\025disconn"
-  "ect_user_index\030\031 \001(\005\";\n\rBattleMessage\022\017\n"
-  "\007user_id\030\001 \001(\t\022\013\n\003seq\030\002 \001(\r\022\014\n\004body\030\003 \001("
-  "\014\"1\n\013PingMessage\022\021\n\ttimestamp\030\001 \001(\003\022\017\n\007u"
-  "ser_id\030\002 \001(\t\"F\n\013PongMessage\022\021\n\ttimestamp"
-  "\030\001 \001(\003\022\017\n\007user_id\030\002 \001(\t\022\023\n\013public_addr\030\003"
-  " \001(\t\"P\n\022HelloServerMessage\022\035\n\025session_id"
-  "_deprecated\030\001 \001(\t\022\n\n\002ok\030\002 \001(\010\022\017\n\007user_id"
-  "\030\003 \001(\t\"\034\n\nFinMessage\022\016\n\006detail\030\001 \001(\t\"\"\n\017"
-  "HelloLbsMessage\022\017\n\007user_id\030\001 \001(\t\"\216\004\n\006Pac"
-  "ket\022 \n\004type\030\001 \001(\0162\022.proto.MessageType\022\013\n"
-  "\003seq\030\002 \001(\r\022\013\n\003ack\030\003 \001(\r\022\022\n\nsession_id\030\005 "
-  "\001(\t\0224\n\021hello_server_data\030\n \001(\0132\031.proto.H"
-  "elloServerMessage\022%\n\tping_data\030\013 \001(\0132\022.p"
-  "roto.PingMessage\022%\n\tpong_data\030\014 \001(\0132\022.pr"
-  "oto.PongMessage\022)\n\013battle_data\030\r \003(\0132\024.p"
-  "roto.BattleMessage\022#\n\010fin_data\030\016 \001(\0132\021.p"
-  "roto.FinMessage\022.\n\016hello_lbs_data\030\017 \001(\0132"
-  "\026.proto.HelloLbsMessageJ\004\010\024\020\032R\031spectator"
-  "_input_push_dataR\030spectator_input_ack_da"
-  "taR\032spectator_round_event_dataR\033spectato"
-  "r_round_result_dataR\030spectator_subscribe"
-  "_dataR\"spectator_subscribe_challenge_dat"
-  "a*\200\002\n\013MessageType\022\010\n\004None\020\000\022\017\n\013HelloServ"
-  "er\020\001\022\010\n\004Ping\020\002\022\010\n\004Pong\020\003\022\n\n\006Battle\020\004\022\007\n\003"
-  "Fin\020\005\022\014\n\010HelloLbs\020\n\"\004\010\024\020\031*\026SpectatorInpu"
-  "tPushType*\025SpectatorInputAckType*\027Specta"
-  "torRoundEventType*\030SpectatorRoundResultT"
-  "ype*\026SpectatorSubscribeType*\037SpectatorSu"
-  "bscribeChallengeTypeB\rZ\013gdxsv/protob\006pro"
-  "to3"
+  "\030\023 \001(\005\022+\n\nround_data\030\024 \003(\0132\027.proto.P2PMa"
+  "tchingRound\022\023\n\013input_delay\030\025 \001(\005\022%\n\006rend"
+  "er\030\026 \001(\0132\025.proto.RenderSettings\022+\n\017socke"
+  "t_read_gap\030\027 \001(\0132\022.proto.TimingStats\022\026\n\016"
+  "rollback_count\030\030 \001(\005\022\033\n\023rollback_depth_h"
+  "ist\030\031 \003(\005\022\027\n\017rollback_max_us\030\032 \001(\005\022\027\n\017la"
+  "te_frames_1_5\030\034 \001(\005\022\025\n\rlate_frames_2\030\035 \001"
+  "(\005\022\026\n\016dropped_frames\030\036 \001(\005\022-\n\014remote_pee"
+  "rs\030\037 \003(\0132\027.proto.RemotePeerReport\022\027\n\017rel"
+  "ay_forwarded\030  \001(\005\022\027\n\017timesync_frames\030! "
+  "\003(\005\022/\n\023input_read_interval\030\" \001(\0132\022.proto"
+  ".TimingStats\022/\n\023input_send_interval\030# \001("
+  "\0132\022.proto.TimingStats\022,\n\020present_interva"
+  "l\030$ \001(\0132\022.proto.TimingStats\022/\n\023rollback_"
+  "frame_time\030( \001(\0132\022.proto.TimingStats\022(\n\014"
+  "frame_timing\030) \001(\0132\022.proto.FrameTiming\022\032"
+  "\n\022present_depth_hist\030* \003(\005\022\037\n\027late_prese"
+  "nt_depth_hist\030+ \003(\005\022\032\n\022dropped_depth_his"
+  "t\030, \003(\005\022\036\n\026display_stats_presents\030- \001(\005\022"
+  "!\n\031display_composed_presents\030/ \001(\005\022\037\n\027di"
+  "splay_late_depth_hist\0300 \003(\005\022!\n\031display_r"
+  "efresh_period_ns\0301 \001(\005\022\033\n\023cfg_rollback_b"
+  "udget\0302 \001(\002J\004\010\033\020\034J\004\010%\020(J\004\010.\020/R\rlate_fram"
+  "es_1R\017rollback_budgetR\027budget_exhausted_"
+  "framesR\033budget_exhausted_depth_histR\027dis"
+  "play_miss_depth_hist\"\231\002\n\013FrameTiming\022\021\n\t"
+  "period_us\030\001 \001(\005\022 \n\004work\030\002 \001(\0132\022.proto.Ti"
+  "mingStats\022&\n\nqueue_wait\030\t \001(\0132\022.proto.Ti"
+  "mingStats\022*\n\016rollback_slack\030\013 \001(\0132\022.prot"
+  "o.TimingStatsJ\004\010\003\020\tJ\004\010\n\020\013R\rrollback_room"
+  "R\013over_periodR\026over_period_depth_histR\014p"
+  "resent_waitR\013render_waitR\rrollback_waitR"
+  "\027present_wait_elasticity\"\237\001\n\013TimingStats"
+  "\022\r\n\005count\030\001 \001(\005\022\017\n\007mean_us\030\002 \001(\005\022\016\n\006min_"
+  "us\030\003 \001(\005\022\r\n\005p1_us\030\004 \001(\005\022\r\n\005p5_us\030\005 \001(\005\022\016"
+  "\n\006p99_us\030\006 \001(\005\022\016\n\006max_us\030\007 \001(\005\022\022\n\noff_pe"
+  "riod\030\010 \001(\005\022\016\n\006p50_us\030\t \001(\005\"\232\001\n\020RemotePee"
+  "rReport\022\017\n\007peer_id\030\001 \001(\005\022\021\n\trecv_loss\030\002 "
+  "\001(\005\022\021\n\tsend_loss\030\003 \001(\005\022\023\n\013ping_min_ms\030\004 "
+  "\001(\005\022\026\n\016ping_median_ms\030\005 \001(\005\022\023\n\013ping_max_"
+  "ms\030\006 \001(\005\022\r\n\005route\030\007 \001(\t\"c\n\016RenderSetting"
+  "s\022\032\n\022threaded_rendering\030\001 \001(\010\022\r\n\005vsync\030\002"
+  " \001(\010\022\020\n\010renderer\030\003 \001(\005\022\024\n\014refresh_rate\030\004"
+  " \001(\002\"\324\002\n\013P2PMatching\022\023\n\013battle_code\030\001 \001("
+  "\t\022\022\n\nsession_id\030\002 \001(\005\022\024\n\014player_count\030\003 "
+  "\001(\005\022\017\n\007peer_id\030\004 \001(\005\022\032\n\022ping_test_durati"
+  "on\030\006 \001(\005\022\030\n\020is_training_game\030\007 \001(\010\022\020\n\010ru"
+  "le_bin\030\010 \001(\014\022%\n\005users\030\t \003(\0132\026.proto.P2PM"
+  "atchingUser\022(\n\ncandidates\030\n \003(\0132\024.proto."
+  "PlayerAddress\022\"\n\006relays\030\013 \003(\0132\022.proto.Re"
+  "layServer\022\030\n\020spectator_uplink\030\014 \001(\010\022\036\n\026s"
+  "pectator_uplink_token\030\r \001(\t\"Y\n\rPlayerAdd"
+  "ress\022\017\n\007user_id\030\001 \001(\t\022\017\n\007peer_id\030\002 \001(\005\022\n"
+  "\n\002ip\030\003 \001(\t\022\014\n\004port\030\004 \001(\005\022\014\n\004team\030\005 \001(\005\"S"
+  "\n\013RelayServer\022\016\n\006region\030\001 \001(\t\022\n\n\002ip\030\002 \001("
+  "\t\022\014\n\004port\030\003 \001(\005\022\r\n\005token\030\004 \001(\004\022\013\n\003ip6\030\005 "
+  "\001(\t\"e\n\tGamePatch\022\021\n\tgame_disk\030\001 \001(\t\022\014\n\004n"
+  "ame\030\002 \001(\t\022\022\n\nwrite_once\030\004 \001(\010\022#\n\005codes\030\n"
+  " \003(\0132\024.proto.GamePatchCode\"Q\n\rGamePatchC"
+  "ode\022\014\n\004size\030\001 \001(\005\022\017\n\007address\030\002 \001(\r\022\020\n\010or"
+  "iginal\030\003 \001(\r\022\017\n\007changed\030\004 \001(\r\"2\n\rGamePat"
+  "chList\022!\n\007patches\030\001 \003(\0132\020.proto.GamePatc"
+  "h\"\356\001\n\017P2PMatchingUser\022\017\n\007user_id\030\001 \001(\t\022\021"
+  "\n\tuser_name\030\002 \001(\t\022\022\n\npilot_name\030\003 \001(\t\022\022\n"
+  "\ngame_param\030\004 \001(\014\022\024\n\014battle_count\030\005 \001(\005\022"
+  "\021\n\twin_count\030\006 \001(\005\022\022\n\nlose_count\030\007 \001(\005\022\r"
+  "\n\005grade\030\010 \001(\005\022\014\n\004team\030\t \001(\005\022\020\n\010platform\030"
+  "\n \001(\t\022\026\n\016user_name_sjis\030\013 \001(\014\022\013\n\003pos\030\014 \001"
+  "(\005\"5\n\020P2PMatchingRound\022\020\n\010win_team\030\001 \001(\005"
+  "\022\017\n\007used_ms\030\002 \003(\005\";\n\rBattleMessage\022\017\n\007us"
+  "er_id\030\001 \001(\t\022\013\n\003seq\030\002 \001(\r\022\014\n\004body\030\003 \001(\014\"1"
+  "\n\013PingMessage\022\021\n\ttimestamp\030\001 \001(\003\022\017\n\007user"
+  "_id\030\002 \001(\t\"F\n\013PongMessage\022\021\n\ttimestamp\030\001 "
+  "\001(\003\022\017\n\007user_id\030\002 \001(\t\022\023\n\013public_addr\030\003 \001("
+  "\t\"P\n\022HelloServerMessage\022\035\n\025session_id_de"
+  "precated\030\001 \001(\t\022\n\n\002ok\030\002 \001(\010\022\017\n\007user_id\030\003 "
+  "\001(\t\"\034\n\nFinMessage\022\016\n\006detail\030\001 \001(\t\"\"\n\017Hel"
+  "loLbsMessage\022\017\n\007user_id\030\001 \001(\t\"\216\004\n\006Packet"
+  "\022 \n\004type\030\001 \001(\0162\022.proto.MessageType\022\013\n\003se"
+  "q\030\002 \001(\r\022\013\n\003ack\030\003 \001(\r\022\022\n\nsession_id\030\005 \001(\t"
+  "\0224\n\021hello_server_data\030\n \001(\0132\031.proto.Hell"
+  "oServerMessage\022%\n\tping_data\030\013 \001(\0132\022.prot"
+  "o.PingMessage\022%\n\tpong_data\030\014 \001(\0132\022.proto"
+  ".PongMessage\022)\n\013battle_data\030\r \003(\0132\024.prot"
+  "o.BattleMessage\022#\n\010fin_data\030\016 \001(\0132\021.prot"
+  "o.FinMessage\022.\n\016hello_lbs_data\030\017 \001(\0132\026.p"
+  "roto.HelloLbsMessageJ\004\010\024\020\032R\031spectator_in"
+  "put_push_dataR\030spectator_input_ack_dataR"
+  "\032spectator_round_event_dataR\033spectator_r"
+  "ound_result_dataR\030spectator_subscribe_da"
+  "taR\"spectator_subscribe_challenge_data*\200"
+  "\002\n\013MessageType\022\010\n\004None\020\000\022\017\n\013HelloServer\020"
+  "\001\022\010\n\004Ping\020\002\022\010\n\004Pong\020\003\022\n\n\006Battle\020\004\022\007\n\003Fin"
+  "\020\005\022\014\n\010HelloLbs\020\n\"\004\010\024\020\031*\026SpectatorInputPu"
+  "shType*\025SpectatorInputAckType*\027Spectator"
+  "RoundEventType*\030SpectatorRoundResultType"
+  "*\026SpectatorSubscribeType*\037SpectatorSubsc"
+  "ribeChallengeTypeB\rZ\013gdxsv/protob\006proto3"
   ;
 static const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable*const descriptor_table_gdxsv_2eproto_deps[1] = {
 };
-static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_gdxsv_2eproto_sccs[21] = {
-  &scc_info_BattleLogFile_gdxsv_2eproto.base,
-  &scc_info_BattleLogRound_gdxsv_2eproto.base,
-  &scc_info_BattleLogUser_gdxsv_2eproto.base,
+static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_gdxsv_2eproto_sccs[20] = {
   &scc_info_BattleMessage_gdxsv_2eproto.base,
   &scc_info_FinMessage_gdxsv_2eproto.base,
   &scc_info_FrameTiming_gdxsv_2eproto.base,
@@ -875,6 +815,8 @@ static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_gdx
   &scc_info_HelloServerMessage_gdxsv_2eproto.base,
   &scc_info_P2PMatching_gdxsv_2eproto.base,
   &scc_info_P2PMatchingReport_gdxsv_2eproto.base,
+  &scc_info_P2PMatchingRound_gdxsv_2eproto.base,
+  &scc_info_P2PMatchingUser_gdxsv_2eproto.base,
   &scc_info_Packet_gdxsv_2eproto.base,
   &scc_info_PingMessage_gdxsv_2eproto.base,
   &scc_info_PlayerAddress_gdxsv_2eproto.base,
@@ -886,10 +828,10 @@ static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_gdx
 };
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_gdxsv_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_gdxsv_2eproto = {
-  false, false, descriptor_table_protodef_gdxsv_2eproto, "gdxsv.proto", 4723,
-  &descriptor_table_gdxsv_2eproto_once, descriptor_table_gdxsv_2eproto_sccs, descriptor_table_gdxsv_2eproto_deps, 21, 0,
+  false, false, descriptor_table_protodef_gdxsv_2eproto, "gdxsv.proto", 4280,
+  &descriptor_table_gdxsv_2eproto_once, descriptor_table_gdxsv_2eproto_sccs, descriptor_table_gdxsv_2eproto_deps, 20, 0,
   schemas, file_default_instances, TableStruct_gdxsv_2eproto::offsets,
-  file_level_metadata_gdxsv_2eproto, 21, file_level_enum_descriptors_gdxsv_2eproto, file_level_service_descriptors_gdxsv_2eproto,
+  file_level_metadata_gdxsv_2eproto, 20, file_level_enum_descriptors_gdxsv_2eproto, file_level_service_descriptors_gdxsv_2eproto,
 };
 
 // Force running AddDescriptors() at dynamic initialization time.
@@ -1277,7 +1219,7 @@ const char* P2PMatchingReport::_InternalParse(const char* ptr, ::PROTOBUF_NAMESP
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
-      // repeated .proto.BattleLogRound round_data = 20;
+      // repeated .proto.P2PMatchingRound round_data = 20;
       case 20:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 162)) {
           ptr -= 2;
@@ -1614,7 +1556,7 @@ failure:
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(19, this->_internal_input_block_count_2(), target);
   }
 
-  // repeated .proto.BattleLogRound round_data = 20;
+  // repeated .proto.P2PMatchingRound round_data = 20;
   for (unsigned int i = 0,
       n = static_cast<unsigned int>(this->_internal_round_data_size()); i < n; i++) {
     target = stream->EnsureSpace(target);
@@ -1837,7 +1779,7 @@ size_t P2PMatchingReport::ByteSizeLong() const {
     total_size += data_size;
   }
 
-  // repeated .proto.BattleLogRound round_data = 20;
+  // repeated .proto.P2PMatchingRound round_data = 20;
   total_size += 2UL * this->_internal_round_data_size();
   for (const auto& msg : this->round_data_) {
     total_size +=
@@ -3854,7 +3796,7 @@ const char* P2PMatching::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
-      // repeated .proto.BattleLogUser users = 9;
+      // repeated .proto.P2PMatchingUser users = 9;
       case 9:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 74)) {
           ptr -= 1;
@@ -3980,7 +3922,7 @@ failure:
         8, this->_internal_rule_bin(), target);
   }
 
-  // repeated .proto.BattleLogUser users = 9;
+  // repeated .proto.P2PMatchingUser users = 9;
   for (unsigned int i = 0,
       n = static_cast<unsigned int>(this->_internal_users_size()); i < n; i++) {
     target = stream->EnsureSpace(target);
@@ -4036,7 +3978,7 @@ size_t P2PMatching::ByteSizeLong() const {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  // repeated .proto.BattleLogUser users = 9;
+  // repeated .proto.P2PMatchingUser users = 9;
   total_size += 1UL * this->_internal_users_size();
   for (const auto& msg : this->users_) {
     total_size +=
@@ -5682,19 +5624,19 @@ void GamePatchList::InternalSwap(GamePatchList* other) {
 
 // ===================================================================
 
-void BattleLogUser::InitAsDefaultInstance() {
+void P2PMatchingUser::InitAsDefaultInstance() {
 }
-class BattleLogUser::_Internal {
+class P2PMatchingUser::_Internal {
  public:
 };
 
-BattleLogUser::BattleLogUser(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+P2PMatchingUser::P2PMatchingUser(::PROTOBUF_NAMESPACE_ID::Arena* arena)
   : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
   SharedCtor();
   RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.BattleLogUser)
+  // @@protoc_insertion_point(arena_constructor:proto.P2PMatchingUser)
 }
-BattleLogUser::BattleLogUser(const BattleLogUser& from)
+P2PMatchingUser::P2PMatchingUser(const P2PMatchingUser& from)
   : ::PROTOBUF_NAMESPACE_ID::Message() {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   user_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
@@ -5730,11 +5672,11 @@ BattleLogUser::BattleLogUser(const BattleLogUser& from)
   ::memcpy(&battle_count_, &from.battle_count_,
     static_cast<size_t>(reinterpret_cast<char*>(&pos_) -
     reinterpret_cast<char*>(&battle_count_)) + sizeof(pos_));
-  // @@protoc_insertion_point(copy_constructor:proto.BattleLogUser)
+  // @@protoc_insertion_point(copy_constructor:proto.P2PMatchingUser)
 }
 
-void BattleLogUser::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_BattleLogUser_gdxsv_2eproto.base);
+void P2PMatchingUser::SharedCtor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_P2PMatchingUser_gdxsv_2eproto.base);
   user_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   user_name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   pilot_name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
@@ -5746,13 +5688,13 @@ void BattleLogUser::SharedCtor() {
       reinterpret_cast<char*>(&battle_count_)) + sizeof(pos_));
 }
 
-BattleLogUser::~BattleLogUser() {
-  // @@protoc_insertion_point(destructor:proto.BattleLogUser)
+P2PMatchingUser::~P2PMatchingUser() {
+  // @@protoc_insertion_point(destructor:proto.P2PMatchingUser)
   SharedDtor();
   _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
-void BattleLogUser::SharedDtor() {
+void P2PMatchingUser::SharedDtor() {
   GOOGLE_DCHECK(GetArena() == nullptr);
   user_id_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   user_name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
@@ -5762,23 +5704,23 @@ void BattleLogUser::SharedDtor() {
   user_name_sjis_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 }
 
-void BattleLogUser::ArenaDtor(void* object) {
-  BattleLogUser* _this = reinterpret_cast< BattleLogUser* >(object);
+void P2PMatchingUser::ArenaDtor(void* object) {
+  P2PMatchingUser* _this = reinterpret_cast< P2PMatchingUser* >(object);
   (void)_this;
 }
-void BattleLogUser::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+void P2PMatchingUser::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
 }
-void BattleLogUser::SetCachedSize(int size) const {
+void P2PMatchingUser::SetCachedSize(int size) const {
   _cached_size_.Set(size);
 }
-const BattleLogUser& BattleLogUser::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BattleLogUser_gdxsv_2eproto.base);
+const P2PMatchingUser& P2PMatchingUser::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_P2PMatchingUser_gdxsv_2eproto.base);
   return *internal_default_instance();
 }
 
 
-void BattleLogUser::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.BattleLogUser)
+void P2PMatchingUser::Clear() {
+// @@protoc_insertion_point(message_clear_start:proto.P2PMatchingUser)
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
@@ -5795,7 +5737,7 @@ void BattleLogUser::Clear() {
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
-const char* BattleLogUser::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+const char* P2PMatchingUser::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
 #define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
   ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
   while (!ctx->Done(&ptr)) {
@@ -5808,7 +5750,7 @@ const char* BattleLogUser::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
           auto str = _internal_mutable_user_id();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.BattleLogUser.user_id"));
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.P2PMatchingUser.user_id"));
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
@@ -5817,7 +5759,7 @@ const char* BattleLogUser::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
           auto str = _internal_mutable_user_name();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.BattleLogUser.user_name"));
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.P2PMatchingUser.user_name"));
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
@@ -5826,7 +5768,7 @@ const char* BattleLogUser::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
           auto str = _internal_mutable_pilot_name();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.BattleLogUser.pilot_name"));
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.P2PMatchingUser.pilot_name"));
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
@@ -5878,7 +5820,7 @@ const char* BattleLogUser::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 82)) {
           auto str = _internal_mutable_platform();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.BattleLogUser.platform"));
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.P2PMatchingUser.platform"));
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
@@ -5919,9 +5861,9 @@ failure:
 #undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* BattleLogUser::_InternalSerialize(
+::PROTOBUF_NAMESPACE_ID::uint8* P2PMatchingUser::_InternalSerialize(
     ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.BattleLogUser)
+  // @@protoc_insertion_point(serialize_to_array_start:proto.P2PMatchingUser)
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
@@ -5930,7 +5872,7 @@ failure:
     ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
       this->_internal_user_id().data(), static_cast<int>(this->_internal_user_id().length()),
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.BattleLogUser.user_id");
+      "proto.P2PMatchingUser.user_id");
     target = stream->WriteStringMaybeAliased(
         1, this->_internal_user_id(), target);
   }
@@ -5940,7 +5882,7 @@ failure:
     ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
       this->_internal_user_name().data(), static_cast<int>(this->_internal_user_name().length()),
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.BattleLogUser.user_name");
+      "proto.P2PMatchingUser.user_name");
     target = stream->WriteStringMaybeAliased(
         2, this->_internal_user_name(), target);
   }
@@ -5950,7 +5892,7 @@ failure:
     ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
       this->_internal_pilot_name().data(), static_cast<int>(this->_internal_pilot_name().length()),
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.BattleLogUser.pilot_name");
+      "proto.P2PMatchingUser.pilot_name");
     target = stream->WriteStringMaybeAliased(
         3, this->_internal_pilot_name(), target);
   }
@@ -5996,7 +5938,7 @@ failure:
     ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
       this->_internal_platform().data(), static_cast<int>(this->_internal_platform().length()),
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.BattleLogUser.platform");
+      "proto.P2PMatchingUser.platform");
     target = stream->WriteStringMaybeAliased(
         10, this->_internal_platform(), target);
   }
@@ -6017,12 +5959,12 @@ failure:
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
   }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.BattleLogUser)
+  // @@protoc_insertion_point(serialize_to_array_end:proto.P2PMatchingUser)
   return target;
 }
 
-size_t BattleLogUser::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.BattleLogUser)
+size_t P2PMatchingUser::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:proto.P2PMatchingUser)
   size_t total_size = 0;
 
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
@@ -6122,23 +6064,23 @@ size_t BattleLogUser::ByteSizeLong() const {
   return total_size;
 }
 
-void BattleLogUser::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.BattleLogUser)
+void P2PMatchingUser::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:proto.P2PMatchingUser)
   GOOGLE_DCHECK_NE(&from, this);
-  const BattleLogUser* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BattleLogUser>(
+  const P2PMatchingUser* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<P2PMatchingUser>(
           &from);
   if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.BattleLogUser)
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.P2PMatchingUser)
     ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
   } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.BattleLogUser)
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.P2PMatchingUser)
     MergeFrom(*source);
   }
 }
 
-void BattleLogUser::MergeFrom(const BattleLogUser& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.BattleLogUser)
+void P2PMatchingUser::MergeFrom(const P2PMatchingUser& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:proto.P2PMatchingUser)
   GOOGLE_DCHECK_NE(&from, this);
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
@@ -6182,25 +6124,25 @@ void BattleLogUser::MergeFrom(const BattleLogUser& from) {
   }
 }
 
-void BattleLogUser::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.BattleLogUser)
+void P2PMatchingUser::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:proto.P2PMatchingUser)
   if (&from == this) return;
   Clear();
   MergeFrom(from);
 }
 
-void BattleLogUser::CopyFrom(const BattleLogUser& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.BattleLogUser)
+void P2PMatchingUser::CopyFrom(const P2PMatchingUser& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:proto.P2PMatchingUser)
   if (&from == this) return;
   Clear();
   MergeFrom(from);
 }
 
-bool BattleLogUser::IsInitialized() const {
+bool P2PMatchingUser::IsInitialized() const {
   return true;
 }
 
-void BattleLogUser::InternalSwap(BattleLogUser* other) {
+void P2PMatchingUser::InternalSwap(P2PMatchingUser* other) {
   using std::swap;
   _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
   user_id_.Swap(&other->user_id_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
@@ -6210,72 +6152,72 @@ void BattleLogUser::InternalSwap(BattleLogUser* other) {
   platform_.Swap(&other->platform_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
   user_name_sjis_.Swap(&other->user_name_sjis_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(BattleLogUser, pos_)
-      + sizeof(BattleLogUser::pos_)
-      - PROTOBUF_FIELD_OFFSET(BattleLogUser, battle_count_)>(
+      PROTOBUF_FIELD_OFFSET(P2PMatchingUser, pos_)
+      + sizeof(P2PMatchingUser::pos_)
+      - PROTOBUF_FIELD_OFFSET(P2PMatchingUser, battle_count_)>(
           reinterpret_cast<char*>(&battle_count_),
           reinterpret_cast<char*>(&other->battle_count_));
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata BattleLogUser::GetMetadata() const {
+::PROTOBUF_NAMESPACE_ID::Metadata P2PMatchingUser::GetMetadata() const {
   return GetMetadataStatic();
 }
 
 
 // ===================================================================
 
-void BattleLogRound::InitAsDefaultInstance() {
+void P2PMatchingRound::InitAsDefaultInstance() {
 }
-class BattleLogRound::_Internal {
+class P2PMatchingRound::_Internal {
  public:
 };
 
-BattleLogRound::BattleLogRound(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+P2PMatchingRound::P2PMatchingRound(::PROTOBUF_NAMESPACE_ID::Arena* arena)
   : ::PROTOBUF_NAMESPACE_ID::Message(arena),
   used_ms_(arena) {
   SharedCtor();
   RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.BattleLogRound)
+  // @@protoc_insertion_point(arena_constructor:proto.P2PMatchingRound)
 }
-BattleLogRound::BattleLogRound(const BattleLogRound& from)
+P2PMatchingRound::P2PMatchingRound(const P2PMatchingRound& from)
   : ::PROTOBUF_NAMESPACE_ID::Message(),
       used_ms_(from.used_ms_) {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   win_team_ = from.win_team_;
-  // @@protoc_insertion_point(copy_constructor:proto.BattleLogRound)
+  // @@protoc_insertion_point(copy_constructor:proto.P2PMatchingRound)
 }
 
-void BattleLogRound::SharedCtor() {
+void P2PMatchingRound::SharedCtor() {
   win_team_ = 0;
 }
 
-BattleLogRound::~BattleLogRound() {
-  // @@protoc_insertion_point(destructor:proto.BattleLogRound)
+P2PMatchingRound::~P2PMatchingRound() {
+  // @@protoc_insertion_point(destructor:proto.P2PMatchingRound)
   SharedDtor();
   _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
-void BattleLogRound::SharedDtor() {
+void P2PMatchingRound::SharedDtor() {
   GOOGLE_DCHECK(GetArena() == nullptr);
 }
 
-void BattleLogRound::ArenaDtor(void* object) {
-  BattleLogRound* _this = reinterpret_cast< BattleLogRound* >(object);
+void P2PMatchingRound::ArenaDtor(void* object) {
+  P2PMatchingRound* _this = reinterpret_cast< P2PMatchingRound* >(object);
   (void)_this;
 }
-void BattleLogRound::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+void P2PMatchingRound::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
 }
-void BattleLogRound::SetCachedSize(int size) const {
+void P2PMatchingRound::SetCachedSize(int size) const {
   _cached_size_.Set(size);
 }
-const BattleLogRound& BattleLogRound::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BattleLogRound_gdxsv_2eproto.base);
+const P2PMatchingRound& P2PMatchingRound::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_P2PMatchingRound_gdxsv_2eproto.base);
   return *internal_default_instance();
 }
 
 
-void BattleLogRound::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.BattleLogRound)
+void P2PMatchingRound::Clear() {
+// @@protoc_insertion_point(message_clear_start:proto.P2PMatchingRound)
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
@@ -6285,7 +6227,7 @@ void BattleLogRound::Clear() {
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
-const char* BattleLogRound::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+const char* P2PMatchingRound::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
 #define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
   ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
   while (!ctx->Done(&ptr)) {
@@ -6332,9 +6274,9 @@ failure:
 #undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* BattleLogRound::_InternalSerialize(
+::PROTOBUF_NAMESPACE_ID::uint8* P2PMatchingRound::_InternalSerialize(
     ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.BattleLogRound)
+  // @@protoc_insertion_point(serialize_to_array_start:proto.P2PMatchingRound)
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
@@ -6357,12 +6299,12 @@ failure:
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
   }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.BattleLogRound)
+  // @@protoc_insertion_point(serialize_to_array_end:proto.P2PMatchingRound)
   return target;
 }
 
-size_t BattleLogRound::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.BattleLogRound)
+size_t P2PMatchingRound::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:proto.P2PMatchingRound)
   size_t total_size = 0;
 
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
@@ -6400,23 +6342,23 @@ size_t BattleLogRound::ByteSizeLong() const {
   return total_size;
 }
 
-void BattleLogRound::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.BattleLogRound)
+void P2PMatchingRound::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:proto.P2PMatchingRound)
   GOOGLE_DCHECK_NE(&from, this);
-  const BattleLogRound* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BattleLogRound>(
+  const P2PMatchingRound* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<P2PMatchingRound>(
           &from);
   if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.BattleLogRound)
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.P2PMatchingRound)
     ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
   } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.BattleLogRound)
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.P2PMatchingRound)
     MergeFrom(*source);
   }
 }
 
-void BattleLogRound::MergeFrom(const BattleLogRound& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.BattleLogRound)
+void P2PMatchingRound::MergeFrom(const P2PMatchingRound& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:proto.P2PMatchingRound)
   GOOGLE_DCHECK_NE(&from, this);
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
@@ -6428,736 +6370,32 @@ void BattleLogRound::MergeFrom(const BattleLogRound& from) {
   }
 }
 
-void BattleLogRound::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.BattleLogRound)
+void P2PMatchingRound::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:proto.P2PMatchingRound)
   if (&from == this) return;
   Clear();
   MergeFrom(from);
 }
 
-void BattleLogRound::CopyFrom(const BattleLogRound& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.BattleLogRound)
+void P2PMatchingRound::CopyFrom(const P2PMatchingRound& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:proto.P2PMatchingRound)
   if (&from == this) return;
   Clear();
   MergeFrom(from);
 }
 
-bool BattleLogRound::IsInitialized() const {
+bool P2PMatchingRound::IsInitialized() const {
   return true;
 }
 
-void BattleLogRound::InternalSwap(BattleLogRound* other) {
+void P2PMatchingRound::InternalSwap(P2PMatchingRound* other) {
   using std::swap;
   _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
   used_ms_.InternalSwap(&other->used_ms_);
   swap(win_team_, other->win_team_);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata BattleLogRound::GetMetadata() const {
-  return GetMetadataStatic();
-}
-
-
-// ===================================================================
-
-void BattleLogFile::InitAsDefaultInstance() {
-}
-class BattleLogFile::_Internal {
- public:
-};
-
-BattleLogFile::BattleLogFile(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  patches_(arena),
-  users_(arena),
-  battle_data_(arena),
-  inputs_(arena),
-  start_msg_indexes_(arena),
-  start_msg_randoms_(arena),
-  round_data_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
-  // @@protoc_insertion_point(arena_constructor:proto.BattleLogFile)
-}
-BattleLogFile::BattleLogFile(const BattleLogFile& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      patches_(from.patches_),
-      users_(from.users_),
-      battle_data_(from.battle_data_),
-      inputs_(from.inputs_),
-      start_msg_indexes_(from.start_msg_indexes_),
-      start_msg_randoms_(from.start_msg_randoms_),
-      round_data_(from.round_data_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  gdxsv_version_deprecated_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_gdxsv_version_deprecated().empty()) {
-    gdxsv_version_deprecated_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_gdxsv_version_deprecated(),
-      GetArena());
-  }
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_battle_code().empty()) {
-    battle_code_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_battle_code(),
-      GetArena());
-  }
-  game_disk_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_game_disk().empty()) {
-    game_disk_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_game_disk(),
-      GetArena());
-  }
-  rule_bin_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_rule_bin().empty()) {
-    rule_bin_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_rule_bin(),
-      GetArena());
-  }
-  close_reason_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_close_reason().empty()) {
-    close_reason_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_close_reason(),
-      GetArena());
-  }
-  ::memcpy(&log_file_version_, &from.log_file_version_,
-    static_cast<size_t>(reinterpret_cast<char*>(&end_at_) -
-    reinterpret_cast<char*>(&log_file_version_)) + sizeof(end_at_));
-  // @@protoc_insertion_point(copy_constructor:proto.BattleLogFile)
-}
-
-void BattleLogFile::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_BattleLogFile_gdxsv_2eproto.base);
-  gdxsv_version_deprecated_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  battle_code_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  game_disk_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  rule_bin_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  close_reason_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&log_file_version_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&end_at_) -
-      reinterpret_cast<char*>(&log_file_version_)) + sizeof(end_at_));
-}
-
-BattleLogFile::~BattleLogFile() {
-  // @@protoc_insertion_point(destructor:proto.BattleLogFile)
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-void BattleLogFile::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  gdxsv_version_deprecated_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  battle_code_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  game_disk_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  rule_bin_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  close_reason_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void BattleLogFile::ArenaDtor(void* object) {
-  BattleLogFile* _this = reinterpret_cast< BattleLogFile* >(object);
-  (void)_this;
-}
-void BattleLogFile::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void BattleLogFile::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const BattleLogFile& BattleLogFile::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BattleLogFile_gdxsv_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void BattleLogFile::Clear() {
-// @@protoc_insertion_point(message_clear_start:proto.BattleLogFile)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  patches_.Clear();
-  users_.Clear();
-  battle_data_.Clear();
-  inputs_.Clear();
-  start_msg_indexes_.Clear();
-  start_msg_randoms_.Clear();
-  round_data_.Clear();
-  gdxsv_version_deprecated_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  battle_code_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  game_disk_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  rule_bin_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  close_reason_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::memset(&log_file_version_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&end_at_) -
-      reinterpret_cast<char*>(&log_file_version_)) + sizeof(end_at_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* BattleLogFile::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string gdxsv_version_deprecated = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_gdxsv_version_deprecated();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.BattleLogFile.gdxsv_version_deprecated"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string battle_code = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
-          auto str = _internal_mutable_battle_code();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.BattleLogFile.battle_code"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 log_file_version = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 32)) {
-          log_file_version_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string game_disk = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
-          auto str = _internal_mutable_game_disk();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.BattleLogFile.game_disk"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated .proto.GamePatch patches = 7;
-      case 7:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 58)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_patches(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<58>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // bytes rule_bin = 10;
-      case 10:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 82)) {
-          auto str = _internal_mutable_rule_bin();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated .proto.BattleLogUser users = 11;
-      case 11:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 90)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_users(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<90>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // repeated .proto.BattleMessage battle_data = 12;
-      case 12:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 98)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_battle_data(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<98>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // repeated fixed64 inputs = 15;
-      case 15:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 122)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedFixed64Parser(_internal_mutable_inputs(), ptr, ctx);
-          CHK_(ptr);
-        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 121) {
-          _internal_add_inputs(::PROTOBUF_NAMESPACE_ID::internal::UnalignedLoad<::PROTOBUF_NAMESPACE_ID::uint64>(ptr));
-          ptr += sizeof(::PROTOBUF_NAMESPACE_ID::uint64);
-        } else goto handle_unusual;
-        continue;
-      // repeated int32 start_msg_indexes = 16;
-      case 16:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 130)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt32Parser(_internal_mutable_start_msg_indexes(), ptr, ctx);
-          CHK_(ptr);
-        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 128) {
-          _internal_add_start_msg_indexes(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated uint64 start_msg_randoms = 17;
-      case 17:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 138)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedUInt64Parser(_internal_mutable_start_msg_randoms(), ptr, ctx);
-          CHK_(ptr);
-        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 136) {
-          _internal_add_start_msg_randoms(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated .proto.BattleLogRound round_data = 18;
-      case 18:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 146)) {
-          ptr -= 2;
-          do {
-            ptr += 2;
-            ptr = ctx->ParseMessage(_internal_add_round_data(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<146>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // int64 start_at = 20;
-      case 20:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 160)) {
-          start_at_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int64 end_at = 21;
-      case 21:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 168)) {
-          end_at_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string close_reason = 24;
-      case 24:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 194)) {
-          auto str = _internal_mutable_close_reason();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "proto.BattleLogFile.close_reason"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 disconnect_user_index = 25;
-      case 25:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 200)) {
-          disconnect_user_index_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* BattleLogFile::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:proto.BattleLogFile)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // string gdxsv_version_deprecated = 2;
-  if (this->gdxsv_version_deprecated().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_gdxsv_version_deprecated().data(), static_cast<int>(this->_internal_gdxsv_version_deprecated().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.BattleLogFile.gdxsv_version_deprecated");
-    target = stream->WriteStringMaybeAliased(
-        2, this->_internal_gdxsv_version_deprecated(), target);
-  }
-
-  // string battle_code = 3;
-  if (this->battle_code().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_battle_code().data(), static_cast<int>(this->_internal_battle_code().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.BattleLogFile.battle_code");
-    target = stream->WriteStringMaybeAliased(
-        3, this->_internal_battle_code(), target);
-  }
-
-  // int32 log_file_version = 4;
-  if (this->log_file_version() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(4, this->_internal_log_file_version(), target);
-  }
-
-  // string game_disk = 5;
-  if (this->game_disk().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_game_disk().data(), static_cast<int>(this->_internal_game_disk().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.BattleLogFile.game_disk");
-    target = stream->WriteStringMaybeAliased(
-        5, this->_internal_game_disk(), target);
-  }
-
-  // repeated .proto.GamePatch patches = 7;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_patches_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(7, this->_internal_patches(i), target, stream);
-  }
-
-  // bytes rule_bin = 10;
-  if (this->rule_bin().size() > 0) {
-    target = stream->WriteBytesMaybeAliased(
-        10, this->_internal_rule_bin(), target);
-  }
-
-  // repeated .proto.BattleLogUser users = 11;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_users_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(11, this->_internal_users(i), target, stream);
-  }
-
-  // repeated .proto.BattleMessage battle_data = 12;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_battle_data_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(12, this->_internal_battle_data(i), target, stream);
-  }
-
-  // repeated fixed64 inputs = 15;
-  if (this->_internal_inputs_size() > 0) {
-    target = stream->WriteFixedPacked(15, _internal_inputs(), target);
-  }
-
-  // repeated int32 start_msg_indexes = 16;
-  {
-    int byte_size = _start_msg_indexes_cached_byte_size_.load(std::memory_order_relaxed);
-    if (byte_size > 0) {
-      target = stream->WriteInt32Packed(
-          16, _internal_start_msg_indexes(), byte_size, target);
-    }
-  }
-
-  // repeated uint64 start_msg_randoms = 17;
-  {
-    int byte_size = _start_msg_randoms_cached_byte_size_.load(std::memory_order_relaxed);
-    if (byte_size > 0) {
-      target = stream->WriteUInt64Packed(
-          17, _internal_start_msg_randoms(), byte_size, target);
-    }
-  }
-
-  // repeated .proto.BattleLogRound round_data = 18;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_round_data_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(18, this->_internal_round_data(i), target, stream);
-  }
-
-  // int64 start_at = 20;
-  if (this->start_at() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt64ToArray(20, this->_internal_start_at(), target);
-  }
-
-  // int64 end_at = 21;
-  if (this->end_at() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt64ToArray(21, this->_internal_end_at(), target);
-  }
-
-  // string close_reason = 24;
-  if (this->close_reason().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_close_reason().data(), static_cast<int>(this->_internal_close_reason().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "proto.BattleLogFile.close_reason");
-    target = stream->WriteStringMaybeAliased(
-        24, this->_internal_close_reason(), target);
-  }
-
-  // int32 disconnect_user_index = 25;
-  if (this->disconnect_user_index() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(25, this->_internal_disconnect_user_index(), target);
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:proto.BattleLogFile)
-  return target;
-}
-
-size_t BattleLogFile::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:proto.BattleLogFile)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // repeated .proto.GamePatch patches = 7;
-  total_size += 1UL * this->_internal_patches_size();
-  for (const auto& msg : this->patches_) {
-    total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
-  }
-
-  // repeated .proto.BattleLogUser users = 11;
-  total_size += 1UL * this->_internal_users_size();
-  for (const auto& msg : this->users_) {
-    total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
-  }
-
-  // repeated .proto.BattleMessage battle_data = 12;
-  total_size += 1UL * this->_internal_battle_data_size();
-  for (const auto& msg : this->battle_data_) {
-    total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
-  }
-
-  // repeated fixed64 inputs = 15;
-  {
-    unsigned int count = static_cast<unsigned int>(this->_internal_inputs_size());
-    size_t data_size = 8UL * count;
-    if (data_size > 0) {
-      total_size += 1 +
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
-    }
-    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
-    _inputs_cached_byte_size_.store(cached_size,
-                                    std::memory_order_relaxed);
-    total_size += data_size;
-  }
-
-  // repeated int32 start_msg_indexes = 16;
-  {
-    size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      Int32Size(this->start_msg_indexes_);
-    if (data_size > 0) {
-      total_size += 2 +
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
-    }
-    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
-    _start_msg_indexes_cached_byte_size_.store(cached_size,
-                                    std::memory_order_relaxed);
-    total_size += data_size;
-  }
-
-  // repeated uint64 start_msg_randoms = 17;
-  {
-    size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      UInt64Size(this->start_msg_randoms_);
-    if (data_size > 0) {
-      total_size += 2 +
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
-    }
-    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
-    _start_msg_randoms_cached_byte_size_.store(cached_size,
-                                    std::memory_order_relaxed);
-    total_size += data_size;
-  }
-
-  // repeated .proto.BattleLogRound round_data = 18;
-  total_size += 2UL * this->_internal_round_data_size();
-  for (const auto& msg : this->round_data_) {
-    total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
-  }
-
-  // string gdxsv_version_deprecated = 2;
-  if (this->gdxsv_version_deprecated().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_gdxsv_version_deprecated());
-  }
-
-  // string battle_code = 3;
-  if (this->battle_code().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_battle_code());
-  }
-
-  // string game_disk = 5;
-  if (this->game_disk().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_game_disk());
-  }
-
-  // bytes rule_bin = 10;
-  if (this->rule_bin().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
-        this->_internal_rule_bin());
-  }
-
-  // string close_reason = 24;
-  if (this->close_reason().size() > 0) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_close_reason());
-  }
-
-  // int32 log_file_version = 4;
-  if (this->log_file_version() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_log_file_version());
-  }
-
-  // int32 disconnect_user_index = 25;
-  if (this->disconnect_user_index() != 0) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_disconnect_user_index());
-  }
-
-  // int64 start_at = 20;
-  if (this->start_at() != 0) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int64Size(
-        this->_internal_start_at());
-  }
-
-  // int64 end_at = 21;
-  if (this->end_at() != 0) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int64Size(
-        this->_internal_end_at());
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-void BattleLogFile::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:proto.BattleLogFile)
-  GOOGLE_DCHECK_NE(&from, this);
-  const BattleLogFile* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BattleLogFile>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:proto.BattleLogFile)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:proto.BattleLogFile)
-    MergeFrom(*source);
-  }
-}
-
-void BattleLogFile::MergeFrom(const BattleLogFile& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:proto.BattleLogFile)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  patches_.MergeFrom(from.patches_);
-  users_.MergeFrom(from.users_);
-  battle_data_.MergeFrom(from.battle_data_);
-  inputs_.MergeFrom(from.inputs_);
-  start_msg_indexes_.MergeFrom(from.start_msg_indexes_);
-  start_msg_randoms_.MergeFrom(from.start_msg_randoms_);
-  round_data_.MergeFrom(from.round_data_);
-  if (from.gdxsv_version_deprecated().size() > 0) {
-    _internal_set_gdxsv_version_deprecated(from._internal_gdxsv_version_deprecated());
-  }
-  if (from.battle_code().size() > 0) {
-    _internal_set_battle_code(from._internal_battle_code());
-  }
-  if (from.game_disk().size() > 0) {
-    _internal_set_game_disk(from._internal_game_disk());
-  }
-  if (from.rule_bin().size() > 0) {
-    _internal_set_rule_bin(from._internal_rule_bin());
-  }
-  if (from.close_reason().size() > 0) {
-    _internal_set_close_reason(from._internal_close_reason());
-  }
-  if (from.log_file_version() != 0) {
-    _internal_set_log_file_version(from._internal_log_file_version());
-  }
-  if (from.disconnect_user_index() != 0) {
-    _internal_set_disconnect_user_index(from._internal_disconnect_user_index());
-  }
-  if (from.start_at() != 0) {
-    _internal_set_start_at(from._internal_start_at());
-  }
-  if (from.end_at() != 0) {
-    _internal_set_end_at(from._internal_end_at());
-  }
-}
-
-void BattleLogFile::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:proto.BattleLogFile)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-void BattleLogFile::CopyFrom(const BattleLogFile& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:proto.BattleLogFile)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool BattleLogFile::IsInitialized() const {
-  return true;
-}
-
-void BattleLogFile::InternalSwap(BattleLogFile* other) {
-  using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  patches_.InternalSwap(&other->patches_);
-  users_.InternalSwap(&other->users_);
-  battle_data_.InternalSwap(&other->battle_data_);
-  inputs_.InternalSwap(&other->inputs_);
-  start_msg_indexes_.InternalSwap(&other->start_msg_indexes_);
-  start_msg_randoms_.InternalSwap(&other->start_msg_randoms_);
-  round_data_.InternalSwap(&other->round_data_);
-  gdxsv_version_deprecated_.Swap(&other->gdxsv_version_deprecated_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  battle_code_.Swap(&other->battle_code_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  game_disk_.Swap(&other->game_disk_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  rule_bin_.Swap(&other->rule_bin_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  close_reason_.Swap(&other->close_reason_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(BattleLogFile, end_at_)
-      + sizeof(BattleLogFile::end_at_)
-      - PROTOBUF_FIELD_OFFSET(BattleLogFile, log_file_version_)>(
-          reinterpret_cast<char*>(&log_file_version_),
-          reinterpret_cast<char*>(&other->log_file_version_));
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata BattleLogFile::GetMetadata() const {
+::PROTOBUF_NAMESPACE_ID::Metadata P2PMatchingRound::GetMetadata() const {
   return GetMetadataStatic();
 }
 
@@ -9203,14 +8441,11 @@ template<> PROTOBUF_NOINLINE ::proto::GamePatchCode* Arena::CreateMaybeMessage< 
 template<> PROTOBUF_NOINLINE ::proto::GamePatchList* Arena::CreateMaybeMessage< ::proto::GamePatchList >(Arena* arena) {
   return Arena::CreateMessageInternal< ::proto::GamePatchList >(arena);
 }
-template<> PROTOBUF_NOINLINE ::proto::BattleLogUser* Arena::CreateMaybeMessage< ::proto::BattleLogUser >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::BattleLogUser >(arena);
+template<> PROTOBUF_NOINLINE ::proto::P2PMatchingUser* Arena::CreateMaybeMessage< ::proto::P2PMatchingUser >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::proto::P2PMatchingUser >(arena);
 }
-template<> PROTOBUF_NOINLINE ::proto::BattleLogRound* Arena::CreateMaybeMessage< ::proto::BattleLogRound >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::BattleLogRound >(arena);
-}
-template<> PROTOBUF_NOINLINE ::proto::BattleLogFile* Arena::CreateMaybeMessage< ::proto::BattleLogFile >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::proto::BattleLogFile >(arena);
+template<> PROTOBUF_NOINLINE ::proto::P2PMatchingRound* Arena::CreateMaybeMessage< ::proto::P2PMatchingRound >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::proto::P2PMatchingRound >(arena);
 }
 template<> PROTOBUF_NOINLINE ::proto::BattleMessage* Arena::CreateMaybeMessage< ::proto::BattleMessage >(Arena* arena) {
   return Arena::CreateMessageInternal< ::proto::BattleMessage >(arena);

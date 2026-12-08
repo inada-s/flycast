@@ -41,6 +41,20 @@ static std::vector<std::string> v4_urls = {"https://api.ipify.org", "https://ipv
 
 static std::vector<std::string> v6_urls = {"https://api64.ipify.org", "https://api.seeip.org"};
 
+static std::string canonical_ip_address(const std::vector<u8> &body, int af) {
+	std::string text(body.begin(), body.end());
+	const auto first = text.find_first_not_of(" \t\r\n");
+	if (first == std::string::npos) return "";
+	const auto last = text.find_last_not_of(" \t\r\n");
+	text = text.substr(first, last - first + 1);
+
+	u8 addr[16];
+	if (inet_pton(af, text.c_str(), addr) != 1) return "";
+	char buf[INET6_ADDRSTRLEN];
+	if (inet_ntop(af, addr, buf, sizeof(buf)) == nullptr) return "";
+	return buf;
+}
+
 std::future<std::pair<bool, std::string>> get_public_ip_address(bool ipv6) {
 	// Tests point this at a local server.
 	const std::string override_url = config::loadStr("gdxsv", "PublicIpUrl", "");
@@ -64,11 +78,15 @@ std::future<std::pair<bool, std::string>> get_public_ip_address(bool ipv6) {
 			return {false, "HTTP Request failed 1: " + std::to_string(rc)};
 		}
 
-		if (ipv6 && std::count(myip.begin(), myip.end(), '.') == 3) {
-			return {false, "No IPv6 address used"};
+		const auto addr = canonical_ip_address(myip, ipv6 ? AF_INET6 : AF_INET);
+		if (addr.empty()) {
+			if (ipv6 && !canonical_ip_address(myip, AF_INET).empty()) {
+				return {false, "No IPv6 address used"};
+			}
+			return {false, "Not an IP address"};
 		}
 
-		return {true, std::string(myip.begin(), myip.end())};
+		return {true, addr};
 	});
 }
 
@@ -184,6 +202,7 @@ std::future<P2PFeasibility> test_p2p_feasibility(int port) {
 		}
 		public_addr_future.wait();
 		auto [ok, myip] = public_addr_future.get();
+		if (!ok) myip.clear();
 		if (gdxsv.NetworkTestsStopped()) return res;
 
 		// 1. Initial Check
@@ -624,13 +643,39 @@ int TcpClient::Recv(char *buf, int len) {
 
 int TcpClient::Send(const char *buf, int len) {
 	if (len == 0) return 0;
-	int n = ::send(sock_, buf, len, 0);
-	if (n < 0 && get_last_error() != L_EAGAIN && get_last_error() != L_EWOULDBLOCK) {
-		WARN_LOG(COMMON, "TCP Send failed. errno=%d", get_last_error());
-		this->Close();
+	// A stream: dropping any byte breaks every later message, so wait for room.
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+	int sent = 0;
+	while (sent < len) {
+		int n = ::send(sock_, buf + sent, len - sent, 0);
+		if (0 < n) {
+			sent += n;
+			continue;
+		}
+		if (n < 0 && get_last_error() != L_EAGAIN && get_last_error() != L_EWOULDBLOCK) {
+			WARN_LOG(COMMON, "TCP Send failed. errno=%d", get_last_error());
+			this->Close();
+			return sent;
+		}
+		const auto left = std::chrono::duration_cast<std::chrono::microseconds>(deadline - std::chrono::steady_clock::now()).count();
+		if (left <= 0) {
+			WARN_LOG(COMMON, "TCP Send timed out. %d of %d bytes sent", sent, len);
+			this->Close();
+			return sent;
+		}
+		fd_set set;
+		FD_ZERO(&set);
+		FD_SET(sock_, &set);
+		timeval tv{};
+		tv.tv_sec = static_cast<decltype(tv.tv_sec)>(left / 1000000);
+		tv.tv_usec = static_cast<decltype(tv.tv_usec)>(left % 1000000);
+		if (select((int)sock_ + 1, nullptr, &set, nullptr, &tv) < 0) {
+			WARN_LOG(COMMON, "TCP Send select failed. errno=%d", get_last_error());
+			this->Close();
+			return sent;
+		}
 	}
-	if (n < 0) return 0;
-	return n;
+	return sent;
 }
 
 u32 TcpClient::ReadableSize() const {
@@ -1006,18 +1051,9 @@ void UdpPingPong::Start(uint32_t session_id, uint8_t peer_id, int port, int dura
 					p.ping_timestamp -= network_delay;
 					memcpy(p.rtt_matrix, rtt_matrix_, sizeof(rtt_matrix_));
 
-					auto it = std::find_if(candidates_.begin(), candidates_.end(), [&recv, &sender](const Candidate &c) {
-						return c.peer_id == recv.from_peer_id && is_same_addr(sender, c.remote.net_addr());
-					});
-					if (it != candidates_.end()) {
-						SendPeerPacket(p, it->remote);
-					} else {
-						Candidate c{};
-						if (c.remote.Open(sender, addrlen)) {
-							c.peer_id = recv.from_peer_id;
-							candidates_.push_back(c);
-							SendPeerPacket(p, c.remote);
-						}
+					const int i = FindOrLearnCandidate(recv.from_peer_id, sender, addrlen);
+					if (0 <= i) {
+						SendPeerPacket(p, candidates_[i].remote);
 					}
 				}
 
@@ -1052,17 +1088,7 @@ void UdpPingPong::Start(uint32_t session_id, uint8_t peer_id, int port, int dura
 						}
 					}
 
-					// if the remote address not in candidates, add this.
-					auto it = std::find_if(candidates_.begin(), candidates_.end(), [&recv, &sender](const Candidate &c) {
-						return c.peer_id == recv.from_peer_id && is_same_addr(sender, c.remote.net_addr());
-					});
-					if (it == candidates_.end()) {
-						Candidate c{};
-						if (c.remote.Open(sender, addrlen)) {
-							c.peer_id = recv.from_peer_id;
-							candidates_.push_back(c);
-						}
-					}
+					FindOrLearnCandidate(recv.from_peer_id, sender, addrlen);
 				}
 			}
 
@@ -1172,9 +1198,34 @@ void UdpPingPong::AddCandidate(const std::string &user_id, uint8_t peer_id, cons
 	peer_to_user_[peer_id] = user_id;
 	Candidate c{};
 	c.peer_id = peer_id;
-	if (c.remote.Open(ip.c_str(), port)) {
+	c.from_lobby = true;
+	if (candidates_.size() < MAX_CANDIDATES && c.remote.Open(ip.c_str(), port)) {
 		candidates_.emplace_back(c);
 	}
+}
+
+int UdpPingPong::FindOrLearnCandidate(uint8_t peer_id, const sockaddr *sender, socklen_t addrlen) {
+	size_t learned = 0;
+	for (int i = 0; i < (int)candidates_.size(); i++) {
+		const auto &c = candidates_[i];
+		if (c.peer_id != peer_id) {
+			continue;
+		}
+		if (is_same_addr(sender, c.remote.net_addr())) {
+			return i;
+		}
+		learned += !c.from_lobby;
+	}
+	if (peer_to_user_.count(peer_id) == 0 || MAX_LEARNED_CANDIDATES <= learned || MAX_CANDIDATES <= candidates_.size()) {
+		return -1;
+	}
+	Candidate c{};
+	if (!c.remote.Open(sender, addrlen)) {
+		return -1;
+	}
+	c.peer_id = peer_id;
+	candidates_.push_back(c);
+	return (int)candidates_.size() - 1;
 }
 
 void UdpPingPong::AddRelay(const std::string &ip, const std::string &ip6, int port, uint64_t token) {

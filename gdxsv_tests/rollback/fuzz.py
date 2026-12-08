@@ -1,7 +1,7 @@
 """Malformed GGPO packets for the D1 case.
 
 Every packet carries CONST_MAGIC so it gets past the first check. SyncReply is
-left out: a random reply matching a peer's 16-bit sync nonce would be a
+left out: a random reply matching a peer's sync nonce would be a
 spoofing test, not a malformed-packet test. A peer ignores packets from
 addresses that are not its peers, so only relays reach the message checks:
 a peer forwards a relayed malformed AppData (kind 5), and the receiver drops
