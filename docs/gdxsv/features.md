@@ -134,6 +134,7 @@ does not run extra emulated frames to catch up that sound playback.
 | Update check against the releases of `inada-s/flycast`, a popup offers the new version | on start (`gdxsv:UpdateCheckUrl`) | U1: a newer release on a local release API is offered with its download | – |
 | Release build from a `gdxsv-*` tag | push a tag | the workflow itself | none |
 | CI build (macOS, Linux, Windows MinGW) | every push and PR | the workflow itself | none |
+| Crash reports attach a copy of `emu.cfg` without the login key and without lines whose value is an absolute path | always | unit: `GdxsvCrashConfigTest.*` | – |
 | Headless mode (no window, no graphics API) | `gdxsv:headless=yes` | E1; most rollback cases run headless | – |
 | Boot probe for patch checks | `gdxsv:headless_loadstate=yes`, `gdxsv:headless_probe_frames=N` | every headless case runs on it; E1: exits rc 0 after N vblanks | – |
 | Per-frame state hash log | `gdxsv:hashlog=yes` | Q1: a local rollback match logs every frame per peer, and each rollback's frames again (read by `gdxsv_tests/lib/hashlog.py`, rollback suite) | – |

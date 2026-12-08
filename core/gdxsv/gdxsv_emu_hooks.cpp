@@ -614,6 +614,17 @@ bool equals_ignore_case(const std::string& a, const char* b) {
 	return a.size() == bs.size() &&
 		   std::equal(a.begin(), a.end(), bs.begin(), [](char x, char y) { return std::tolower((u8)x) == std::tolower((u8)y); });
 }
+
+bool has_absolute_path(const std::string& value) {
+	std::stringstream items(value);
+	for (std::string item; std::getline(items, item, ';');) {
+		item = trim_ascii_space(item);
+		if (item.empty()) continue;
+		if (item[0] == '/' || item[0] == '\\' || item[0] == '~') return true;
+		if (2 < item.size() && std::isalpha((u8)item[0]) && item[1] == ':' && (item[2] == '/' || item[2] == '\\')) return true;
+	}
+	return false;
+}
 }  // namespace
 
 bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path) {
@@ -628,12 +639,13 @@ bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& 
 		const std::string t = trim_ascii_space(line);
 		if (!t.empty() && t.front() == '[' && t.back() == ']') {
 			section = trim_ascii_space(t.substr(1, t.size() - 2));
-		} else if (equals_ignore_case(section, "gdxsv")) {
-			const auto eq = t.find('=');
-			if (eq != std::string::npos && equals_ignore_case(trim_ascii_space(t.substr(0, eq)), "loginkey")) {
+		} else if (const auto eq = t.find('='); eq != std::string::npos) {
+			if (equals_ignore_case(section, "gdxsv") && equals_ignore_case(trim_ascii_space(t.substr(0, eq)), "loginkey")) {
 				const bool crlf = !line.empty() && line.back() == '\r';
 				line = trim_ascii_space(t.substr(eq + 1)).empty() ? "loginkey = " : "loginkey = ********";
 				if (crlf) line += '\r';
+			} else if (has_absolute_path(t.substr(eq + 1))) {
+				continue;
 			}
 		}
 		out << line;

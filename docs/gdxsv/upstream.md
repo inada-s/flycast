@@ -62,7 +62,7 @@ Hooks into `core/gdxsv` (`gdxsv_emu_*` in `gdxsv_emu_hooks.h`) unless stated.
 | Frame pacing | `core/ui/mainui.cpp` (hooks into `core/gdxsv/gdxsv_frame_limiter.cpp`), `core/cfg/option.cpp/.h` | `FixedFrequency` limiter with precise sleep and a replay trim; context recreated when `DupeFrames` changes; `LimitFPS` an option, not a constant |
 | Audio | `core/audio/audiostream.cpp/.h` (hooks into `core/gdxsv/gdxsv_audio.cpp`), `audiobackend_coreaudio.cpp`, `audiobackend_directsound.cpp`, `audiobackend_sdl2.cpp`, `core/hw/aica/sgc_if.cpp` | rate control for replay and spectating (backends report their queue level); per-instance volume (four-screen replay) and fade; a muted replay seek or rollback rerun steps the channels without mixing |
 | Input | `core/input/gamepad_device.cpp/.h`, `core/sdl/sdl.cpp/.h` | XInput / DirectInput switches; opposite directions cancel for the game; mapped Fast-forward uses gdxsv playback speed during replays |
-| Crash reports | `core/oslib/oslib.cpp/.h` | own crash list file; gdxsv log, tags and a copy of `emu.cfg` without `loginkey` attached to a report; the setting text lists what a report contains; four-screen replay guests do not upload; the upload leaves the HTTP client initialized |
+| Crash reports | `core/oslib/oslib.cpp/.h` | own crash list file; gdxsv log, tags and a copy of `emu.cfg` without `loginkey` and absolute paths attached to a report; the setting text lists what a report contains; four-screen replay guests do not upload; the upload leaves the HTTP client initialized |
 | Window | `core/sdl/sdl.cpp`, `core/wsi/sdl.cpp`, `core/rend/dx11/dx11context.cpp`, `core/wsi/switcher.cpp`, `core/linux-dist/main.cpp` | headless (no graphics API), borderless, hidden rendering guests, window position for several instances, four-screen grid; frames duplicated on a monitor over 60 Hz only with `DupeFrames` (OpenGL, DirectX 11) |
 | Video routing | `core/wsi/switcher.cpp`, `core/rend/vulkan/vulkan_context.cpp`, `core/rend/gles/gldraw.cpp`, `core/rend/dx11/dx11_renderer.cpp`, `core/windows/winmain.cpp`, `shell/apple/emulator-osx/emulator-osx/osx-main.mm` | Spout / Syphon sender names; the unified replay scales the final host image before UI drawing, receives guest video in gdxsv, and releases receivers before graphics shutdown |
 | Config | `core/cfg/cfg.cpp` | a new `emu.cfg` gets the gdxsv defaults |
@@ -264,7 +264,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/oslib/oslib.cpp` | `registerCrash` | `gdxsv_crash_append_log` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_is_multi_pov_guest` |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | `gdxsv_crash_append_tag` |
-| `core/oslib/oslib.cpp` | `uploadCrashes` | `emu.cfg` attached as the copy `gdxsv_crash_config_copy` writes, removed after the upload |
+| `core/oslib/oslib.cpp` | `uploadCrashes` | `emu.cfg` attached as the copy `gdxsv_crash_config_copy` writes (login key masked, absolute paths left out), removed after the upload |
 | `core/oslib/oslib.cpp` | `uploadCrashes` | no `http::term()`: it ran on its own thread at start and closed the shared WinINet handle under the boxart scraper, which never initializes again |
 | `core/profiler/fc_profiler.h` |  | memset; no longer included through implot 0.18 |
 | `core/rec-ARM/rec_arm.cpp` | `Arm32Assembler::compileOp` | round the product before the add (no fused multiply-add) |
