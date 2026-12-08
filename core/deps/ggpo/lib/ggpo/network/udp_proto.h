@@ -195,7 +195,8 @@ protected:
    int            _stats_start_time;
    int            _recv_packet_loss;
    std::atomic<int> _send_packet_loss; // gdxsv: atomic, see above
-   std::atomic<uint32> _pings_sent[2]; // gdxsv
+   std::atomic<uint32> _quality_pings[2]; // gdxsv
+   int            _quality_ping_index; // gdxsv
    int _input_queue_room; // gdxsv
 
    /*

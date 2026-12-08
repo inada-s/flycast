@@ -74,8 +74,9 @@ UdpProtocol::UdpProtocol() :
    _loss_packets = 0;
    _loss_drops = 0;
    _malformed_drops = 0;
-   _pings_sent[0] = 0; // gdxsv
-   _pings_sent[1] = 0; // gdxsv
+   _quality_pings[0] = 0; // gdxsv
+   _quality_pings[1] = 0; // gdxsv
+   _quality_ping_index = 0; // gdxsv
    _input_queue_room = INPUT_QUEUE_LENGTH; // gdxsv
    _local_connect_status = NULL; // gdxsv
 }
@@ -258,8 +259,8 @@ UdpProtocol::OnLoopPoll(void *cookie)
       if (!_state.running.last_quality_report_time || _state.running.last_quality_report_time + QUALITY_REPORT_INTERVAL < now) {
          UdpMsg *msg = new UdpMsg(UdpMsg::QualityReport);
          msg->u.quality_report.ping = GGPOPlatform::GetCurrentTimeMS();
-         _pings_sent[1] = _pings_sent[0].load(); // gdxsv
-         _pings_sent[0] = msg->u.quality_report.ping; // gdxsv
+         _quality_pings[_quality_ping_index] = msg->u.quality_report.ping; // gdxsv
+         _quality_ping_index ^= 1; // gdxsv
          msg->u.quality_report.frame_advantage = (uint8)_local_frame_advantage;
          SendMsg(msg);
          _state.running.last_quality_report_time = now;
@@ -462,7 +463,7 @@ UdpProtocol::OnReceived(UdpMsg *msg, int len)
    } else {
       // The reply to the previous report still counts: a round trip can outlast one report interval.
       const uint32 pong = msg->u.quality_reply.pong;
-      if (pong == 0 || (pong != _pings_sent[0] && pong != _pings_sent[1])) {
+      if (pong == 0 || (pong != _quality_pings[0] && pong != _quality_pings[1])) {
          return;
       }
       int rtt = int(GGPOPlatform::GetCurrentTimeMS() - msg->u.quality_reply.pong);
