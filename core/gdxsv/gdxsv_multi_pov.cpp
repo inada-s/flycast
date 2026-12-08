@@ -23,7 +23,7 @@
 #include <cstring>
 #include <thread>
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "log/LogManager.h"
 #include "types.h"
 
