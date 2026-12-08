@@ -140,5 +140,7 @@ int gdxsv_exit_code();
 // on the way out, which would mask the test's real result.
 [[noreturn]] void gdxsv_headless_exit(int code);
 
+bool gdxsv_is_release_build();
+
 // getenv for test-only variables; null in release builds.
 const char* gdxsv_test_env(const char* name);
