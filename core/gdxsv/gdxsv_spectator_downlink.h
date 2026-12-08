@@ -12,6 +12,8 @@
 #include "gdxsv_replay.pb.h"
 #include "gdxsv_http_stream.h"
 
+constexpr int kGdxsvLogFileVersion = 20261023;
+
 // Receives a live battle as the uplink sent it (see GdxsvSpectatorUplink)
 // from the lobby's live_stream API, from its first byte.
 class GdxsvSpectatorDownlink {

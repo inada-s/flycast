@@ -542,6 +542,9 @@ msgstr "4画面は利用できません"
 msgid "Failed to start replay. The replay file is corrupted or outdated."
 msgstr "リプレイを開始できませんでした。リプレイファイルが壊れているか、古い形式です。"
 
+msgid "This replay was saved by a newer version of gdxsv. Update flycast to play it."
+msgstr "このリプレイは新しいバージョンのgdxsvで保存されています。再生するにはflycastを更新してください。"
+
 msgid "Four-screen playback needs a display"
 msgstr "4画面再生にはディスプレイが必要です"
 
