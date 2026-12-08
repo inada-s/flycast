@@ -196,7 +196,7 @@ protected:
    int            _recv_packet_loss;
    std::atomic<int> _send_packet_loss; // gdxsv: atomic, see above
    std::atomic<uint32> _pings_sent[2]; // gdxsv
-   std::atomic<int> _input_queue_room; // gdxsv
+   int _input_queue_room; // gdxsv
 
    /*
     * The state machine
