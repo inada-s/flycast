@@ -7,6 +7,7 @@
 #if defined(__unix__) || defined(__APPLE__) || defined(__SWITCH__) || defined(__HAIKU__)
 
 #include "platform_linux.h"
+#include "gdxsv/gdxsv_emu_hooks.h"
 #include <time.h>
 #include <strings.h>
 #include <chrono>
@@ -21,7 +22,7 @@ uint32_t GGPOPlatform::GetCurrentTimeMS()
 
 int GGPOPlatform::GetConfigInt(const char* name)
 {
-   char *buf = getenv(name);
+   const char *buf = gdxsv_test_env(name);
    if (buf == nullptr)
       return 0;
    return atoi(buf);
@@ -29,7 +30,7 @@ int GGPOPlatform::GetConfigInt(const char* name)
 
 bool GGPOPlatform::GetConfigBool(const char* name)
 {
-	char *buf = getenv(name);
+	const char *buf = gdxsv_test_env(name);
 	if (buf == nullptr)
 		return false;
    return atoi(buf) != 0 || strcasecmp(buf, "true") == 0;

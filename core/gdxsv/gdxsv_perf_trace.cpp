@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "gdxsv_perf_trace.h"
 
+#include "gdxsv_emu_hooks.h"
+
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -85,7 +87,7 @@ void gdxsv_perf_trace_init() {
 	static bool done = false;
 	if (done) return;
 	done = true;
-	const char* path = getenv("GDXSV_PERF_TRACE");
+	const char* path = gdxsv_test_env("GDXSV_PERF_TRACE");
 	if (path == nullptr || *path == '\0') return;
 	Trace& t = trace();
 	t.file = fopen(path, "w");

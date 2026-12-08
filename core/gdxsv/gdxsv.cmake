@@ -333,6 +333,7 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/gdxsv/gdxsv_save_state.h
 		core/gdxsv/gdxsv_sleep.cpp
 		core/gdxsv/gdxsv_sleep.h
+		core/gdxsv/gdxsv_test_env.cpp
 		core/gdxsv/gdxsv_multi_pov.cpp
 		core/gdxsv/gdxsv_multi_pov_audio.cpp
 		core/gdxsv/gdxsv_multi_pov_audio.h

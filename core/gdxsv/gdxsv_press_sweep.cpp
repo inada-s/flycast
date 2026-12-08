@@ -10,6 +10,7 @@
 #include <thread>
 
 #include "emulator.h"
+#include "gdxsv_emu_hooks.h"
 #include "gdxsv_ggpo.h"
 #include "gdxsv_perf_trace.h"
 #include "input/gamepad_device.h"
@@ -36,7 +37,7 @@ bool gdxsv_press_sweep_start(int player) {
 #ifdef USE_SDL
 	static bool started = false;
 	int who, startMs, holdMs, gapMin, gapMax;
-	const char* env = getenv("GDXSV_PRESS_SWEEP");
+	const char* env = gdxsv_test_env("GDXSV_PRESS_SWEEP");
 	if (started || env == nullptr || sscanf(env, "%d,%d,%d,%d,%d", &who, &startMs, &holdMs, &gapMin, &gapMax) != 5 || who != player)
 		return false;
 	SDL_Joystick* joystick = OpenTestJoystick();

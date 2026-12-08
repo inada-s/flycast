@@ -81,5 +81,6 @@ options and changed upstream files: `docs/gdxsv/`.
 | `gdxsv_net_report_dxgi_win.cpp` | DX11 frame statistics after each Present (which Present was shown at which vsync, DWM composition) for the display misses of P2PMatchingReport |
 | `gdxsv_press_sweep.cpp/.h` | timed dpad presses on the test joystick for the input latency metric, on with env `GDXSV_PRESS_SWEEP` |
 | `gdxsv_sleep.cpp/.h` | precise sleep for the frame limiter and network threads |
+| `gdxsv_test_env.cpp` | `gdxsv_test_env`: test environment variables, ignored in release builds |
 | `gdxsv_null_imgui_driver.h` | UI driver that draws nothing (headless runs) |
 | `libs.h` | guest memory access helpers |
