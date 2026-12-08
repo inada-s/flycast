@@ -9,6 +9,8 @@
 
 #include "../ggpo_types.h"
 #include "bitvector.h"
+#include "input_queue.h" // gdxsv
+#include <random> // gdxsv
 
 static const int UDP_HEADER_SIZE = 28;     /* Size of IP + UDP headers */
 static const int NUM_SYNC_PACKETS = 5;
@@ -72,6 +74,11 @@ UdpProtocol::UdpProtocol() :
    _loss_packets = 0;
    _loss_drops = 0;
    _malformed_drops = 0;
+   _quality_pings[0] = 0; // gdxsv
+   _quality_pings[1] = 0; // gdxsv
+   _quality_ping_index = 0; // gdxsv
+   _input_queue_room = INPUT_QUEUE_LENGTH; // gdxsv
+   _local_connect_status = NULL; // gdxsv
 }
 
 UdpProtocol::~UdpProtocol()
@@ -121,7 +128,7 @@ UdpProtocol::Init(Udp *udp,
    }
 
    do {
-      _magic_number = (uint16)rand();
+      _magic_number = (uint16)std::random_device{}(); // gdxsv: differs per process and session
    } while (_magic_number == 0);
    poll.RegisterLoop(this);
 }
@@ -252,6 +259,8 @@ UdpProtocol::OnLoopPoll(void *cookie)
       if (!_state.running.last_quality_report_time || _state.running.last_quality_report_time + QUALITY_REPORT_INTERVAL < now) {
          UdpMsg *msg = new UdpMsg(UdpMsg::QualityReport);
          msg->u.quality_report.ping = GGPOPlatform::GetCurrentTimeMS();
+         _quality_pings[_quality_ping_index] = msg->u.quality_report.ping; // gdxsv
+         _quality_ping_index ^= 1; // gdxsv
          msg->u.quality_report.frame_advantage = (uint8)_local_frame_advantage;
          SendMsg(msg);
          _state.running.last_quality_report_time = now;
@@ -315,7 +324,7 @@ UdpProtocol::Disconnect()
 void
 UdpProtocol::SendSyncRequest()
 {
-   _state.sync.random = rand() & 0xFFFF;
+   _state.sync.random = std::random_device{}(); // gdxsv: differs per process and session
    UdpMsg *msg = new UdpMsg(UdpMsg::SyncRequest);
    msg->u.sync_request.random_request = _state.sync.random;
    msg->verification_size = verification.size();
@@ -442,7 +451,7 @@ UdpProtocol::OnReceived(UdpMsg *msg, int len)
       return;
    }
    if (!_udp || _peer_addr_len == 0 || msg->hdr.remote_endpoint != _queue
-       || msg->hdr.const_magic != CONST_MAGIC || msg->hdr.magic != _remote_magic_number
+       || msg->hdr.const_magic != CONST_MAGIC || _remote_magic_number == 0 || msg->hdr.magic != _remote_magic_number
        || !IsValidMsgLength(msg, len)) {
       return;
    }
@@ -452,6 +461,11 @@ UdpProtocol::OnReceived(UdpMsg *msg, int len)
       reply->u.quality_reply.packet_loss = _recv_packet_loss;
       SendMsg(reply);
    } else {
+      // The reply to the previous report still counts: a round trip can outlast one report interval.
+      const uint32 pong = msg->u.quality_reply.pong;
+      if (pong == 0 || (pong != _quality_pings[0] && pong != _quality_pings[1])) {
+         return;
+      }
       int rtt = int(GGPOPlatform::GetCurrentTimeMS() - msg->u.quality_reply.pong);
       _round_trip_time = rtt;
       _smooth_round_trip_time = _smooth_round_trip_time == 0 ? rtt : int(0.5 + 0.75 * _smooth_round_trip_time + 0.25 * rtt);
@@ -491,7 +505,7 @@ UdpProtocol::OnMsg(UdpMsg *msg, int len)
    uint16 seq = msg->hdr.sequence_number;
    if (msg->hdr.type != UdpMsg::SyncRequest &&
        msg->hdr.type != UdpMsg::SyncReply) {
-      if (msg->hdr.magic != _remote_magic_number) {
+      if (_remote_magic_number == 0 || msg->hdr.magic != _remote_magic_number) { // gdxsv: 0 = peer not synced yet
          LogMsg("recv rejecting", msg);
          return;
       }
@@ -559,6 +573,11 @@ void
 UdpProtocol::QueueEvent(const UdpProtocol::Event &evt)
 {
    LogEvent("Queuing event", evt);
+   // gdxsv: a full queue throws; OnInput stops before it fills, so only a flood of other events is dropped.
+   if (_event_queue.size() >= EVENT_QUEUE_SIZE - 1) {
+      Log("udpproto%d | event queue full, dropping event %d", _queue, evt.type);
+      return;
+   }
    _event_queue.push(evt);
 }
 
@@ -736,6 +755,29 @@ UdpProtocol::OnInput(UdpMsg *msg, int len)
        * of the network.
        */
       UdpMsg::connect_status* remote_status = msg->u.input.peer_connect_status;
+      // gdxsv: a peer's frames never go back; a packet that says so is dropped, not asserted on.
+      // A frame further ahead of every frame we know than an input queue holds is forged: kept by the MAX
+      // below, it would make every real packet look like going back.
+      int newest_known_frame = -1;
+      for (unsigned i = 0; _local_connect_status && i < UDP_MSG_MAX_PLAYERS; i++) {
+         newest_known_frame = MAX(newest_known_frame, _local_connect_status[i].last_frame);
+      }
+      for (unsigned i = 0; i < ARRAY_SIZE(_peer_connect_status); i++) {
+         if (remote_status[i].last_frame > newest_known_frame + INPUT_QUEUE_LENGTH) {
+            Log("udpproto%d | dropping input: peer %d last frame %d too far ahead", _queue, i, (int)remote_status[i].last_frame);
+            CountMalformedDrop();
+            return false;
+         }
+      }
+      for (unsigned i = 0; i < ARRAY_SIZE(_peer_connect_status); i++) {
+         if (!_peer_connect_status[i].disconnected && !remote_status[i].disconnected
+               && remote_status[i].last_frame < _peer_connect_status[i].last_frame) {
+            Log("udpproto%d | dropping input: peer %d last frame went back (%d < %d)", _queue, i,
+                (int)remote_status[i].last_frame, (int)_peer_connect_status[i].last_frame);
+            CountMalformedDrop();
+            return false;
+         }
+      }
       for (unsigned i = 0; i < ARRAY_SIZE(_peer_connect_status); i++) {
          _peer_connect_status[i].disconnected |= remote_status[i].disconnected;
          if (!_peer_connect_status[i].disconnected) ASSERT(remote_status[i].last_frame >= _peer_connect_status[i].last_frame);
@@ -747,6 +789,18 @@ UdpProtocol::OnInput(UdpMsg *msg, int len)
     * Decompress the input.
     */
    int last_received_frame_number = _last_received_input.frame;
+   // gdxsv: the remote input queue fills every frame before the first one; past its length it throws.
+   if (_last_received_input.frame < 0 && msg->u.input.num_bits && msg->u.input.start_frame >= INPUT_QUEUE_LENGTH) {
+      Log("udpproto%d | dropping input: first frame %u", _queue, msg->u.input.start_frame);
+      CountMalformedDrop();
+      return false;
+   }
+   // gdxsv: the ASSERT below throws on a packet that starts past the next frame.
+   if (_last_received_input.frame >= 0 && msg->u.input.num_bits && (int)msg->u.input.start_frame > _last_received_input.frame + 1) {
+      Log("udpproto%d | dropping input: start frame %u past frame %d", _queue, msg->u.input.start_frame, _last_received_input.frame);
+      CountMalformedDrop();
+      return false;
+   }
    if (msg->u.input.num_bits) {
       int offset = 0;
       uint8 *bits = (uint8 *)msg->u.input.bits;
@@ -764,6 +818,10 @@ UdpProtocol::OnInput(UdpMsg *msg, int len)
           */
          ASSERT(currentFrame <= (_last_received_input.frame + 1));
          bool useInputs = currentFrame == _last_received_input.frame + 1;
+         // gdxsv: room for the disconnect and resume events of this packet; the frames left are sent again.
+         if (useInputs && (_event_queue.size() >= EVENT_QUEUE_SIZE - 1 - 2 || (int)_event_queue.size() >= _input_queue_room)) {
+            break;
+         }
 
          while (BitVector_ReadBit(bits, &offset)) {
             int on = BitVector_ReadBit(bits, &offset);

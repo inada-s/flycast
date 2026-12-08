@@ -125,6 +125,9 @@ GGPOErrorCode
 Peer2PeerBackend::DoPoll(int timeout)
 {
    if (!_sync.InRollback()) {
+      for (int i = 0; i < _num_players; i++) { // gdxsv: inputs past a queue's room stay unacked and are sent again
+         _endpoints[i].SetInputQueueRoom(_sync.GetInputQueueRoom(i));
+      }
       _poll.Pump(0);
       if (timeout < 0) return GGPO_OK;
 

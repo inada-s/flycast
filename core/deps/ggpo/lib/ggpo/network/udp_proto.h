@@ -108,6 +108,7 @@ public:
 
    void SetDisconnectTimeout(int timeout);
    void SetDisconnectNotifyStart(int timeout);
+   void SetInputQueueRoom(int room) { _input_queue_room = room; } // gdxsv: OnInput queues no more input events than the remote input queue takes
 
 protected:
    enum State {
@@ -194,6 +195,9 @@ protected:
    int            _stats_start_time;
    int            _recv_packet_loss;
    std::atomic<int> _send_packet_loss; // gdxsv: atomic, see above
+   std::atomic<uint32> _quality_pings[2]; // gdxsv
+   int            _quality_ping_index; // gdxsv
+   int _input_queue_room; // gdxsv
 
    /*
     * The state machine
@@ -246,7 +250,8 @@ protected:
    /*
     * Event queue
     */
-   RingBuffer<UdpProtocol::Event, 64>  _event_queue;
+   static constexpr int EVENT_QUEUE_SIZE = 64; // gdxsv
+   RingBuffer<UdpProtocol::Event, EVENT_QUEUE_SIZE>  _event_queue; // gdxsv
 };
 
 #endif
