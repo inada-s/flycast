@@ -1778,19 +1778,32 @@ void GdxsvBackendReplay::DisplayOSD() {
 	RenderLoadingHud(ui);
 }
 
-bool GdxsvBackendReplay::StartFile(const char* path, int pov) {
+bool gdxsv_read_replay_file(const char* path, proto::BattleLogFile& out) {
 	FILE* fp = nowide::fopen(path, "rb");
 	if (fp == nullptr) {
 		NOTICE_LOG(COMMON, "fopen failed path:%s", path);
 		return false;
 	}
-
-	bool ok = log_file_.ParseFromFileDescriptor(fileno(fp));
-	fclose(fp);
-	if (!ok) {
-		NOTICE_LOG(COMMON, "ParseFromFileDescriptor failed");
+	std::fseek(fp, 0, SEEK_END);
+	const long size = std::ftell(fp);
+	std::fseek(fp, 0, SEEK_SET);
+	if (size < 0 || kGdxsvDownloadMaxSize < static_cast<size_t>(size)) {
+		fclose(fp);
+		NOTICE_LOG(COMMON, "replay file over %zu bytes: %s", kGdxsvDownloadMaxSize, path);
 		return false;
 	}
+	std::vector<u8> buf(static_cast<size_t>(size));
+	const size_t n = std::fread(buf.data(), 1, buf.size(), fp);
+	fclose(fp);
+	if (n != buf.size() || !out.ParseFromArray(buf.data(), static_cast<int>(n))) {
+		NOTICE_LOG(COMMON, "replay parse failed: %s", path);
+		return false;
+	}
+	return true;
+}
+
+bool GdxsvBackendReplay::StartFile(const char* path, int pov) {
+	if (!gdxsv_read_replay_file(path, log_file_)) return false;
 
 	if (pov < 0 || log_file_.users_size() <= pov) {
 		NOTICE_LOG(COMMON, "ReplayPOV %d does not exist: this battle has %d players", pov + 1, log_file_.users_size());

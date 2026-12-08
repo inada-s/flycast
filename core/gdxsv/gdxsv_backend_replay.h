@@ -369,3 +369,5 @@ class GdxsvBackendReplay {
 	u16 takeover_target_input_ = 0;
 	std::deque<u16> takeover_input_buf_;
 };
+
+bool gdxsv_read_replay_file(const char* path, proto::BattleLogFile& out);

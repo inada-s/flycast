@@ -8,6 +8,7 @@
 #include "gdxsv.pb.h"
 #include "types.h"
 #include "network/net_platform.h"
+#include "oslib/http_client.h"
 
 enum class P2PStatus {
 	Testing,
@@ -25,6 +26,9 @@ struct P2PFeasibility {
 	std::string upnp_result;
 	uint32_t color; // ABGR
 };
+
+constexpr size_t kGdxsvDownloadMaxSize = 30 * 1024 * 1024;
+inline const http::Limits kGdxsvDownloadLimits{kGdxsvDownloadMaxSize};
 
 std::future<P2PFeasibility> test_p2p_feasibility(int port);
 std::future<std::pair<bool, std::string>> get_public_ip_address(bool ipv6);
