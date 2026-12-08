@@ -51,6 +51,7 @@ upstream code and the fork point are in [upstream.md](upstream.md).
 | Timesync skips replayed in a rollback | always | `run_suite.py` B1 (`GGPO_TEST_LOG=1`, `TEST_FAKE_TIMESYNC=20`) | – |
 | Peer drop, session start timeout, re-battle cancel | always | `run_suite.py` C1, C2, C3 | – |
 | Malformed packets dropped; peer inputs that would end the battle dropped | always | `run_suite.py` D1 (`fuzz.py`); unit: `GdxsvGgpoUdpTest.*` | – |
+| DSP off, frame skipping 0 and the dynarec on during a battle | always | – | – |
 | Local test match without servers | `gdxsv:rbk_test=N/4`, `gdxsv:rand_input=SEED` | it is the tool of the cases above | none |
 | SH4 `fmac` as `fmul` + `fadd` on every CPU and backend (same results across hosts) | CMake `GDXSV_FP_COMPAT` (on) | `gdxsv_tests` D1 (fixture: macos-mini arm64; equal on its x86_64 build and on windows-mini x64) | `gdxsv_tests` D1c |
 
@@ -133,6 +134,7 @@ does not run extra emulated frames to catch up that sound playback.
 |---|---|---|---|
 | Update check against the releases of `inada-s/flycast`, a popup offers the new version | on start (`gdxsv:UpdateCheckUrl`) | U1: a newer release on a local release API is offered with its download | – |
 | Release build from a `gdxsv-*` tag | push a tag | the workflow itself | none |
+| Lua scripts (`flycast.lua`) run in development builds only | always | – | – |
 | CI build (macOS, Linux, Windows MinGW) | every push and PR | the workflow itself | none |
 | Headless mode (no window, no graphics API) | `gdxsv:headless=yes` | E1; most rollback cases run headless | – |
 | Boot probe for patch checks | `gdxsv:headless_loadstate=yes`, `gdxsv:headless_probe_frames=N` | every headless case runs on it; E1: exits rc 0 after N vblanks | – |

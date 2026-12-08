@@ -195,6 +195,8 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/log/InMemoryListener.h` |  | upstream 20; the log goes into rollback reports |
 | `core/log/LogManager.cpp` |  | include `gdxsv/gdxsv_multi_pov.h` |
 | `core/log/LogManager.cpp` | `LogManager::UpdateConfig` | `gdxsv_multi_pov_log_file_name` |
+| `core/lua/lua.cpp` |  | include `gdxsv/gdxsv_emu_hooks.h` |
+| `core/lua/lua.cpp` | `init` | no Lua scripts in release builds |
 | `core/lua/lua.cpp` | `luaRegister` | these stop the emulator, so they run on the UI thread. |
 | `core/network/ggpo.cpp` |  | pages restored by load_game_state |
 | `core/network/ggpo.cpp` |  | skip frames, rollback seek and extra input of the gdxsv session |

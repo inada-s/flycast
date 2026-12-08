@@ -423,6 +423,9 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 			config::FixedFrequency.override(2);
 			config::LimitFPS.override(false);
 			config::AudioBufferSize.override(2822);
+			config::DSPEnabled.override(false);
+			config::SkipFrame.override(0);
+			config::DynarecEnabled.override(true);
 
 			std::vector<GdxsvGgpoRelayServerAddr> relay_servers;
 			for (int k = 0; k < relay_count; k++) {
@@ -808,6 +811,9 @@ void GdxsvBackendRollback::Close() {
 	config::FixedFrequency.load();
 	config::LimitFPS.load();
 	config::AudioBufferSize.load();
+	config::DSPEnabled.load();
+	config::SkipFrame.load();
+	config::DynarecEnabled.load();
 	RestorePatch();
 	osd_network_stat_ = false;
 	error_fast_return_ = false;

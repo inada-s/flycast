@@ -20,6 +20,8 @@ bool IsReleaseBuild() {
 }
 }  // namespace
 
+bool gdxsv_is_release_build() { return IsReleaseBuild(); }
+
 const char* gdxsv_test_env(const char* name) {
 	const char* value = std::getenv(name);
 	if (value == nullptr || !IsReleaseBuild()) return value;
