@@ -372,6 +372,8 @@ set_source_files_properties(core/gdxsv/juice_helper.c PROPERTIES INCLUDE_DIRECTO
 # GDXGothic for FontRaster, embedded on every platform: resource::load("gdxsv/GDXGothic-Medium.otf")
 cmrc_add_resources(flycast-resources WHENCE core/gdxsv/Fonts PREFIX gdxsv
 		core/gdxsv/Fonts/GDXGothic-Medium.otf.zip)
+# Settings > About shows it: resource::load("gdxsv/ThirdPartyLicenses.txt")
+cmrc_add_resources(flycast-resources PREFIX gdxsv ThirdPartyLicenses.txt)
 
 if(WIN32)
 	set(CMAKE_VS_SDK_INCLUDE_DIRECTORIES ${CUSTOM_INCLUDE_DIRECTORIES})
