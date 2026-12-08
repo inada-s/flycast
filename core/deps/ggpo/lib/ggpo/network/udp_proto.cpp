@@ -744,38 +744,6 @@ UdpProtocol::OnInput(UdpMsg *msg, int len)
          return false;
       }
    }
-   // gdxsv: drop what the ASSERTs below would throw on. The remote input queue fills every frame before
-   // the first one and throws past its length.
-   bool frames_valid = true;
-   if (msg->u.input.num_bits) {
-      const int start_frame = (int)msg->u.input.start_frame;
-      frames_valid = 0 <= start_frame && (_last_received_input.frame < 0
-         ? start_frame < INPUT_QUEUE_LENGTH
-         : start_frame <= _last_received_input.frame + 1);
-   }
-   if (!msg->u.input.disconnect_requested) {
-      // gdxsv: a frame further ahead of every known frame than an input queue holds is forged; kept by the
-      // MAX below, it would make every later real packet look like going back.
-      int newest_known_frame = -1;
-      for (unsigned i = 0; _local_connect_status && i < UDP_MSG_MAX_PLAYERS; i++) {
-         newest_known_frame = MAX(newest_known_frame, (int)_local_connect_status[i].last_frame);
-      }
-      for (unsigned i = 0; i < ARRAY_SIZE(_peer_connect_status); i++) {
-         const UdpMsg::connect_status &remote = msg->u.input.peer_connect_status[i];
-         if (remote.last_frame > newest_known_frame + INPUT_QUEUE_LENGTH) {
-            frames_valid = false;
-         }
-         if (!_peer_connect_status[i].disconnected && !remote.disconnected
-               && remote.last_frame < _peer_connect_status[i].last_frame) {
-            frames_valid = false;
-         }
-      }
-   }
-   if (!frames_valid) {
-      Log("udpproto%d | dropping input out of sequence (start: %d, last: %d)", _queue, (int)msg->u.input.start_frame, _last_received_input.frame);
-      CountMalformedDrop();
-      return false;
-   }
 
    /*
     * If a disconnect is requested, disconnect once the inputs in this packet are queued (below).
@@ -787,6 +755,29 @@ UdpProtocol::OnInput(UdpMsg *msg, int len)
        * of the network.
        */
       UdpMsg::connect_status* remote_status = msg->u.input.peer_connect_status;
+      // gdxsv: a peer's frames never go back; a packet that says so is dropped, not asserted on.
+      // A frame further ahead of every frame we know than an input queue holds is forged: kept by the MAX
+      // below, it would make every real packet look like going back.
+      int newest_known_frame = -1;
+      for (unsigned i = 0; _local_connect_status && i < UDP_MSG_MAX_PLAYERS; i++) {
+         newest_known_frame = MAX(newest_known_frame, _local_connect_status[i].last_frame);
+      }
+      for (unsigned i = 0; i < ARRAY_SIZE(_peer_connect_status); i++) {
+         if (remote_status[i].last_frame > newest_known_frame + INPUT_QUEUE_LENGTH) {
+            Log("udpproto%d | dropping input: peer %d last frame %d too far ahead", _queue, i, (int)remote_status[i].last_frame);
+            CountMalformedDrop();
+            return false;
+         }
+      }
+      for (unsigned i = 0; i < ARRAY_SIZE(_peer_connect_status); i++) {
+         if (!_peer_connect_status[i].disconnected && !remote_status[i].disconnected
+               && remote_status[i].last_frame < _peer_connect_status[i].last_frame) {
+            Log("udpproto%d | dropping input: peer %d last frame went back (%d < %d)", _queue, i,
+                (int)remote_status[i].last_frame, (int)_peer_connect_status[i].last_frame);
+            CountMalformedDrop();
+            return false;
+         }
+      }
       for (unsigned i = 0; i < ARRAY_SIZE(_peer_connect_status); i++) {
          _peer_connect_status[i].disconnected |= remote_status[i].disconnected;
          if (!_peer_connect_status[i].disconnected) ASSERT(remote_status[i].last_frame >= _peer_connect_status[i].last_frame);
@@ -798,6 +789,18 @@ UdpProtocol::OnInput(UdpMsg *msg, int len)
     * Decompress the input.
     */
    int last_received_frame_number = _last_received_input.frame;
+   // gdxsv: the remote input queue fills every frame before the first one; past its length it throws.
+   if (_last_received_input.frame < 0 && msg->u.input.num_bits && msg->u.input.start_frame >= INPUT_QUEUE_LENGTH) {
+      Log("udpproto%d | dropping input: first frame %u", _queue, msg->u.input.start_frame);
+      CountMalformedDrop();
+      return false;
+   }
+   // gdxsv: the ASSERT below throws on a packet that starts past the next frame.
+   if (_last_received_input.frame >= 0 && msg->u.input.num_bits && (int)msg->u.input.start_frame > _last_received_input.frame + 1) {
+      Log("udpproto%d | dropping input: start frame %u past frame %d", _queue, msg->u.input.start_frame, _last_received_input.frame);
+      CountMalformedDrop();
+      return false;
+   }
    if (msg->u.input.num_bits) {
       int offset = 0;
       uint8 *bits = (uint8 *)msg->u.input.bits;
