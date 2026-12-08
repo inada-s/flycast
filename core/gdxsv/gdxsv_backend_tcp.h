@@ -30,6 +30,7 @@ class GdxsvBackendTcp {
 	void Stage(LbsMessage &msg);
 
 	TcpClient tcp_client_;
+	int lobby_port_ = 0;
 	LbsMessage lbs_msg_;
 	LbsMessageReader rx_msg_reader_;
 	LbsMessageReader tx_msg_reader_;

@@ -1,8 +1,12 @@
 #include "gdxsv_backend_tcp.h"
 
+#include <algorithm>
+#include <cctype>
+
 #include "gdx_rpc.h"
 #include "gdxsv.h"
 #include "libs.h"
+#include "cfg/option.h"
 
 void GdxsvBackendTcp::Reset() {
 	tcp_client_.Close();
@@ -13,12 +17,66 @@ void GdxsvBackendTcp::Reset() {
 	lbs_sent_observer_ = nullptr;
 }
 
+namespace {
+
+const char *const kDefaultLobbyHost = "lbs.gdxsv.net";
+constexpr int kLobbyTlsPort = 9886;
+// SHA-256 of the SubjectPublicKeyInfo of the default lobby's CA and backup CA
+// (infra/lbs/gen-lobby-tls-key.sh in gdxsv).
+const char *const kDefaultLobbyPins[] = {
+	"285100f98ea786817f04585f7da1c1691c9efaaee2863e88977f89a6635cd0b6",
+	"5294fb8e56c67fc44d40cebb08b677a3b1c9234676ae7d7a187c2feb043c49f7",
+};
+
+bool isDefaultLobby(const std::string &host) {
+	const std::string name = kDefaultLobbyHost;
+	return host.size() == name.size() &&
+		   std::equal(host.begin(), host.end(), name.begin(), [](char a, char b) { return std::tolower((u8)a) == b; });
+}
+
+struct LobbyTls {
+	std::vector<GdxsvTlsPin> pins;
+	int port = 0;
+};
+
+LobbyTls lobbyTlsFor(const std::string &host) {
+	LobbyTls tls;
+	const std::string pin_option = config::loadStr("gdxsv", "LobbyTlsPin", "");
+	if (!pin_option.empty()) {
+		GdxsvTlsPin pin{};
+		if (gdxsv_tls_parse_pin(pin_option, pin))
+			tls.pins.push_back(pin);
+		else
+			WARN_LOG(COMMON, "LobbyTlsPin: not 64 hex digits");
+	} else if (isDefaultLobby(host)) {
+		for (const char *hex : kDefaultLobbyPins) {
+			GdxsvTlsPin pin{};
+			if (gdxsv_tls_parse_pin(hex, pin)) tls.pins.push_back(pin);
+		}
+	} else {
+		return tls;
+	}
+	tls.port = config::loadInt("gdxsv", "LobbyTlsPort", kLobbyTlsPort);
+	return tls;
+}
+
+}  // namespace
+
 bool GdxsvBackendTcp::Connect(const std::string &host, u16 port) {
-	bool ok = tcp_client_.Connect(host.c_str(), port);
+	const LobbyTls tls = lobbyTlsFor(host);
+	const bool use_tls = tls.port != 0;
+	const int connect_port = use_tls ? tls.port : port;
+	bool ok = tcp_client_.Connect(host.c_str(), connect_port);
 	if (!ok) {
-		WARN_LOG(COMMON, "Failed to connect with TCP %s:%d\n", host.c_str(), port);
+		WARN_LOG(COMMON, "Failed to connect with TCP %s:%d\n", host.c_str(), connect_port);
 		return false;
 	}
+	if (use_tls && (tls.pins.empty() || !tcp_client_.StartTls(tls.pins))) {
+		WARN_LOG(COMMON, "Lobby TLS failed %s:%d", host.c_str(), connect_port);
+		tcp_client_.Close();
+		return false;
+	}
+	lobby_port_ = port;
 
 	tcp_client_.SetNonBlocking();
 	rx_msg_reader_.Clear();
@@ -37,7 +95,7 @@ const std::string &GdxsvBackendTcp::LocalIP() const { return tcp_client_.local_i
 
 const std::string &GdxsvBackendTcp::RemoteHost() const { return tcp_client_.host(); }
 
-const int GdxsvBackendTcp::RemotePort() const { return tcp_client_.port(); }
+const int GdxsvBackendTcp::RemotePort() const { return lobby_port_; }
 
 u32 GdxsvBackendTcp::OnSockRead(u32 addr, u32 size) {
 	int n = std::min<u32>(recv_buf_.size(), size);
@@ -64,7 +122,9 @@ u32 GdxsvBackendTcp::OnSockWrite(u32 addr, u32 size) {
 }
 
 u32 GdxsvBackendTcp::OnSockPoll() {
-	if (tcp_client_.ReadableSize()) {
+	// Left unread, not dropped: the game needs every message in order.
+	constexpr size_t kMaxStagedBytes = 1 << 20;
+	if (recv_buf_.size() < kMaxStagedBytes && tcp_client_.ReadableSize()) {
 		u8 buf[InetBufSize];
 		int n = tcp_client_.Recv(reinterpret_cast<char *>(buf), InetBufSize);
 		if (0 < n) {

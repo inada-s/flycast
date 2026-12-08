@@ -27,11 +27,12 @@ def login(ctx, tag: str, client_key: str, battle: bool = False, mcs_region: str 
 
 
 def session(ctx, tag: str, clients: list, mcs_region: str = "", udp_hello: bool = False,
-            replay_state: bool = False, during=None):
+            replay_state: bool = False, during=None, tls: tuple = None):
     """clients = (name, gdxsv:loginkey, lua/login.lua params[, Ctx.probe options]) run at once
     against one lobby; returns ([probe per client], lobby log, fake HTTP requests).
     udp_hello: the fake P2P test answers over UDP (lib/servers.FakeHttp); replay_state: the
-    replay boot savestate (slot 99) too; during: called in a thread with the clients' directories."""
+    replay boot savestate (slot 99) too; during: called in a thread with the clients' directories;
+    tls: (cert, key) the lobby also serves on its TLS port."""
     rom = ctx.rom("dc2")
     exe = servers.server_exe()
     if exe is None:
@@ -47,6 +48,7 @@ def session(ctx, tag: str, clients: list, mcs_region: str = "", udp_hello: bool 
                 shutil.copy(os.path.join(d, name), both)
         states = both
     lobby = servers.Lobby(exe, os.path.join(ctx.out, tag + "_lbs"))
+    lobby.tls = tls
     lobby.init([(servers.server_login_key(LOGIN_KEY),) + USER, (servers.server_login_key(LOGIN_KEY2),) + USER2])
     servers.add_training_lobby(lobby.db, mcs_region=mcs_region)
     probes = [None] * len(clients)
@@ -106,6 +108,56 @@ def online_port_test_failed(ctx):
                   detail=c)
 
 
+def tls_login(ctx, tag: str, pinned: bool, port: int = servers.LOBBY_TLS_PORT, pin_server: bool = False,
+              signed_by_sent_ca: bool = True):
+    tls = servers.lobby_tls_key(os.path.join(ctx.out, tag + "_key"), signed_by_sent_ca)
+    if tls is None:
+        raise Skip("no openssl command")
+    cert, key, ca_pin, server_pin = tls
+    pin = server_pin if pin_server else ca_pin
+    if not pinned:
+        pin = "%064x" % (int(pin, 16) ^ 1)
+    cfg = [f"gdxsv:LobbyTlsPin={pin}", f"gdxsv:LobbyTlsPort={port}"]
+    probes, lbs, reqs = session(ctx, tag, [(tag, LOGIN_KEY, {}, {"config": cfg})], tls=(cert, key))
+    return probes[0], lbs, reqs
+
+
+@case("O9", "lobby connection over TLS, the lobby's CA pinned (local gdxsv lbs)")
+def online_login_tls(ctx):
+    p, lbs, reqs = tls_login(ctx, "O9", pinned=True)
+    c = checks(p, lbs, reqs)
+    return result(c[:4] + [{"what": "lobby connection came over TLS", "ok": "a new tls connection open" in lbs}])
+
+
+@case("O10", "lobby over TLS with a key that is not pinned: no login, no plain text fallback")
+def online_login_tls_wrong_key(ctx):
+    p, lbs, reqs = tls_login(ctx, "O10", pinned=False)
+    c = checks(p, lbs, reqs)
+    return result([{"what": "probe ran", "ok": c[0]["ok"]},
+                   {"what": "client reached the TLS port", "ok": "a new tls connection open" in lbs},
+                   {"what": "no lobby message", "ok": "Direction: ClientToServer" not in lbs}], detail=c)
+
+
+@case("O13", "lobby over TLS sending the pinned CA, its certificate signed by another CA: no login")
+def online_login_tls_wrong_signer(ctx):
+    p, lbs, reqs = tls_login(ctx, "O13", pinned=True, signed_by_sent_ca=False)
+    c = checks(p, lbs, reqs)
+    return result([{"what": "probe ran", "ok": c[0]["ok"]},
+                   {"what": "client reached the TLS port", "ok": "a new tls connection open" in lbs},
+                   {"what": "no lobby message", "ok": "Direction: ClientToServer" not in lbs}], detail=c)
+
+
+@case("O12", "lobby connection over TLS at a 300 ms round trip, the server key pinned (local gdxsv lbs behind a delaying proxy)")
+def online_login_tls_slow(ctx):
+    proxy = servers.DelayProxy(servers.LOBBY_TLS_PORT, 0.15)
+    try:
+        p, lbs, reqs = tls_login(ctx, "O12", pinned=True, port=proxy.port, pin_server=True)
+    finally:
+        proxy.close()
+    c = checks(p, lbs, reqs)
+    return result(c[:4] + [{"what": "lobby connection came over TLS", "ok": "a new tls connection open" in lbs}])
+
+
 def platform_info(lbs: str) -> dict:
     """The platform info the lobby logged with the login (LoginUser line)."""
     for l in lbs.splitlines():
@@ -129,6 +181,25 @@ def net_checks(p, lbs: str) -> list:
     ]
 
 PATCH_RE = re.compile(r"N\[COMMON\]: patch -?\d+ (\d+)$", re.M)
+
+
+@case("O11", "public IP reply: spaces and line breaks around the address are dropped; a reply that is not an "
+             "address is not used (local gdxsv lbs)")
+def online_public_ip_reply(ctx):
+    c = []
+    for tag, body, want in (("O11a", b" 127.0.0.1\r\n", "127.0.0.1"), ("O11b", b"<html>busy</html>", None)):
+        with servers.FakeHttp(routes={"/ip": body}) as ip:
+            cfg = [f"gdxsv:PublicIpUrl=http://127.0.0.1:{ip.port}/ip"]
+            probes, lbs, reqs = session(ctx, tag, [(tag, LOGIN_KEY, {}, {"config": cfg})])
+        info = platform_info(lbs)
+        c += [{"what": f"{tag}: probe ran", "ok": probes[0].clean, **probes[0].facts()},
+              {"what": f"{tag}: public IP asked of this case's server", "ok": "GET /ip" in ip.requests},
+              {"what": f"{tag}: lobby got the platform info", "ok": bool(info)},
+              {"what": f"{tag}: platform info public_ipv4", "got": info.get("public_ipv4"), "want": want,
+               "ok": info.get("public_ipv4") == want},
+              {"what": f"{tag}: P2P test sent an address", "got": "POST /udptest" in reqs, "want": want is not None,
+               "ok": ("POST /udptest" in reqs) == (want is not None)}]
+    return result(c)
 
 
 def payload_checks(p, lbs: str, requests: list) -> list:

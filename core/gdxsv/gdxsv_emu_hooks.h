@@ -113,6 +113,9 @@ void gdxsv_crash_append_log(FILE* f);
 
 void gdxsv_crash_append_tag(const std::string& logfile, std::vector<http::PostField>& post_fields);
 
+// Writes config_path to copy_path with the value of [gdxsv] loginkey masked; false if a file cannot be read or written.
+bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path);
+
 bool gdxsv_is_using_memwatch();
 
 // Headless test mode (gdxsv:headless=yes): no window, no graphics API, the
@@ -136,3 +139,8 @@ int gdxsv_exit_code();
 // GPU or audio device to release, and the normal SDL teardown path can crash
 // on the way out, which would mask the test's real result.
 [[noreturn]] void gdxsv_headless_exit(int code);
+
+bool gdxsv_is_release_build();
+
+// getenv for test-only variables; null in release builds.
+const char* gdxsv_test_env(const char* name);

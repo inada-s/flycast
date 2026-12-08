@@ -5,7 +5,7 @@
 #include <mutex>
 #include <string>
 
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_backend_replay.h"
 #include "gdxsv_backend_rollback.h"
 #include "gdxsv_backend_tcp.h"
@@ -36,6 +36,7 @@ class Gdxsv {
 	bool IsSaveStateAllowed() const;
 	bool IsReplaying() const;
 	bool IsReplaySeeking() const;
+	bool ReplayRefusedNewerVersion() const { return replay_net_.RefusedNewerVersion(); }
 	int ReplayKeyMsgCount() const { return replay_net_.KeyMsgCount(); }
 	std::string ReplayPilotName(int player) const { return replay_net_.PilotName(player); }
 	// Where the network payload put one of its symbols; 0 if it has none.
@@ -55,6 +56,7 @@ class Gdxsv {
 	void HookNextFrame();
 	void HandleRPC();
 	void RestoreOnlinePatch();
+	bool PatchesValid(const google::protobuf::RepeatedPtrField<proto::GamePatch>& patches) const;
 	void StartPingTest();
 	std::string PingResult() const { return pingResult; }
 	void SetPingResult(const std::string& result) { pingResult = result; }
@@ -98,6 +100,7 @@ class Gdxsv {
 	void WriteWarningSoundVolume();
 	bool WidescreenSitesKnown();
 	void HoldLobbyMessage(const LbsMessage& lbs_msg);
+	bool LobbyHeldFull();
 
 	NetMode netmode_ = NetMode::Offline;
 	std::atomic<bool> enabled_;
@@ -120,6 +123,7 @@ class Gdxsv {
 	bool LobbyWaiting() const { return matching_entered_ || in_room_; }
 	std::mutex lobby_held_mutex_;
 	std::deque<LbsMessage> lobby_held_;
+	size_t lobby_held_bytes_ = 0;
 	// The savestate restores the original code; these are applied again on resume.
 	proto::GamePatchList lobby_patch_list_;
 	// A zero width invalidates the last applied enable state, viewport and settings.

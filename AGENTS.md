@@ -125,7 +125,10 @@ Follow the names already in `core/gdxsv/`:
 - Production code, test harnesses, tracing and fixtures in separate files.
 - Test and diagnostic code ships in every build: the rigs run against
   released builds too. There is no test-build flag. Code that costs
-  performance while unused is not acceptable.
+  performance while unused is not acceptable. Exception: the test and
+  diagnostic environment variables (read through `gdxsv_test_env`) are
+  ignored in release builds; a rig that needs them runs a development
+  build of the release commit.
 - No build (CMake) options for gdxsv features. A feature that is off by
   default and costs nothing while off ships in every build and is switched at
   runtime. A new build option only when that is impossible, with the reason

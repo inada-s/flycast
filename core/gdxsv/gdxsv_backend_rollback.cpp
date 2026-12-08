@@ -14,7 +14,7 @@
 #include "emulator.h"
 #include "gdx_rpc.h"
 #include "gdxsv.h"
-#include "gdxsv.pb.h"
+#include "gdxsv_replay.pb.h"
 #include "gdxsv_config.h"
 #include "gdxsv_emu_hooks.h"
 #include "gdxsv_ggpo_hooks.h"
@@ -154,8 +154,8 @@ void GdxsvBackendRollback::Reset() {
 	battle_end_frame_ = -1;
 	disconnect_frame_ = 0;
 	replay_end_frame_ = -1;
-	test_log_ = getenv("GGPO_TEST_LOG") != nullptr;
-	test_no_cancel_ = getenv("GGPO_TEST_NO_REBATTLE_CANCEL") != nullptr;
+	test_log_ = gdxsv_test_env("GGPO_TEST_LOG") != nullptr;
+	test_no_cancel_ = gdxsv_test_env("GGPO_TEST_NO_REBATTLE_CANCEL") != nullptr;
 	last_scene_ = -1;
 	{
 		std::lock_guard<std::mutex> lock(net_stat_mutex_);
@@ -196,13 +196,11 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 	static auto session_start_time = std::chrono::high_resolution_clock::now();
 	if (state_ == State::StartGGPOSession) {
 		NOTICE_LOG(COMMON, "StartGGPOSession");
-		// Local test only: live spectator uplink (ip:port) to a local lbs started with -spectator_test_session,
+		// Local test only: live spectator uplink to a local lobby API,
 		// from the peer StartLocalTest picked.
-		if (const char* lbs = is_local_test_ && matching_.spectator_uplink() ? getenv("TEST_SPECTATOR_LBS") : nullptr) {
-			const std::string addr(lbs);
-			const auto colon = addr.rfind(':');
-			spectator_uplink_.Start(addr.substr(0, colon), atoi(addr.substr(colon + 1).c_str()), matching_.battle_code(),
-									matching_.session_id(), false);
+		if (const char* lbs = is_local_test_ && matching_.spectator_uplink() ? gdxsv_test_env("TEST_SPECTATOR_API") : nullptr) {
+			const char* token = gdxsv_test_env("TEST_SPECTATOR_TOKEN");
+			spectator_uplink_.Start(lbs, matching_.session_id(), token != nullptr ? token : "", LiveHeader());
 		}
 		/*
 		if (matching_.peer_id() == 0) {
@@ -225,7 +223,7 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 		// TEST_RELAY=fair gives peer 0 two ways to peer 3 that both beat the direct path: through peer 1 (50 ms) and
 		// through the relay server (~35 ms here). The faster one, the server, must win.
 		// TEST_RELAY=nat: peer 1 reaches only peer 3 (see StartLocalTest), and the way through peer 3 is slow.
-		const char* test_relay = is_local_test_ ? getenv("TEST_RELAY") : nullptr;
+		const char* test_relay = is_local_test_ ? gdxsv_test_env("TEST_RELAY") : nullptr;
 		if (test_relay != nullptr && std::string(test_relay).rfind("server", 0) == 0) {
 			const bool two = std::string(test_relay) == "server2";
 			if (matching_.peer_id() == 0) {
@@ -409,7 +407,7 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 			const double delay_budget_frames = latency_frames - rollback_budget_frames;
 			int delay = std::max<int>({2, config::GdxMinDelay.get(), static_cast<int>(std::ceil(delay_budget_frames))});
 			// Local test only: a fixed input delay, so a large GGPO_NETWORK_DELAY means deep prediction.
-			if (const char* fixed = is_local_test_ ? getenv("TEST_GGPO_DELAY") : nullptr) {
+			if (const char* fixed = is_local_test_ ? gdxsv_test_env("TEST_GGPO_DELAY") : nullptr) {
 				delay = atoi(fixed);
 			}
 			NOTICE_LOG(COMMON, "max_rtt=%.2f rollback_budget=%.2f delay=%d", max_rtt, rollback_budget_frames, delay);
@@ -425,6 +423,9 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 			config::FixedFrequency.override(2);
 			config::LimitFPS.override(false);
 			config::AudioBufferSize.override(2822);
+			config::DSPEnabled.override(false);
+			config::SkipFrame.override(0);
+			config::DynarecEnabled.override(true);
 
 			std::vector<GdxsvGgpoRelayServerAddr> relay_servers;
 			for (int k = 0; k < relay_count; k++) {
@@ -521,8 +522,10 @@ void GdxsvBackendRollback::OnMainUiLoop() {
 		// RBK_SAVE_REPLAY=1 keeps the match as a local replay. Saved after the
 		// friend save scene, as a lobby battle is; the rest of the countdown
 		// leaves the writer thread time to finish before the process exits.
-		if (local_test_save_.exchange(false) && getenv("RBK_SAVE_REPLAY"))
-			SaveReplay();
+		if (local_test_save_.exchange(false)) {
+			if (gdxsv_test_env("RBK_SAVE_REPLAY")) SaveReplay();
+			spectator_uplink_.Stop(report_.close_reason(), report_.disconnected_peer_id());
+		}
 		if (local_test_exit_.exchange(false)) {
 			// The exit status is how a test harness learns whether the match
 			// ran to its end or broke off. A normal battle closes with
@@ -567,10 +570,9 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 	replay_input_on_ = !replay_path.empty();
 	if (replay_input_on_) {
 		replay_input_.Clear();
-		FILE* fp = nowide::fopen(replay_path.c_str(), "rb");
-		const bool ok = fp != nullptr && replay_input_.ParseFromFileDescriptor(fileno(fp));
-		if (fp != nullptr) fclose(fp);
-		if (!ok || replay_input_.users_size() <= me || 4 < replay_input_.users_size() || replay_input_.inputs_size() == 0) {
+		const bool ok = gdxsv_read_replay_file(replay_path.c_str(), replay_input_);
+		if (!ok || replay_input_.users_size() <= me || 4 < replay_input_.users_size() || replay_input_.inputs_size() == 0 ||
+			!gdxsv.PatchesValid(replay_input_.patches())) {
 			ERROR_LOG(COMMON, "RollbackNet rbk_replay: cannot use %s", replay_path.c_str());
 			replay_input_on_ = false;
 			return false;
@@ -607,7 +609,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		// The default mask leaves out down/right, so the re-battle menu is never cancelled.
 		// RAND_MASK (hex kcode bits) overrides it, e.g. 06F6 to reach the re-battle-cancel scene.
 		u32 mask = 0x0004 | 0x0400 | 0x0200 | 0x0010 | 0x0040;
-		if (const char* env = getenv("RAND_MASK")) {
+		if (const char* env = gdxsv_test_env("RAND_MASK")) {
 			mask = strtoul(env, nullptr, 16);
 		}
 		NOTICE_LOG(COMMON, "RandomInput Seed=%d Mask=%04x", seed + me, mask);
@@ -615,14 +617,14 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 	}
 	gdxsv_press_sweep_start(me);
 	// Team vitals (Renpo, Zeon), little endian. VITAL=600 for a full-length battle.
-	const int vital = getenv("VITAL") ? atoi(getenv("VITAL")) : 1;
+	const int vital = gdxsv_test_env("VITAL") ? atoi(gdxsv_test_env("VITAL")) : 1;
 	DummyRuleData[6] = vital & 0xff;
 	DummyRuleData[7] = (vital >> 8) & 0xff;
 	DummyRuleData[8] = vital & 0xff;
 	DummyRuleData[9] = (vital >> 8) & 0xff;
 
 	// TEST_PORT_BASE moves the peers' ports (default 20010 + peer), so several local tests can run at once.
-	const int port_base = getenv("TEST_PORT_BASE") ? atoi(getenv("TEST_PORT_BASE")) : 20010;
+	const int port_base = gdxsv_test_env("TEST_PORT_BASE") ? atoi(gdxsv_test_env("TEST_PORT_BASE")) : 20010;
 
 	proto::P2PMatching matching;
 	matching.set_battle_code("0123456");
@@ -633,11 +635,10 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		matching.set_rule_bin(DummyRuleData, sizeof(DummyRuleData));
 	matching.set_peer_id(me);
 	matching.set_session_id(12345);
-	matching.set_ping_test_duration(getenv("TEST_PING_MS") ? atoi(getenv("TEST_PING_MS")) : 7500);
+	matching.set_ping_test_duration(gdxsv_test_env("TEST_PING_MS") ? atoi(gdxsv_test_env("TEST_PING_MS")) : 7500);
 	matching.set_player_count(n);
-	// The peer lbs would ask to stream for live spectators: TEST_SPECTATOR_UPLINK=<peer number>, or "all" as clients
-	// from before lbs picked one did. Peer 1 by default.
-	const char* uplink = getenv("TEST_SPECTATOR_UPLINK");
+	// The peer that streams to the live lobby: TEST_SPECTATOR_UPLINK=<peer number> or "all"; peer 1 by default.
+	const char* uplink = gdxsv_test_env("TEST_SPECTATOR_UPLINK");
 	matching.set_spectator_uplink(uplink != nullptr && std::string(uplink) == "all" ? true
 								  : me + 1 == (uplink != nullptr ? atoi(uplink) : 1));
 	for (int i = 0; i < n; i++) {
@@ -653,7 +654,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		matching.mutable_candidates()->Add(std::move(player));
 	}
 	for (int i = 0; i < n && replay_input_on_; i++) {
-		*matching.mutable_users()->Add() = replay_input_.users(i);
+		matching.add_users()->ParseFromString(replay_input_.users(i).SerializeAsString());
 	}
 	for (int i = 0; i < n && !replay_input_on_; i++) {
 		// Mirror the lbsAskPlayerInfo answer below, so a saved replay feeds the
@@ -662,7 +663,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		std::string game_param(reinterpret_cast<char*>(DummyGameParam), sizeof(DummyGameParam));
 		game_param[16] = '0' + i + 1;
 		game_param[17] = 0;
-		proto::BattleLogUser user{};
+		proto::P2PMatchingUser user{};
 		user.set_user_id(id);
 		user.set_user_name(id);
 		user.set_user_name_sjis(id);
@@ -674,8 +675,8 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 		matching.mutable_users()->Add(std::move(user));
 	}
 	// Relay servers (IPv4 ip:port, comma separated) started with -relay_test_session=12345:<TEST_RELAY_TOKEN>.
-	if (const char* relays = getenv("TEST_RELAY_SERVER")) {
-		const char* token = getenv("TEST_RELAY_TOKEN");
+	if (const char* relays = gdxsv_test_env("TEST_RELAY_SERVER")) {
+		const char* token = gdxsv_test_env("TEST_RELAY_TOKEN");
 		std::stringstream ss(relays);
 		std::string addr;
 		while (std::getline(ss, addr, ',')) {
@@ -686,7 +687,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 			server.set_port(atoi(addr.substr(colon + 1).c_str()));
 			server.set_token(strtoull(token != nullptr ? token : "1234", nullptr, 16));
 			// Peers 0 and 1 get the relay's IPv6 address and an unreachable IPv4 one, so they must pick IPv6.
-			const char* ip6 = getenv("TEST_RELAY_IPV6");
+			const char* ip6 = gdxsv_test_env("TEST_RELAY_IPV6");
 			if (ip6 != nullptr && me < 2) {
 				server.set_ip("192.0.2.1");
 				server.set_ip6(ip6);
@@ -696,7 +697,7 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 	}
 
 	// TEST_RELAY=nat: peer 1 reaches only peer 3, as behind a symmetric NAT. isolated: peer 1 reaches no peer.
-	if (const char* test_relay = getenv("TEST_RELAY"); test_relay != nullptr) {
+	if (const char* test_relay = gdxsv_test_env("TEST_RELAY"); test_relay != nullptr) {
 		const std::string mode = test_relay;
 		if (mode == "nat" && me == 1) {
 			ping_pong_.DebugBlockPeer(0);
@@ -719,8 +720,8 @@ bool GdxsvBackendRollback::StartLocalTest(const char* param) {
 	// rbk_replay: as in a lobby battle (Gdxsv::Reset), so the recorded re-battle choices play out the same.
 	gdxsv.maxrebattle_ = replay_input_on_ ? 5 : 1;
 
-	if (getenv("MAXREBATTLE")) {
-		gdxsv.maxrebattle_ = atoi(getenv("MAXREBATTLE"));
+	if (gdxsv_test_env("MAXREBATTLE")) {
+		gdxsv.maxrebattle_ = atoi(gdxsv_test_env("MAXREBATTLE"));
 	}
 
 	NOTICE_LOG(COMMON, "RollbackNet StartLocalTest %d", me);
@@ -767,10 +768,9 @@ void GdxsvBackendRollback::Prepare(const proto::P2PMatching& matching, int port)
 		ping_pong_.AddRelay(r.ip(), r.ip6(), r.port(), r.token());
 	}
 	ping_pong_.Start(matching.session_id(), matching.peer_id(), port, matching.ping_test_duration());
-	// lbs asks one participant, the nearest, to stream inputs for live spectators.
 	if (matching.spectator_uplink()) {
-		spectator_uplink_.Start(gdxsv.lbs_net_.RemoteHost(), gdxsv.lbs_net_.RemotePort(), matching.battle_code(),
-								 matching.session_id(), matching.is_training_game());
+		spectator_uplink_.Start(config::loadStr("gdxsv", "LiveApiUrl", "https://lbs.gdxsv.net:8443/lbs"), matching.session_id(),
+								matching.spectator_uplink_token(), LiveHeader());
 	}
 
 	report_.Clear();
@@ -809,13 +809,14 @@ void GdxsvBackendRollback::Close() {
 	config::FixedFrequency.load();
 	config::LimitFPS.load();
 	config::AudioBufferSize.load();
+	config::DSPEnabled.load();
+	config::SkipFrame.load();
+	config::DynarecEnabled.load();
 	RestorePatch();
 	osd_network_stat_ = false;
 	error_fast_return_ = false;
 	SaveReplay();
-	// Finish ACK-tracked round/input retries before returning to the lobby,
-	// where P2PMatchingReport tells LBS to close the spectator recording.
-	spectator_uplink_.Stop(true);
+	spectator_uplink_.Stop(report_.close_reason(), report_.disconnected_peer_id());
 	gdxsv.key_display_.enabled(false);
 	state_ = State::Closed;
 	EventManager::event(Event::GGPOGameEnd);
@@ -938,12 +939,12 @@ void GdxsvBackendRollback::FlushConfirmedToSpectatorUplink() {
 
 	while (spectator_flushed_inputs_ < static_cast<int32_t>(input_logs_.size()) &&
 		   input_logs_[spectator_flushed_inputs_].first <= confirmed_frame) {
-		spectator_uplink_.PushInput(spectator_flushed_inputs_, input_logs_[spectator_flushed_inputs_].second);
+		spectator_uplink_.PushInput(input_logs_[spectator_flushed_inputs_].second);
 		++spectator_flushed_inputs_;
 	}
 
 	// Local test only: TEST_UPLINK_ROUND_DELAY=N sends round starts N frames late, so spectators reach StartMsg first.
-	static const int round_delay = getenv("TEST_UPLINK_ROUND_DELAY") ? atoi(getenv("TEST_UPLINK_ROUND_DELAY")) : 0;
+	static const int round_delay = gdxsv_test_env("TEST_UPLINK_ROUND_DELAY") ? atoi(gdxsv_test_env("TEST_UPLINK_ROUND_DELAY")) : 0;
 	const int round_confirmed_frame = is_local_test_ ? confirmed_frame - round_delay : confirmed_frame;
 	while (spectator_flushed_round_events_ < static_cast<int32_t>(start_msg_indexes_.size()) &&
 		   start_msg_indexes_[spectator_flushed_round_events_].first <= round_confirmed_frame) {
@@ -956,8 +957,7 @@ void GdxsvBackendRollback::FlushConfirmedToSpectatorUplink() {
 		if (it->first <= confirmed_frame) {
 			const int32_t round_index = it->second;
 			const auto& round = round_data_[round_index];
-			spectator_uplink_.PushRoundResult(round_index, round.win_team(),
-											   std::vector<int32_t>(round.used_ms().begin(), round.used_ms().end()));
+			spectator_uplink_.PushRoundResult(round_index, round);
 			it = pending_spectator_round_results_.erase(it);
 		} else {
 			++it;
@@ -1038,10 +1038,7 @@ u32 GdxsvBackendRollback::OnSockRead(u32 addr, u32 size) {
 		}
 		if (!matching_.is_training_game()) {
 			// Runs on every simulation pass, speculative and rollback alike.
-			// Pushing to spectator_uplink_ from here would leak mispredicted
-			// values whenever the ack beats GGPO's rollback window. So only
-			// touch the local record; FlushConfirmedToSpectatorUplink pushes
-			// once GGPO confirms the frame can't change.
+			// Only the local record: FlushConfirmedToSpectatorUplink sends a frame once GGPO confirms it.
 			input_logs_.emplace_back(frame, inputs);
 		}
 		return inputs;
@@ -1169,7 +1166,7 @@ u32 GdxsvBackendRollback::OnSockRead(u32 addr, u32 size) {
 		if (msg.Type() == McsMessage::KeyMsg1) {
 			// Local test only: TEST_FAKE_TIMESYNC=K makes peer 0 act as if GGPO asked it to slow down every K
 			// frames, as a peer whose clock runs fast does. Peers on one machine rarely get timesync skips.
-			static const int fake_timesync = getenv("TEST_FAKE_TIMESYNC") ? atoi(getenv("TEST_FAKE_TIMESYNC")) : 0;
+			static const int fake_timesync = gdxsv_test_env("TEST_FAKE_TIMESYNC") ? atoi(gdxsv_test_env("TEST_FAKE_TIMESYNC")) : 0;
 			if (is_local_test_ && fake_timesync > 0 && matching_.peer_id() == 0 && !ggpo::rollbacking() &&
 				frame % fake_timesync == 0 && ggpo::timeSyncFrames == 0) {
 				ggpo::timeSyncFrames = 1;
@@ -1241,12 +1238,8 @@ u32 GdxsvBackendRollback::OnSockRead(u32 addr, u32 size) {
 						   frame, (int)input_logs_.size(), rand_value, recorded, rand_value == recorded ? "match" : "DESYNC",
 						   (int)ggpo::rollbacking());
 			}
-			// Deferred like input_logs_ above - this can re-fire during a
-			// rollback re-simulation of this same frame, and LBS dedups
-			// SpectatorRoundEvent by frame with "first arrival wins", so an
-			// early speculative push here could permanently lock in the
-			// wrong RNG seed. FlushConfirmedToSpectatorUplink sends it once
-			// GGPO confirms this frame can't change again.
+			// A rollback re-simulation of this frame can re-fire this with another RNG value: only the
+			// confirmed round start goes to spectators (FlushConfirmedToSpectatorUplink).
 		}
 
 		if (ok && exInput == ExInputWaitLoadEnd) {
@@ -1427,6 +1420,18 @@ void GdxsvBackendRollback::UpdateRemotePeerLoss() {
 	}
 }
 
+proto::BattleLogFile GdxsvBackendRollback::LiveHeader() const {
+	proto::BattleLogFile log;
+	log.set_game_disk(gdxsv.Disk() == 1 ? "dc1" : "dc2");
+	log.set_battle_code(matching_.battle_code());
+	log.set_log_file_version(kGdxsvLogFileVersion);
+	log.mutable_patches()->CopyFrom(gdxsv.patch_list_.patches());
+	log.set_rule_bin(matching_.rule_bin());
+	for (const auto& u : matching_.users()) log.add_users()->ParseFromString(u.SerializeAsString());
+	log.set_start_at(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count());
+	return log;
+}
+
 void GdxsvBackendRollback::SaveReplay() const {
 	if (!config::GdxSaveReplay || matching_.is_training_game()) {
 		NOTICE_LOG(COMMON, "Skip SaveReplay is_training=%d", matching_.is_training_game());
@@ -1442,12 +1447,12 @@ void GdxsvBackendRollback::SaveReplay() const {
 	auto log = std::make_unique<proto::BattleLogFile>();
 	log->set_game_disk(gdxsv.Disk() == 1 ? "dc1" : "dc2");
 	log->set_battle_code(matching_.battle_code());
-	log->set_log_file_version(20261023);
+	log->set_log_file_version(kGdxsvLogFileVersion);
 	for (int i = 0; i < gdxsv.patch_list_.patches_size(); ++i) {
 		log->add_patches()->CopyFrom(gdxsv.patch_list_.patches(i));
 	}
 	log->set_rule_bin(matching_.rule_bin());
-	log->mutable_users()->CopyFrom(matching_.users());
+	for (const auto& u : matching_.users()) log->add_users()->ParseFromString(u.SerializeAsString());
 
 	for (const auto& kv : input_logs_) {
 		if (0 <= replay_end_frame_ && replay_end_frame_ < kv.first) break;
@@ -1472,7 +1477,9 @@ void GdxsvBackendRollback::SaveReplay() const {
 
 	// Local test replays share one battle code and must never reach the server.
 	const bool upload = config::GdxUploadReplay && !is_local_test_;
-	std::thread([log = std::move(log), upload, replay_dir = gdxsv_replay_dir()]() {
+	const std::string upload_url = "https://lbs.gdxsv.net:8443/lbs/replay_upload?battle_code=" + http::urlEncode(matching_.battle_code()) +
+								   "&session_id=" + std::to_string(matching_.session_id());
+	std::thread([log = std::move(log), upload, upload_url, replay_dir = gdxsv_replay_dir()]() {
 		const auto replay_file = gdxsv_save_replay_file(*log, replay_dir, log->battle_code() + ".pb");
 		if (replay_file.empty() || !upload) {
 			return;
@@ -1480,7 +1487,7 @@ void GdxsvBackendRollback::SaveReplay() const {
 
 		std::vector<http::PostField> fields;
 		fields.emplace_back("file", replay_file, "application/octet-stream");
-		int rc = http::post("https://lbs.gdxsv.net:8443/lbs/replay_upload", fields);
+		int rc = http::post(upload_url, fields);
 		if (rc == 200 || rc == 409) {
 			NOTICE_LOG(COMMON, "SaveReplay: upload OK");
 		} else {
@@ -2153,7 +2160,7 @@ void drawNetworkPlayerName(const std::string& text, bool bold) {
 	ImGui::PopStyleVar();
 }
 
-void drawNetworkPlayerHeading(int player, const proto::BattleLogUser& user,
+void drawNetworkPlayerHeading(int player, const proto::P2PMatchingUser& user,
 							  const GdxsvGgpoNetworkStats& stats, bool connected, bool show_details) {
 	const ImVec2 pos = ImGui::GetCursorScreenPos();
 	const float width = ImGui::GetContentRegionAvail().x;

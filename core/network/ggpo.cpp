@@ -598,8 +598,8 @@ void startSession(int localPort, int localPlayerNum)
 	cb.log_game_state  = log_game_state;
 	cb.on_message      = on_message;
 	gdxsv_ggpo_session_start();
-	gdxsv_ggpo_state.testLog = getenv("GGPO_TEST_LOG") != nullptr;
-	gdxsv_ggpo_state.testNoSkipReplay = getenv("GGPO_TEST_NO_SKIP_REPLAY") != nullptr;
+	gdxsv_ggpo_state.testLog = gdxsv_test_env("GGPO_TEST_LOG") != nullptr;
+	gdxsv_ggpo_state.testNoSkipReplay = gdxsv_test_env("GGPO_TEST_NO_SKIP_REPLAY") != nullptr;
 	gdxsv_ggpo_state.disconnectFlags = 0;
 	gdxsv_ggpo_state.inputBlockCount.fill(0);
 

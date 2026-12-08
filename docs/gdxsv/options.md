@@ -17,7 +17,7 @@ Upstream options it changes are in [upstream.md](upstream.md).
 
 | Key | Default | Effect |
 |---|---|---|
-| `server` | `zdxsv.net` | lobby server host |
+| `server` | `lbs.gdxsv.net` | lobby server host |
 | `loginkey` | empty | lobby account key; generated when empty |
 | `language` | -1 | translation patch: 0 Japanese, 1 Cantonese, 2 English, 3 off |
 | `TextureResolution2D` | -1 | texture pack 2D layer (menus, briefing, HUD, translated images): 1 `<channel>-2d-1x.json` (only the language images, at the original size), 2 `<channel>-2d-2x.json`, 4 `<channel>-2d-4x.json`; -1 takes 2 from a released build's `UseTexturePack=yes`, else 1 |
@@ -77,6 +77,8 @@ Upstream options it changes are in [upstream.md](upstream.md).
 | `ConnectionMedium` | empty (detected) | `Wired`, `Wireless`, `VPN: <name>`: used instead of the detected adapter (warnings, lobby report) |
 | `UdpTestUrl` | gdxsv cloud function | P2P test: asked to send a UDP packet to this client's public address |
 | `PublicIpUrl` | empty (ipify, seeip) | returns this client's public IP as text; replaces the IPv4 and IPv6 lists |
+| `LobbyTlsPin` | empty | 64 hex digits: the lobby is reached over TLS (any server) and its key, or a CA in its chain that signed its certificate, must have this SHA-256; replaces the built-in pin of the default server |
+| `LobbyTlsPort` | 9886 | TCP port of the lobby's TLS listener |
 | `LatencyHost` | empty (Cloud Storage regional endpoints, `storage.REGION.rep.googleapis.com`) | `host[:port]` every region's HTTPS latency test uses instead |
 | `UpdateCheckUrl` | GitHub latest release | release JSON the startup update check reads |
 | `LiveBufferFrames` | 30 | spectating: frames kept behind the live edge (10 to 3600) |
@@ -100,8 +102,10 @@ Upstream options it changes are in [upstream.md](upstream.md).
 
 ## Environment variables
 
-Tests only; they do nothing unless set. Effects are in
-`gdxsv_tests/rollback/README.md`.
+Tests and diagnostics only; they do nothing unless set. All of them work only
+in development builds (version other than a bare `gdxsv-X.Y.Z` tag); a release
+build ignores them and logs `Test variables ignored` once. Effects are
+in `gdxsv_tests/rollback/README.md`.
 
 | Variable | Used by |
 |---|---|
@@ -116,8 +120,7 @@ Tests only; they do nothing unless set. Effects are in
 | `GDXSV_TEST_FRAME_COST_US=<us>` | any game: each emulated frame, rollback re-runs included, that much slower, as on a slower PC (perf cells `slow_*`) |
 | `GDXSV_PRESS_SWEEP=<player>,<start ms>,<hold ms>,<gap min ms>,<gap max ms>` | `rbk_test` match with `GDXSV_TEST_JOYSTICK`: random-time dpad presses on that player |
 | `TEST_RELAY`, `TEST_RELAY_SERVER`, `TEST_RELAY_TOKEN`, `TEST_RELAY_IPV6` | `rbk_test` relays |
-| `TEST_SPECTATOR_LBS`, `TEST_SPECTATOR_UPLINK`, `TEST_UPLINK_ROUND_DELAY` | `rbk_test` live uplink |
-| `GDXSV_SPECTATOR_TEST_REPLAY` | unit test `GdxsvSpectator` |
+| `TEST_SPECTATOR_API`, `TEST_SPECTATOR_TOKEN`, `TEST_SPECTATOR_UPLINK`, `TEST_UPLINK_ROUND_DELAY` | `rbk_test` live uplink (lobby API URL, upload token) |
 | `GDXSV_TEST_START_REPLAY` | online: a file name; once the file appears, the replay whose path it holds (`four_screen <path>`: on four screens) starts as from the menu and the replay browser, or is refused (logged) where the menu would not open (`gdxsv_tests` O7, O8) |
 
 ## Build options (CMake)

@@ -1,5 +1,6 @@
 #include "gdxsv_update.h"
 
+#include "gdxsv_network.h"
 #include <stdclass.h>
 #include <types.h>
 #include <zip.h>
@@ -142,7 +143,7 @@ void GdxsvUpdate::FetchLatestVersionInfo() {
 		http::init();
 		const std::string url =
 			config::loadStr("gdxsv", "UpdateCheckUrl", "https://api.github.com/repos/inada-s/flycast/releases/latest");
-		const int rc = http::get(url, dl, content_type);
+		const int rc = http::get(url, dl, content_type, &kGdxsvDownloadLimits);
 		if (rc != 200) {
 			ERROR_LOG(COMMON, "version check failure: %s", url.c_str());
 			return latest;
@@ -328,7 +329,8 @@ std::shared_future<bool> GdxsvUpdate::StartSelfUpdate() {
 		download_buf_.clear();
 		download_buf_.reserve(latest.download_size);
 		http::init();
-		const int rc = http::get(latest.download_url, download_buf_, content_type);
+		const http::Limits limits{latest.download_size != 0 ? latest.download_size : MaxDownloadSize};
+		const int rc = http::get(latest.download_url, download_buf_, content_type, &limits);
 
 		if (rc != 200) {
 			ERROR_LOG(COMMON, "download failure: %s", latest.download_url.c_str());

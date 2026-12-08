@@ -2,7 +2,7 @@
 """Pre-release check: the full tier and the rollback suite in parallel, each failure again alone,
 then an A/B against the last release for what still fails. One table at the end.
 
-  python gdxsv_tests/precheck.py --exe build/flycast.exe --old-exe <last release flycast-gdxsv.exe> \\
+  python gdxsv_tests/precheck.py --exe build/flycast.exe --old-exe <dev build of the last release> \\
       --release gdxsv-1.10.0 --rom <Disc 2 GDI> --state-dir <dir> --relay-exe <gdxsv.exe>
 
 Verdicts:
@@ -70,7 +70,7 @@ def merged_prs(release):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--exe", required=True, help="the build to check")
-    ap.add_argument("--old-exe", required=True, help="the last release, for the A/B and the suite's A3")
+    ap.add_argument("--old-exe", required=True, help="a development build of the last release's commit (a release ignores the test variables), for the A/B and the suite's A3")
     ap.add_argument("--release", help="the last release's tag, to list the PRs since it for a regression")
     ap.add_argument("--rom", default=os.environ.get("ROM"), help="Disc 2 GDI, for the rollback suite (or ROM)")
     ap.add_argument("--state-dir", default=os.path.join(REPO, "work", "state"), help="rollback suite savestates")

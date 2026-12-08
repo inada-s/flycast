@@ -208,7 +208,7 @@ void gdxsv_emu_end_frame() {
 	// Test: GDXSV_TEST_FRAME_COST_US=<us> makes each emulated frame, rollback re-runs included, that much slower, as
 	// on a slower PC
 	static const int64_t frame_cost_us = [] {
-		const char* us = std::getenv("GDXSV_TEST_FRAME_COST_US");
+		const char* us = gdxsv_test_env("GDXSV_TEST_FRAME_COST_US");
 		return us != nullptr ? std::atoll(us) : 0;
 	}();
 	if (frame_cost_us > 0) gdxsv_sleep_and_busy_wait(frame_cost_us);
@@ -261,7 +261,7 @@ static void gdxsv_multi_pov_tick() {
 // a Present that waits for vsync does (OpenGL, a 59.94 Hz display), with any graphics API and display.
 static void gdxsv_test_present_wait() {
 	static const double period_us = [] {
-		const char* hz = std::getenv("GDXSV_TEST_PRESENT_HZ");
+		const char* hz = gdxsv_test_env("GDXSV_TEST_PRESENT_HZ");
 		return hz != nullptr && std::atof(hz) > 0 ? 1e6 / std::atof(hz) : 0.0;
 	}();
 	if (period_us == 0) return;
@@ -600,6 +600,47 @@ void gdxsv_crash_append_tag(const std::string& logfile, std::vector<http::PostFi
 		ss << std::hex << digest;
 		post_fields.emplace_back("sentry[tags][machine_id]", ss.str().c_str());
 	}
+}
+
+namespace {
+std::string trim_ascii_space(const std::string& s) {
+	const auto first = s.find_first_not_of(" \t\r");
+	if (first == std::string::npos) return "";
+	return s.substr(first, s.find_last_not_of(" \t\r") - first + 1);
+}
+
+bool equals_ignore_case(const std::string& a, const char* b) {
+	const std::string bs(b);
+	return a.size() == bs.size() &&
+		   std::equal(a.begin(), a.end(), bs.begin(), [](char x, char y) { return std::tolower((u8)x) == std::tolower((u8)y); });
+}
+}  // namespace
+
+bool gdxsv_crash_config_copy(const std::string& config_path, const std::string& copy_path) {
+	nowide::ifstream in(config_path, std::ios::binary);
+	if (!in.is_open()) return false;
+	nowide::ofstream out(copy_path, std::ios::binary | std::ios::trunc);
+	if (!out.is_open()) return false;
+
+	std::string line;
+	std::string section;
+	while (std::getline(in, line)) {
+		const std::string t = trim_ascii_space(line);
+		if (!t.empty() && t.front() == '[' && t.back() == ']') {
+			section = trim_ascii_space(t.substr(1, t.size() - 2));
+		} else if (equals_ignore_case(section, "gdxsv")) {
+			const auto eq = t.find('=');
+			if (eq != std::string::npos && equals_ignore_case(trim_ascii_space(t.substr(0, eq)), "loginkey")) {
+				const bool crlf = !line.empty() && line.back() == '\r';
+				line = trim_ascii_space(t.substr(eq + 1)).empty() ? "loginkey = " : "loginkey = ********";
+				if (crlf) line += '\r';
+			}
+		}
+		out << line;
+		if (!in.eof()) out << '\n';
+	}
+	out.close();
+	return !in.bad() && out.good();
 }
 
 static void textCentered(const std::string& text) {
