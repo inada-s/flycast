@@ -8,6 +8,7 @@
 #include "gdxsv.pb.h"
 #include "types.h"
 #include "network/net_platform.h"
+#include "gdxsv_tls.h"
 #include "oslib/http_client.h"
 
 enum class P2PStatus {
@@ -47,6 +48,7 @@ class TcpClient {
 	~TcpClient() { Close(); }
 	bool Connect(const char *host, int port);
 	void SetNonBlocking();
+	bool StartTls(const std::vector<GdxsvTlsPin> &pins);
 	int IsConnected() const;
 	int Recv(char *buf, int len);
 	int Send(const char *buf, int len);
@@ -61,6 +63,7 @@ class TcpClient {
 	std::string host_;
 	std::string local_ip_;
 	int port_ = 0;
+	std::unique_ptr<GdxsvTlsSession> tls_;
 };
 
 class MessageBuffer {

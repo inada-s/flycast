@@ -57,6 +57,13 @@ endif()
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE HAVE_PTHREAD)
 target_include_directories(${PROJECT_NAME} PRIVATE core/deps/protobuf-3.13.0/src)
+
+# Lobby TLS
+set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+set(MBEDTLS_FATAL_WARNINGS OFF CACHE BOOL "" FORCE)
+add_subdirectory(core/deps/mbedtls EXCLUDE_FROM_ALL)
+target_link_libraries(${PROJECT_NAME} PRIVATE mbedtls)
 target_sources(${PROJECT_NAME} PRIVATE
 		core/deps/protobuf-3.13.0/src/google/protobuf/any.cc
 		core/deps/protobuf-3.13.0/src/google/protobuf/any.h
@@ -320,6 +327,8 @@ target_sources(${PROJECT_NAME} PRIVATE
 		core/gdxsv/gdxsv_key_display.h
 		core/gdxsv/gdxsv_network.cpp
 		core/gdxsv/gdxsv_network.h
+		core/gdxsv/gdxsv_tls.cpp
+		core/gdxsv/gdxsv_tls.h
 		core/gdxsv/gdxsv_null_imgui_driver.h
 		core/gdxsv/juice_helper.c
 		core/gdxsv/juice_helper.h
