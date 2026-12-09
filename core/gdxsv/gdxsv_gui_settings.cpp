@@ -62,10 +62,12 @@ void gdxsv_emu_settings_about() {
 	ImGui::SetNextWindowSize(ImVec2(display.x * 0.9f, display.y * 0.9f));
 	if (ImGui::BeginPopupModal(title.c_str(), nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings)) {
 		const float buttonHeight = uiScaled(40);
+		// A scrolling child is a focus target of its own, and the focus would not come back from it to Close.
+		ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true);
 		ImGui::BeginChild("##text", ImVec2(0, -(buttonHeight + ImGui::GetStyle().ItemSpacing.y)), ImGuiChildFlags_Borders,
-						  ImGuiWindowFlags_HorizontalScrollbar | ImGuiWindowFlags_NoNav);
+						  ImGuiWindowFlags_HorizontalScrollbar);
 		ImGui::TextUnformatted(licenses.data(), licenses.data() + licenses.size());
-		// Keyboard and gamepad: the focus stays on Close, so the text is scrolled here.
+		// Keyboard and gamepad scroll the text here.
 		const float line = ImGui::GetTextLineHeightWithSpacing();
 		const float page = ImGui::GetWindowHeight() - line * 2;
 		float scroll = 0;
@@ -79,6 +81,7 @@ void gdxsv_emu_settings_about() {
 		scrollWhenDraggingOnVoid();
 		windowDragScroll();
 		ImGui::EndChild();
+		ImGui::PopItemFlag();
 		if (ImGui::Button(T("Close"), ImVec2(-1, buttonHeight))) ImGui::CloseCurrentPopup();
 		ImGui::SetItemDefaultFocus();
 		ImGui::EndPopup();
