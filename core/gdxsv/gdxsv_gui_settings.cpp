@@ -63,12 +63,24 @@ void gdxsv_emu_settings_about() {
 	if (ImGui::BeginPopupModal(title.c_str(), nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings)) {
 		const float buttonHeight = uiScaled(40);
 		ImGui::BeginChild("##text", ImVec2(0, -(buttonHeight + ImGui::GetStyle().ItemSpacing.y)), ImGuiChildFlags_Borders,
-						  ImGuiWindowFlags_HorizontalScrollbar);
+						  ImGuiWindowFlags_HorizontalScrollbar | ImGuiWindowFlags_NoNav);
 		ImGui::TextUnformatted(licenses.data(), licenses.data() + licenses.size());
+		// Keyboard and gamepad: the focus stays on Close, so the text is scrolled here.
+		const float line = ImGui::GetTextLineHeightWithSpacing();
+		const float page = ImGui::GetWindowHeight() - line * 2;
+		float scroll = 0;
+		if (ImGui::IsKeyDown(ImGuiKey_DownArrow) || ImGui::IsKeyDown(ImGuiKey_GamepadDpadDown) || ImGui::IsKeyDown(ImGuiKey_GamepadLStickDown))
+			scroll += line * 30 * ImGui::GetIO().DeltaTime;
+		if (ImGui::IsKeyDown(ImGuiKey_UpArrow) || ImGui::IsKeyDown(ImGuiKey_GamepadDpadUp) || ImGui::IsKeyDown(ImGuiKey_GamepadLStickUp))
+			scroll -= line * 30 * ImGui::GetIO().DeltaTime;
+		if (ImGui::IsKeyPressed(ImGuiKey_PageDown) || ImGui::IsKeyPressed(ImGuiKey_GamepadR1)) scroll += page;
+		if (ImGui::IsKeyPressed(ImGuiKey_PageUp) || ImGui::IsKeyPressed(ImGuiKey_GamepadL1)) scroll -= page;
+		if (scroll != 0) ImGui::SetScrollY(ImGui::GetScrollY() + scroll);
 		scrollWhenDraggingOnVoid();
 		windowDragScroll();
 		ImGui::EndChild();
 		if (ImGui::Button(T("Close"), ImVec2(-1, buttonHeight))) ImGui::CloseCurrentPopup();
+		ImGui::SetItemDefaultFocus();
 		ImGui::EndPopup();
 	}
 }
