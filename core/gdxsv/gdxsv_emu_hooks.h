@@ -101,6 +101,9 @@ void gdxsv_emu_settings_replay_folder();
 // Settings > Advanced: gdxsv debug fields.
 void gdxsv_emu_settings_advanced();
 
+// Settings > About: a button that shows ThirdPartyLicenses.txt.
+void gdxsv_emu_settings_about();
+
 // settings.gdxsv.skipRenderingAddr for a rollback frame run: the skip
 // rendering hook address, or 0 to render in full.
 uint32_t gdxsv_emu_skip_rendering_addr(bool last_frame);

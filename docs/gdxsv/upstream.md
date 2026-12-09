@@ -30,6 +30,7 @@ upstream ([flyinghead/flycast](https://github.com/flyinghead/flycast)
 | `core/hw/pvr/render_snapshot.cpp/.h` | render snapshots: threaded rendering renders each frame from a copy of VRAM, palette and fog table |
 | `core/ui/render_thread.cpp/.h` | render thread: while the game runs with threaded rendering, frames are rendered and presented there and the main thread only handles window events |
 | `resources/i18n-gdxsv/` | UI translations of the gdxsv pages |
+| `ThirdPartyLicenses.txt` | license texts of the libraries and assets in the release builds; embedded, shown from Settings > About |
 | `tests/src/Gdxsv*.cpp`, `tests/src/test_stubs.cpp` | unit tests |
 | `gdxsv_tests/` | e2e tests: `lib/` (launching instances, hash logs), `rollback/` (rollback and live spectating rigs) |
 | `run.py`, `.github/workflows/run-game.yml` | several local instances; the same on a self-hosted runner |
@@ -412,6 +413,7 @@ every spot is marked and the list is current (`--write` updates it).
 | `core/ui/settings.cpp` | `gui_settings_advanced` | `gdxsv_emu_settings_advanced` |
 | `core/ui/settings.cpp` | `gui_settings_advanced` | "Automatically Report Crashes" help text lists what a gdxsv crash report contains |
 | `core/ui/settings.cpp` | `gui_display_settings` | `Gdxsv`, `gdxsv_emu_settings_gdxsv_tab` |
+| `core/ui/settings_about.cpp` | `gui_settings_about` | include `gdxsv/gdxsv_emu_hooks.h`; `gdxsv_emu_settings_about` (Third-Party Licenses button) |
 | `core/ui/settings_controls.cpp` | `gui_settings_controls` | XInput and DirectInput switches |
 | `core/ui/settings_general.cpp` |  | include `gdxsv/gdxsv_emu_hooks.h` |
 | `core/ui/settings_general.cpp` | `manageSinglePath` | not static, the gdxsv replay folder setting uses it |
