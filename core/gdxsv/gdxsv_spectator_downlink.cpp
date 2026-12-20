@@ -30,7 +30,8 @@ bool HeaderValid(const proto::BattleLogFile &h) {
 bool RoundsValid(const proto::BattleLogFile &r) {
 	return r.start_msg_indexes_size() <= kMaxRounds && r.start_msg_indexes_size() == r.start_msg_randoms_size() &&
 		   r.round_data_size() <= kMaxRounds && r.inputs_size() == 0 && r.users_size() == 0 && r.patches_size() == 0 &&
-		   r.close_reason().empty();
+		   r.close_reason().empty() &&
+		   std::all_of(r.start_msg_indexes().begin(), r.start_msg_indexes().end(), [](int index) { return 0 <= index; });
 }
 
 uint32_t GetU32(const char *p) {
