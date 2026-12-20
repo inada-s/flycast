@@ -2224,6 +2224,11 @@ bool GdxsvBackendReplay::Start() {
 		NOTICE_LOG(COMMON, "Replay has a game patch that cannot be applied");
 		return false;
 	}
+	if (std::any_of(log_file_.start_msg_indexes().begin(), log_file_.start_msg_indexes().end(),
+					[](int index) { return index < 0; })) {
+		NOTICE_LOG(COMMON, "Replay has a round that starts before its first input");
+		return false;
+	}
 	NOTICE_LOG(COMMON, "game_disk = %s", log_file_.game_disk().c_str());
 	if (kGdxsvLogFileVersion < log_file_.log_file_version()) {
 		ERROR_LOG(COMMON, "Replay version %d is newer than %d, the newest this build plays", log_file_.log_file_version(),
