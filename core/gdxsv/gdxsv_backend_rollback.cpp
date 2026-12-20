@@ -805,13 +805,18 @@ void GdxsvBackendRollback::Close() {
 	if (ggpo::active()) UpdateRemotePeerLoss();
 	ggpo::stopSession();
 	config::GGPOEnable.reset();
-	config::NetworkStats.load();
-	config::FixedFrequency.load();
-	config::LimitFPS.load();
-	config::AudioBufferSize.load();
-	config::DSPEnabled.load();
-	config::SkipFrame.load();
-	config::DynarecEnabled.load();
+	// load() alone leaves an option overridden: read-only in the settings and not saved.
+	const auto restore = [](auto& option) {
+		option.reset();
+		option.load();
+	};
+	restore(config::NetworkStats);
+	restore(config::FixedFrequency);
+	restore(config::LimitFPS);
+	restore(config::AudioBufferSize);
+	restore(config::DSPEnabled);
+	restore(config::SkipFrame);
+	restore(config::DynarecEnabled);
 	RestorePatch();
 	osd_network_stat_ = false;
 	error_fast_return_ = false;
