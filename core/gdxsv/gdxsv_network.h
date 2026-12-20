@@ -66,32 +66,6 @@ class TcpClient {
 	std::unique_ptr<GdxsvTlsSession> tls_;
 };
 
-class MessageBuffer {
-   public:
-	static const int kBufSize = 50;
-	MessageBuffer();
-	void SessionId(const std::string &session_id);
-	bool CanPush() const;
-	bool PushBattleMessage(const std::string &user_id, u8 *body, u32 body_length);
-	const proto::Packet &Packet();
-	void ApplySeqAck(u32 seq, u32 ack);
-	void Clear();
-
-   private:
-	u32 msg_seq_;
-	u32 snd_seq_;
-	proto::Packet packet_;
-};
-
-class MessageFilter {
-   public:
-	bool IsNextMessage(const proto::BattleMessage &msg);
-	void Clear();
-
-   private:
-	std::map<std::string, u32> recv_seq;
-};
-
 class UdpRemote {
    public:
 	enum class IpPref { Any, V4Only, V6Only };

@@ -85,7 +85,7 @@ static const u32 dc1RenderOnlyFuncs[] = {
 	0x0c115074, 0x0c1150c4,                                      // 2D pass
 };
 
-bool Gdxsv::InGame() const { return enabled_ && (netmode_ == NetMode::McsUdp || netmode_ == NetMode::McsRollback); }
+bool Gdxsv::InGame() const { return enabled_ && netmode_ == NetMode::McsRollback; }
 
 // The players fight: game mode 2/7 (not the briefing and intro 2/5, nor 2/13 after the round),
 // past the "operation start" banner and before the winner is set.
@@ -100,7 +100,7 @@ bool Gdxsv::InBattlePlay() const {
 
 bool Gdxsv::IsOnline() const {
 	return enabled_ &&
-		   (netmode_ == NetMode::McsUdp || netmode_ == NetMode::McsRollback || netmode_ == NetMode::Lbs || lbs_net_.IsConnected());
+		   (netmode_ == NetMode::McsRollback || netmode_ == NetMode::Lbs || lbs_net_.IsConnected());
 }
 
 bool Gdxsv::IsSaveStateAllowed() const { return netmode_ == NetMode::Offline; }
@@ -120,7 +120,6 @@ void Gdxsv::DisplayOSD() {
 const char *Gdxsv::NetModeString() const {
 	if (netmode_ == NetMode::Offline) return "Offline";
 	if (netmode_ == NetMode::Lbs) return "Lbs";
-	if (netmode_ == NetMode::McsUdp) return "McsUdp";
 	if (netmode_ == NetMode::McsRollback) return "McsRollback";
 	if (netmode_ == NetMode::Replay) return "Replay";
 	return "Unknown";
@@ -148,7 +147,6 @@ void Gdxsv::Reset(bool loading_state) {
 		}
 		lobby_patch_list_.Clear();
 	}
-	udp_net_.Reset();
 	rollback_net_.Reset();
 	replay_net_.Reset();
 	netmode_ = NetMode::Offline;
@@ -709,19 +707,12 @@ void Gdxsv::HandleRPC() {
 			} else {
 				netmode_ = NetMode::Offline;
 			}
+		} else if (~host_ip == 0) {
+			rollback_net_.Open();
+			netmode_ = NetMode::McsRollback;
 		} else {
-			if (~host_ip == 0) {
-				rollback_net_.Open();
-				netmode_ = NetMode::McsRollback;
-			} else {
-				char addr_buf[INET_ADDRSTRLEN];
-				inet_ntop(AF_INET, &host_ip, addr_buf, INET_ADDRSTRLEN);
-				if (udp_net_.Connect(std::string(addr_buf), port)) {
-					netmode_ = NetMode::McsUdp;
-				} else {
-					netmode_ = NetMode::Offline;
-				}
-			}
+			WARN_LOG(COMMON, "Battle connection refused: the lobby gave a match server, not a P2P battle");
+			netmode_ = NetMode::Offline;
 		}
 	}
 
@@ -732,10 +723,6 @@ void Gdxsv::HandleRPC() {
 				lbs_net_.Close();
 			}
 			going_to_battle_ = false;
-		} else if (netmode_ == NetMode::McsUdp) {
-			netmode_ = NetMode::Offline;
-			udp_net_.CloseMcsRemoteWithReason("cl_app_close");
-
 		} else if (netmode_ == NetMode::McsRollback) {
 			rollback_net_.SetCloseReason("cl_app_close");
 			rollback_net_.Close();
@@ -749,8 +736,6 @@ void Gdxsv::HandleRPC() {
 	if (gdx_rpc.request == GDX_RPC_SOCK_READ) {
 		if (netmode_ == NetMode::Lbs) {
 			response = lbs_net_.OnSockRead(gdx_rpc.param1, gdx_rpc.param2);
-		} else if (netmode_ == NetMode::McsUdp) {
-			response = udp_net_.OnSockRead(gdx_rpc.param1, gdx_rpc.param2);
 		} else if (netmode_ == NetMode::Replay) {
 			response = replay_net_.OnSockRead(gdx_rpc.param1, gdx_rpc.param2);
 		} else if (netmode_ == NetMode::McsRollback) {
@@ -761,8 +746,6 @@ void Gdxsv::HandleRPC() {
 	if (gdx_rpc.request == GDX_RPC_SOCK_WRITE) {
 		if (netmode_ == NetMode::Lbs) {
 			response = lbs_net_.OnSockWrite(gdx_rpc.param1, gdx_rpc.param2);
-		} else if (netmode_ == NetMode::McsUdp) {
-			response = udp_net_.OnSockWrite(gdx_rpc.param1, gdx_rpc.param2);
 		} else if (netmode_ == NetMode::Replay) {
 			response = replay_net_.OnSockWrite(gdx_rpc.param1, gdx_rpc.param2);
 		} else if (netmode_ == NetMode::McsRollback) {
@@ -773,8 +756,6 @@ void Gdxsv::HandleRPC() {
 	if (gdx_rpc.request == GDX_RPC_SOCK_POLL) {
 		if (netmode_ == NetMode::Lbs) {
 			response = lbs_net_.OnSockPoll();
-		} else if (netmode_ == NetMode::McsUdp) {
-			response = udp_net_.OnSockPoll();
 		} else if (netmode_ == NetMode::Replay) {
 			response = replay_net_.OnSockPoll();
 		} else if (netmode_ == NetMode::McsRollback) {

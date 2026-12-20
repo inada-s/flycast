@@ -911,61 +911,6 @@ void UdpClient::Close() {
 	}
 }
 
-MessageBuffer::MessageBuffer() { Clear(); }
-
-bool MessageBuffer::CanPush() const { return packet_.battle_data().size() < kBufSize; }
-
-void MessageBuffer::SessionId(const std::string &session_id) { packet_.set_session_id(session_id.c_str()); }
-
-bool MessageBuffer::PushBattleMessage(const std::string &user_id, u8 *body, u32 body_length) {
-	if (!CanPush()) {
-		// buffer full
-		return false;
-	}
-
-	auto msg = packet_.add_battle_data();
-	msg->set_seq(msg_seq_);
-	msg->set_user_id(user_id);
-	msg->set_body(body, body_length);
-	packet_.set_seq(msg_seq_);
-	msg_seq_++;
-	return true;
-}
-
-const proto::Packet &MessageBuffer::Packet() { return packet_; }
-
-void MessageBuffer::ApplySeqAck(u32 seq, u32 ack) {
-	// The ack comes off the network: never delete past what is buffered.
-	if (snd_seq_ <= ack && ack < msg_seq_) {
-		packet_.mutable_battle_data()->DeleteSubrange(0, ack - snd_seq_ + 1);
-		snd_seq_ = ack + 1;
-	} else if (msg_seq_ <= ack) {
-		packet_.mutable_battle_data()->Clear();
-		snd_seq_ = msg_seq_;
-	}
-	if (packet_.ack() < seq) {
-		packet_.set_ack(seq);
-	}
-}
-
-void MessageBuffer::Clear() {
-	packet_.Clear();
-	packet_.set_type(proto::MessageType::Battle);
-	msg_seq_ = 1;
-	snd_seq_ = 1;
-}
-
-bool MessageFilter::IsNextMessage(const proto::BattleMessage &msg) {
-	auto last_seq = recv_seq[msg.user_id()];
-	if (last_seq == 0 || msg.seq() == last_seq + 1) {
-		recv_seq[msg.user_id()] = msg.seq();
-		return true;
-	}
-	return false;
-}
-
-void MessageFilter::Clear() { recv_seq.clear(); }
-
 void UdpPingPong::Start(uint32_t session_id, uint8_t peer_id, int port, int duration_ms) {
 	if (running_) return;
 	verify(peer_id < N);
