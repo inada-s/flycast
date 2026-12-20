@@ -22,6 +22,7 @@
 #include "wsi/context.h"
 #include "oslib/storage.h"
 #include "mainui.h"
+#include "gdxsv/gdxsv_emu_hooks.h"
 #ifdef __ANDROID__
 #if HOST_CPU == CPU_ARM64 && USE_VULKAN
 #include "rend/vulkan/adreno.h"
@@ -105,6 +106,7 @@ void gui_settings_about()
 		header("DirectX");
 	ImGui::Text(T("Driver Name: %s"), GraphicsContext::Instance()->getDriverName().c_str());
 	ImGui::Text(T("Version: %s"), GraphicsContext::Instance()->getDriverVersion().c_str());
+	gdxsv_emu_settings_about();
 
 #if defined(__ANDROID__) && HOST_CPU == CPU_ARM64 && USE_VULKAN
 	if (isVulkan(config::RendererType))

@@ -10,6 +10,7 @@
 #include "imgui_stdlib.h"
 #include "libs.h"
 #include "oslib/i18n.h"
+#include "oslib/resources.h"
 #include "ui/gui_util.h"
 
 using namespace i18n;
@@ -39,6 +40,51 @@ void gdxsv_emu_settings_advanced() {
 	{
 		ImGui::InputText("GdxTexturePackChannel", &config::GdxTexturePackChannel.get(), ImGuiInputTextFlags_None, nullptr,
 						 nullptr);
+	}
+}
+
+void gdxsv_emu_settings_about() {
+	static std::string licenses;
+	const std::string title = std::string(T("Third-Party Licenses")) + "###ThirdPartyLicenses";
+
+	ImGui::Spacing();
+	if (ImGui::Button(T("Third-Party Licenses"))) {
+		if (licenses.empty()) {
+			size_t size = 0;
+			const std::unique_ptr<u8[]> data = resource::load("gdxsv/ThirdPartyLicenses.txt", size);
+			if (data != nullptr) licenses.assign((const char*)data.get(), size);
+		}
+		ImGui::OpenPopup("###ThirdPartyLicenses");
+	}
+
+	const ImVec2 display = ImGui::GetIO().DisplaySize;
+	ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f, display.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+	ImGui::SetNextWindowSize(ImVec2(display.x * 0.9f, display.y * 0.9f));
+	if (ImGui::BeginPopupModal(title.c_str(), nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings)) {
+		const float buttonHeight = uiScaled(40);
+		// A scrolling child is a focus target of its own, and the focus would not come back from it to Close.
+		ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true);
+		ImGui::BeginChild("##text", ImVec2(0, -(buttonHeight + ImGui::GetStyle().ItemSpacing.y)), ImGuiChildFlags_Borders,
+						  ImGuiWindowFlags_HorizontalScrollbar);
+		ImGui::TextUnformatted(licenses.data(), licenses.data() + licenses.size());
+		// Keyboard and gamepad scroll the text here.
+		const float line = ImGui::GetTextLineHeightWithSpacing();
+		const float page = ImGui::GetWindowHeight() - line * 2;
+		float scroll = 0;
+		if (ImGui::IsKeyDown(ImGuiKey_DownArrow) || ImGui::IsKeyDown(ImGuiKey_GamepadDpadDown) || ImGui::IsKeyDown(ImGuiKey_GamepadLStickDown))
+			scroll += line * 30 * ImGui::GetIO().DeltaTime;
+		if (ImGui::IsKeyDown(ImGuiKey_UpArrow) || ImGui::IsKeyDown(ImGuiKey_GamepadDpadUp) || ImGui::IsKeyDown(ImGuiKey_GamepadLStickUp))
+			scroll -= line * 30 * ImGui::GetIO().DeltaTime;
+		if (ImGui::IsKeyPressed(ImGuiKey_PageDown) || ImGui::IsKeyPressed(ImGuiKey_GamepadR1)) scroll += page;
+		if (ImGui::IsKeyPressed(ImGuiKey_PageUp) || ImGui::IsKeyPressed(ImGuiKey_GamepadL1)) scroll -= page;
+		if (scroll != 0) ImGui::SetScrollY(ImGui::GetScrollY() + scroll);
+		scrollWhenDraggingOnVoid();
+		windowDragScroll();
+		ImGui::EndChild();
+		ImGui::PopItemFlag();
+		if (ImGui::Button(T("Close"), ImVec2(-1, buttonHeight))) ImGui::CloseCurrentPopup();
+		ImGui::SetItemDefaultFocus();
+		ImGui::EndPopup();
 	}
 }
 
