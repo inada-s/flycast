@@ -9,7 +9,6 @@
 #include "gdxsv_backend_replay.h"
 #include "gdxsv_backend_rollback.h"
 #include "gdxsv_backend_tcp.h"
-#include "gdxsv_backend_udp.h"
 #include "gdxsv_key_display.h"
 #include "network/miniupnp.h"
 #include "types.h"
@@ -19,12 +18,10 @@ class Gdxsv {
 	friend GdxsvBackendReplay;
 	friend GdxsvBackendRollback;
 	friend GdxsvBackendTcp;
-	friend GdxsvBackendUdp;
 
 	enum class NetMode {
 		Offline,
 		Lbs,
-		McsUdp,
 		McsRollback,
 		Replay,
 	};
@@ -139,7 +136,6 @@ class Gdxsv {
 
 	MiniUPnP upnp_;
 	GdxsvBackendTcp lbs_net_;
-	GdxsvBackendUdp udp_net_;
 	GdxsvBackendReplay replay_net_;
 	GdxsvBackendRollback rollback_net_;
 	GdxsvKeyDisplay key_display_;

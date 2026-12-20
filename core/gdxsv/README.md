@@ -10,10 +10,10 @@ options and changed upstream files: `docs/gdxsv/`.
 | gdxsv | the online service of Mobile Suit Gundam: Federation vs. Zeon (DX); also the global `Gdxsv gdxsv` object |
 | disk | which game is running: 1 = Federation vs. Zeon, 2 = Federation vs. Zeon DX (`Gdxsv::disk_`) |
 | LBS | lobby server: login, lobby, match making; also relays live spectating |
-| MCS | match server: the battle connection of the UDP backend |
+| MCS | match server of gdxsv. Battles here are P2P and do not connect to it; `NetMode::McsRollback` is the battle connection of the rollback backend |
 | patch | SH4 code written into guest RAM (`gdxsv_patch/`, `gdxsv_patch.inc`) that hands the game's network calls to the emulator |
 | gdx RPC | a request the patched game writes to guest RAM for the emulator to serve (socket open, read, write, poll) |
-| backend | where the game's network calls go: TCP (lobby), UDP (match), rollback (GGPO) or replay |
+| backend | where the game's network calls go: TCP (lobby), rollback (GGPO) or replay |
 | relay | a peer or server that forwards rollback packets between peers that cannot reach each other |
 | replay | a recorded battle played back from its inputs |
 | live | spectating a battle while it is played: uplink from a player, downlink to a spectator |
@@ -43,7 +43,6 @@ options and changed upstream files: `docs/gdxsv/`.
 | `gdxsv_tls.cpp/.h` | TLS client over a lobby socket (mbed TLS), the server checked by its key pin |
 | `juice_helper.c/.h` | STUN binding request and response (from libjuice) |
 | `gdxsv_backend_tcp.cpp/.h` | TCP backend: the lobby (LBS) connection |
-| `gdxsv_backend_udp.cpp/.h` | UDP backend: MCS over UDP |
 | `gdxsv_backend_rollback.cpp/.h` | rollback backend: GGPO session for a battle |
 | `gdxsv_ggpo.cpp/.h` | gdxsv GGPO session (up to 4 peers, relays) on top of `core/network/ggpo.cpp`; disconnect, network stats, random input |
 | `gdxsv_ggpo_hooks.cpp/.h` | called from `core/network/ggpo.cpp`: per-frame state hash log (`gdxsv:hashlog`), session state `gdxsv_ggpo_state`; `gdxsv_ggpo_upstream` gives `gdxsv_ggpo.cpp` the upstream session state |

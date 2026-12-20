@@ -220,33 +220,20 @@ def online_payload(ctx):
     return result(payload_checks(p, lbs, reqs))
 
 
-@case("O2", "lobby to battle: training lobby entry, force start, mobile suit select, battle (local gdxsv)")
-def online_battle(ctx):
-    p, lbs, _ = login(ctx, "O2", LOGIN_KEY, battle=True)
-    return result(battle_checks(p, lbs, rollback=False))
-
-
 @case("O3", "lobby to a rollback battle: P2P lobby, one player (local gdxsv)")
 def online_rollback(ctx):
     p, lbs, _ = login(ctx, "O3", LOGIN_KEY, battle=True, mcs_region="p2p")
-    return result(battle_checks(p, lbs, rollback=True))
+    return result(battle_checks(p, lbs))
 
 
-def battle_checks(p, lbs: str, rollback: bool) -> list:
+def battle_checks(p, lbs: str) -> list:
     log = p.log
-    c = [{"what": "probe ran", "ok": p.clean, **p.facts()},
-         {"what": "battle scene reached", "ok": p.e2e.get("battle") == "1"}]
-    if rollback:
-        return c + [
-            {"what": "lobby sent the P2P matching", "ok": "Command: lbsP2PMatching, Direction: ServerToClient" in lbs},
-            {"what": "GGPO session started", "ok": "StartGGPOSession" in log and "Peer count 1" in log},
-            {"what": "battle loaded on the rollback backend", "ok": "LoadEndMsg Join" in log},
-        ]
-    return c + [
-        {"what": "lobby gave the battle server", "ok": "Command: lbsAskMcsAddress, Direction: ClientToServer" in lbs},
-        {"what": "battle server room joined over UDP", "ok": "new McsRoom" in lbs and "join udp peer" in lbs},
-        {"what": "UDP backend logged in to the battle",
-         "ok": "gdxsv_backend_udp" in log and f"user_id:{USER[0]}" in log},
+    return [
+        {"what": "probe ran", "ok": p.clean, **p.facts()},
+        {"what": "battle scene reached", "ok": p.e2e.get("battle") == "1"},
+        {"what": "lobby sent the P2P matching", "ok": "Command: lbsP2PMatching, Direction: ServerToClient" in lbs},
+        {"what": "GGPO session started", "ok": "StartGGPOSession" in log and "Peer count 1" in log},
+        {"what": "battle loaded on the rollback backend", "ok": "LoadEndMsg Join" in log},
     ]
 
 
