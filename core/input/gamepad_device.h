@@ -130,6 +130,8 @@ public:
 	virtual void resetMappingToDefault(bool arcade, bool gamepad) {
 		input_mapper = getDefaultMapping();
 	}
+	// gdxsv: the mapping loaded from a file binds inputs this device doesn't have
+	virtual bool hasInvalidBindings() { return false; }
 	void clearButtonMapping(u32 port, DreamcastKey key);
 	void clearAxisMapping(u32 port, DreamcastKey key);
 

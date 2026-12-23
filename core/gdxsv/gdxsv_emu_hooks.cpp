@@ -34,6 +34,7 @@
 #include "hw/pvr/Renderer_if.h"
 #include "hw/pvr/render_snapshot.h"
 #include "imgui/imgui.h"
+#include "input/gamepad_device.h"
 #include "imgui/imgui_internal.h"
 #include "json.hpp"
 #include "libs.h"
@@ -43,16 +44,21 @@
 #include "oslib/http_client.h"
 #include "oslib/i18n.h"
 #include "oslib/oslib.h"
+#include "oslib/storage.h"
 #include "stdclass.h"
 #include "ui/IconsFontAwesome6.h"
 #include "ui/gui_util.h"
 #include "ui/imgui_driver.h"
 #include "xxhash.h"
+#ifdef USE_SDL
+#include <SDL.h>
+#endif
 
 using namespace nlohmann;
 
 static void gdxsv_update_popup();
 static void gdxsv_texture_update_popup();
+static void input_backend_changed_popup();
 static void wireless_warning_popup(const std::string& connection_medium);
 static void vpn_warning_toast(const std::string& connection_medium);
 static void p2p_connection_toast();
@@ -479,7 +485,8 @@ void gdxsv_emu_gui_display() {
 	if (gui_state == GuiState::Main) {
 		gdxsv_update_popup();
 		gdxsv_texture_update_popup();
-		
+		input_backend_changed_popup();
+
 		static std::string connection_medium = gdxsv_connection_medium_or_setting();
 		wireless_warning_popup(connection_medium);
 		vpn_warning_toast(connection_medium);
@@ -784,6 +791,80 @@ static void gdxsv_texture_update_popup() {
 		}
 
 		ImGui::SetItemDefaultFocus();
+		ImGui::EndPopup();
+	}
+	ImGui::PopStyleVar(2);
+}
+
+static std::string input_backend_signature() {
+#ifdef USE_SDL
+	SDL_version v;
+	SDL_GetVersion(&v);
+	// sdl2-compat (SDL3 underneath) numbers its patch levels from 50
+	return "SDL" + std::to_string(v.major) + "." + std::to_string(v.minor) + (v.patch >= 50 ? "-compat" : "");
+#else
+	return "";
+#endif
+}
+
+static bool has_sdl_mapping_files() {
+	try {
+		for (const auto& file : hostfs::storage().listContent(get_writable_config_path("mappings"))) {
+			const std::string& name = file.name;
+			if (!file.isDirectory && name.rfind("SDL_", 0) == 0 && name.size() > 4 && name.compare(name.size() - 4, 4, ".cfg") == 0)
+				return true;
+		}
+	} catch (...) {
+	}
+	return false;
+}
+
+// Shown once after the SDL generation changes: mappings are keyed by SDL's device names and raw
+// input codes, and those change with it (inada-s/flycast#683)
+static void input_backend_changed_popup() {
+	static bool checked = false;
+	static std::vector<std::string> broken_gamepads;
+	const bool no_popup_opened = !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId);
+
+	if (!checked && no_popup_opened) {
+		checked = true;
+		const std::string signature = input_backend_signature();
+		const std::string seen = config::loadStr("gdxsv", "InputBackend");
+		if (!signature.empty() && signature != seen) {
+			config::saveStr("gdxsv", "InputBackend", signature);
+			bool changed = !seen.empty();
+#ifdef _WIN32
+			// The Windows build went to sdl2-compat in 1.12.0, before the signature was recorded
+			if (seen.empty() && signature.find("-compat") != std::string::npos) changed = true;
+#endif
+			if (changed && has_sdl_mapping_files()) {
+				for (int i = 0; i < GamepadDevice::GetGamepadCount(); i++) {
+					const auto gamepad = GamepadDevice::GetGamepad(i);
+					if (gamepad != nullptr && gamepad->hasInvalidBindings()) broken_gamepads.push_back(gamepad->name());
+				}
+				NOTICE_LOG(COMMON, "input backend changed: '%s' -> '%s', %d gamepads with invalid bindings", seen.c_str(),
+						   signature.c_str(), (int)broken_gamepads.size());
+				ImGui::OpenPopup("###InputBackend");
+			}
+		}
+	}
+
+	push_update_dialog_style();
+	const std::string title = std::string(i18n::T("Check your controller settings")) + "###InputBackend";
+	if (ImGui::BeginPopupModal(title.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
+		ImGui::TextWrapped("%s", i18n::T("The input library was replaced in a recent update. Controller mappings made before it may no longer "
+										 "work as they did. Please check your controller settings before playing online."));
+		if (!broken_gamepads.empty()) {
+			ImGui::TextWrapped("%s", i18n::T("These controllers have mappings to buttons or axes that no longer exist:"));
+			for (const std::string& name : broken_gamepads)
+				ImGui::TextColored(ImVec4(1.f, 0.75f, 0.f, 1.f), ICON_FA_TRIANGLE_EXCLAMATION "  %s", name.c_str());
+		}
+		const int pressed =
+			dialog_button_pair(icon_label(ICON_FA_GAMEPAD, i18n::T("Open Settings")), icon_label(ICON_FA_XMARK, i18n::T("Close")));
+		if (pressed != 0) {
+			ImGui::CloseCurrentPopup();
+			if (pressed == 1) gui_setState(GuiState::Settings);
+		}
 		ImGui::EndPopup();
 	}
 	ImGui::PopStyleVar(2);
