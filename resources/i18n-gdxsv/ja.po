@@ -955,3 +955,18 @@ msgstr "クラッシュレポートを sentry.io に自動送信し、問題の�
 
 msgid "Third-Party Licenses"
 msgstr "サードパーティライセンス"
+
+msgid "Check your controller settings"
+msgstr "コントローラー設定を確認してください"
+
+msgid "The input library was replaced in a recent update. Controller mappings made before it may no longer work as they did. Please check your controller settings before playing online."
+msgstr "最近のアップデートで入力ライブラリが入れ替わりました。それ以前に行ったコントローラーの割り当てが、以前と同じように動かない可能性があります。オンライン対戦の前にコントローラー設定を確認してください。"
+
+msgid "These controllers have mappings to buttons or axes that no longer exist:"
+msgstr "次のコントローラーには、存在しなくなったボタンや軸への割り当てがあります:"
+
+msgid "Open Settings"
+msgstr "設定を開く"
+
+msgid "Some mapped buttons or axes don't exist on this controller. Please map them again."
+msgstr "このコントローラーに存在しないボタンや軸への割り当てがあります。割り当て直してください。"

@@ -1037,6 +1037,14 @@ void gui_settings_controls(std::array<bool, 4>& mapleDevicesChanges, std::array<
 
 				ImGui::TableSetColumnIndex(1);
 				ImGui::Text("%s", gamepad->name().c_str());
+				// gdxsv
+				if (gamepad->hasInvalidBindings())
+				{
+					ImGui::SameLine();
+					ImGui::TextColored(ImVec4(1.f, 0.75f, 0.f, 1.f), ICON_FA_TRIANGLE_EXCLAMATION);
+					if (ImGui::IsItemHovered())
+						ImGui::SetTooltip("%s", T("Some mapped buttons or axes don't exist on this controller. Please map them again."));
+				}
 
 #if defined(USE_DREAMLINK_DEVICES)
 				ImGui::TableSetColumnIndex(2);
