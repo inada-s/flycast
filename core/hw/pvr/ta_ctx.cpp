@@ -183,6 +183,27 @@ void FinishRender(TA_context* ctx)
 	frame_finished.Set();
 }
 
+// gdxsv: render snapshots. DequeueRender() here would take the frame being rendered for a cancelled one and recycle
+// it under the render thread, which then draws from a context that tactx_Term() deleted.
+void CancelQueuedRender()
+{
+	if (!rendsnap::enabled())
+	{
+		FinishRender(DequeueRender());
+		return;
+	}
+	TA_context *queued;
+	{
+		std::lock_guard<std::mutex> _(snapshotQueueMutex);
+		queued = snapshotQueued;
+		snapshotQueued = nullptr;
+		snapshotQueuedCopy = -1;
+	}
+	if (queued != nullptr)
+		tactx_Recycle(queued);
+	frame_finished.Set();
+}
+
 static std::mutex mtx_pool;
 using Lock = std::lock_guard<std::mutex>;
 
