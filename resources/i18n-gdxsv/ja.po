@@ -956,11 +956,11 @@ msgstr "クラッシュレポートを sentry.io に自動送信し、問題の�
 msgid "Third-Party Licenses"
 msgstr "サードパーティライセンス"
 
-msgid "Check your controller settings before playing"
-msgstr "対戦の前にコントローラー設定を確認してください"
+msgid "Controller settings"
+msgstr "コントローラー設定の確認"
 
-msgid "Some buttons may not work correctly."
-msgstr "ボタンが正しく動かない可能性があります。"
+msgid "We recommend checking that your button settings are correct before playing."
+msgstr "対戦前にボタン設定が正しいかチェックすることをおすすめします。"
 
 msgid "Controllers that need to be set up again:"
 msgstr "再設定が必要なコントローラー:"

@@ -850,9 +850,9 @@ static void input_backend_changed_popup() {
 	}
 
 	push_update_dialog_style();
-	const std::string title = std::string(i18n::T("Check your controller settings before playing")) + "###InputBackend";
+	const std::string title = std::string(i18n::T("Controller settings")) + "###InputBackend";
 	if (ImGui::BeginPopupModal(title.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
-		ImGui::TextWrapped("%s", i18n::T("Some buttons may not work correctly."));
+		ImGui::TextWrapped("%s", i18n::T("We recommend checking that your button settings are correct before playing."));
 		if (!broken_gamepads.empty()) {
 			ImGui::TextWrapped("%s", i18n::T("Controllers that need to be set up again:"));
 			for (const std::string& name : broken_gamepads)
