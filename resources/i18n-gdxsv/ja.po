@@ -959,14 +959,14 @@ msgstr "サードパーティライセンス"
 msgid "Check your controller settings"
 msgstr "コントローラー設定を確認してください"
 
-msgid "The input library was replaced in a recent update. Controller mappings made before it may no longer work as they did. Please check your controller settings before playing online."
-msgstr "最近のアップデートで入力ライブラリが入れ替わりました。それ以前に行ったコントローラーの割り当てが、以前と同じように動かない可能性があります。オンライン対戦の前にコントローラー設定を確認してください。"
+msgid "Your button mappings may have shifted. Please check them in the settings before playing online."
+msgstr "ボタンの割り当てがずれている可能性があります。対戦の前に、設定画面で確認してください。"
 
-msgid "These controllers have mappings to buttons or axes that no longer exist:"
-msgstr "次のコントローラーには、存在しなくなったボタンや軸への割り当てがあります:"
+msgid "Controllers that need to be set up again:"
+msgstr "再設定が必要なコントローラー:"
 
 msgid "Open Settings"
 msgstr "設定を開く"
 
-msgid "Some mapped buttons or axes don't exist on this controller. Please map them again."
-msgstr "このコントローラーに存在しないボタンや軸への割り当てがあります。割り当て直してください。"
+msgid "Some button mappings don't work. Please set them up again."
+msgstr "使えないボタン割り当てがあります。設定し直してください。"

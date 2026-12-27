@@ -852,10 +852,9 @@ static void input_backend_changed_popup() {
 	push_update_dialog_style();
 	const std::string title = std::string(i18n::T("Check your controller settings")) + "###InputBackend";
 	if (ImGui::BeginPopupModal(title.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove)) {
-		ImGui::TextWrapped("%s", i18n::T("The input library was replaced in a recent update. Controller mappings made before it may no longer "
-										 "work as they did. Please check your controller settings before playing online."));
+		ImGui::TextWrapped("%s", i18n::T("Your button mappings may have shifted. Please check them in the settings before playing online."));
 		if (!broken_gamepads.empty()) {
-			ImGui::TextWrapped("%s", i18n::T("These controllers have mappings to buttons or axes that no longer exist:"));
+			ImGui::TextWrapped("%s", i18n::T("Controllers that need to be set up again:"));
 			for (const std::string& name : broken_gamepads)
 				ImGui::TextColored(ImVec4(1.f, 0.75f, 0.f, 1.f), ICON_FA_TRIANGLE_EXCLAMATION "  %s", name.c_str());
 		}
