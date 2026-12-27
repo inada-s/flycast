@@ -27,6 +27,8 @@
 class CommandPool : public FlightManager
 {
 public:
+	// gdxsv: the members would be destroyed pools first, then the buffers allocated from them
+	~CommandPool() override { Term(); }
 	void Init(size_t chainSize = 2);
 	void Term();
 	void BeginFrame();
