@@ -86,20 +86,26 @@ void DX11Texture::UploadToGPU(int width, int height, const u8* temp_tex_buffer, 
 			desc.BindFlags |= D3D11_BIND_RENDER_TARGET;
 			mipmapLevels = 1;
 		}
-		if (SUCCEEDED(DX11Context::Instance()->getDevice()->CreateTexture2D(&desc, nullptr, &texture.get())))
+		// gdxsv: a failure leaves the texture empty instead of ending the process. If the device was removed, the next
+		// Present recreates it and the renderer.
+		ID3D11Device *device = DX11Context::Instance()->getDevice();
+		HRESULT hr = device->CreateTexture2D(&desc, nullptr, &texture.get());
+		if (SUCCEEDED(hr))
 		{
 			D3D11_SHADER_RESOURCE_VIEW_DESC viewDesc{};
 			viewDesc.Format = desc.Format;
 			viewDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
 			viewDesc.Texture2D.MipLevels = desc.MipLevels == 0 ? -1 : desc.MipLevels;
-			DX11Context::Instance()->getDevice()->CreateShaderResourceView(texture, &viewDesc, &textureView.get());
+			hr = device->CreateShaderResourceView(texture, &viewDesc, &textureView.get());
 		}
-		else
+		if (FAILED(hr) || texture == nullptr || textureView == nullptr)
 		{
-			ERROR_LOG(RENDERER, "Texture creation failed type %d dim %dx%d mipmap %d (included %d)", tex_type, width, height, mipmapped, mipmapsIncluded);
+			ERROR_LOG(RENDERER, "Texture creation failed type %d dim %dx%d mipmap %d (included %d) hr %x device removed reason %x",
+					(int)tex_type, width, height, mipmapped, mipmapsIncluded, (u32)hr, (u32)device->GetDeviceRemovedReason());
+			textureView.reset();
+			texture.reset();
+			return;
 		}
-		verify(texture != nullptr);
-		verify(textureView != nullptr);
 	}
 
 	for (int i = 0; i < mipmapLevels; i++)

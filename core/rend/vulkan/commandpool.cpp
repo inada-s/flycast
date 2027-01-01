@@ -47,9 +47,14 @@ void CommandPool::Term()
 	if (!fences.empty())
 	{
 		std::vector<vk::Fence> allFences = vk::uniqueToRaw(fences);
-		vk::Result res = device.waitForFences(allFences, true, UINT64_MAX);
-		if (res != vk::Result::eSuccess)
-			WARN_LOG(RENDERER, "CommandPool::Term: waitForFences failed %d", (int)res);
+		// gdxsv: a lost device throws here. The buffers must still be freed before their pools.
+		try {
+			vk::Result res = device.waitForFences(allFences, true, UINT64_MAX);
+			if (res != vk::Result::eSuccess)
+				WARN_LOG(RENDERER, "CommandPool::Term: waitForFences failed %d", (int)res);
+		} catch (const vk::SystemError& e) {
+			WARN_LOG(RENDERER, "CommandPool::Term: waitForFences: %s", e.what());
+		}
 	}
 	inFlightObjects.clear();
 	freeBuffers.clear();
