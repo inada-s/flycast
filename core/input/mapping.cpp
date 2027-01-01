@@ -402,6 +402,18 @@ void InputMapping::set_axis(u32 port, DreamcastKey id, u32 code, bool positive)
 	}
 }
 
+void InputMapping::forEachInput(const std::function<void(const InputDef&)>& fn) const
+{
+	for (u32 port = 0; port < NUM_PORTS; port++)
+	{
+		for (const auto& [combo, key] : buttonMap[port])
+			for (const InputDef& input : combo.inputs)
+				fn(input);
+		for (const auto& [axis, key] : axes[port])
+			fn(InputDef::from_axis(axis.first, axis.second));
+	}
+}
+
 bool InputMapping::isTrigger(u32 code) const {
 	return triggers.find(code) != triggers.end();
 }

@@ -955,3 +955,18 @@ msgstr "クラッシュレポートを sentry.io に自動送信し、問題の�
 
 msgid "Third-Party Licenses"
 msgstr "サードパーティライセンス"
+
+msgid "Controller settings"
+msgstr "コントローラー設定の確認"
+
+msgid "We recommend checking that your button settings are correct before playing."
+msgstr "対戦前にボタン設定が正しいかチェックすることをおすすめします。"
+
+msgid "Controllers that need to be set up again:"
+msgstr "再設定が必要なコントローラー:"
+
+msgid "Open Settings"
+msgstr "設定を開く"
+
+msgid "Some button mappings don't work. Please set them up again."
+msgstr "使えないボタン割り当てがあります。設定し直してください。"

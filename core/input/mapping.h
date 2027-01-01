@@ -27,6 +27,7 @@
 #include <list>
 #include <vector>
 #include <limits>
+#include <functional>
 
 namespace config {
 class IniFile;
@@ -249,6 +250,8 @@ public:
 	const std::map<u32, bool>& getTriggers() const {
 		return triggers;
 	}
+	// gdxsv: every bound button and axis, on all ports
+	void forEachInput(const std::function<void(const InputDef&)>& fn) const;
 
 	void load(hostfs::File* fp);
 	bool save(const std::string& name);

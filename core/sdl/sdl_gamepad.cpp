@@ -650,6 +650,7 @@ std::shared_ptr<InputMapping> SDLGamepad::getDefaultMapping() {
 void SDLGamepad::resetMappingToDefault(bool arcade, bool gamepad)
 {
 	NOTICE_LOG(INPUT, "Resetting SDL gamepad to default: %d %d", arcade, gamepad);
+	mappingFromFile = false;
 	if (arcade)
 	{
 		if (gamepad)
@@ -661,9 +662,34 @@ void SDLGamepad::resetMappingToDefault(bool arcade, bool gamepad)
 		input_mapper = std::make_shared<DefaultInputMapping<false, false>>(sdl_controller);
 }
 
+// gdxsv: SDL names and numbers a device's inputs differently from one generation to the next,
+// leaving a saved mapping with codes the device no longer sends
+bool SDLGamepad::hasInvalidBindings()
+{
+	if (!mappingFromFile || input_mapper == nullptr)
+		return false;
+	const int buttons = SDL_JoystickNumButtons(sdl_joystick);
+	const int hats = SDL_JoystickNumHats(sdl_joystick);
+	const int axes = SDL_JoystickNumAxes(sdl_joystick);
+	if (buttons < 0 || hats < 0 || axes < 0)
+		return false;
+	bool invalid = false;
+	input_mapper->forEachInput([&](const InputMapping::InputDef& input) {
+		if (input.is_axis())
+			invalid |= input.code >= (u32)axes;
+		else if (input.code < 0x100)
+			invalid |= input.code >= (u32)buttons;
+		else
+			// hat direction: ((hat + 1) << 8) | direction
+			invalid |= (input.code >> 8) > (u32)hats || (input.code & 0xff) > 3;
+	});
+	return invalid;
+}
+
 bool SDLGamepad::find_mapping(int system)
 {
 	bool ret =  GamepadDevice::find_mapping(system);
+	mappingFromFile = ret;
 	if (ret && input_mapper != nullptr && input_mapper->getTriggers().empty()
 			&& sdl_controller != nullptr)
 	{

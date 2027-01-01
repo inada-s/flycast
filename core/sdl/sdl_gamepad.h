@@ -42,6 +42,7 @@ public:
 	std::shared_ptr<InputMapping> getDefaultMapping() override;
 	void resetMappingToDefault(bool arcade, bool gamepad) override;
 	bool find_mapping(int system = settings.platform.system) override;
+	bool hasInvalidBindings() override;
 
 	static void AddSDLGamepad(std::shared_ptr<SDLGamepad> gamepad)
 	{
@@ -105,6 +106,7 @@ private:
 	bool hapticRumble = false;
 	bool hasAutocenter = false;
 	bool isWheel = false;
+	bool mappingFromFile = false;	// gdxsv
 	int sineEffectId = -1;
 	int constEffectId = -1;
 	int springEffectId = -1;
