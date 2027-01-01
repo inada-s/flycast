@@ -523,7 +523,7 @@ void rend_term_renderer()
 
 void rend_reset()
 {
-	FinishRender(DequeueRender());
+	CancelQueuedRender(); // gdxsv: the render thread may still be rendering a frame
 	render_called = false;
 	pend_rend = false;
 	FrameCount = 1;

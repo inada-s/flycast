@@ -397,6 +397,8 @@ TA_context* DequeueRender();
 // gdxsv: render snapshots: the copy of the frame DequeueRender returned
 int DequeuedRenderCopy();
 void FinishRender(TA_context* ctx);
+// gdxsv: drops the frame queued and not rendered yet. Any thread: the frame being rendered is left to its renderer.
+void CancelQueuedRender();
 
 //must be moved to proper header
 void FillBGP(TA_context* ctx);
